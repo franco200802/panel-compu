@@ -47,7 +47,7 @@ def default_config():
             {"nombre": "VS Code", "abrir": "%LOCALAPPDATA%\\Programs\\Microsoft VS Code\\Code.exe"},
             {"nombre": "Discord", "abrir": "%LOCALAPPDATA%\\Discord\\Update.exe", "args": ["--processStart", "Discord.exe"]},
             {"nombre": "Steam", "abrir": "C:\\Program Files (x86)\\Steam\\steam.exe"},
-            {"nombre": "Claude Code", "abrir": "wt.exe", "args": ["-d", "%USERPROFILE%", "powershell", "-NoExit", "-Command", "claude"]},
+            {"nombre": "Claude Code", "abrir": "powershell.exe", "args": ["-NoExit", "-Command", "claude.cmd"]},
             {"nombre": "Terminal", "abrir": "wt.exe"},
             {"nombre": "Archivos", "abrir": "explorer.exe"},
             {"nombre": "Calculadora", "abrir": "calc.exe"},
@@ -1422,6 +1422,16 @@ def do_action(b):
     if a == 'type':
         extras.type_text(str(v or ''))
         return {'ok': True}
+    if a == 'claude_open':
+        # abre una ventana de PowerShell en tu carpeta de usuario y corre Claude Code
+        press_combo('alt')                          # permiso de Windows para mostrar la ventana al frente
+        try:
+            user32.AllowSetForegroundWindow(-1)
+        except Exception:
+            pass
+        subprocess.Popen(['cmd', '/c', 'start', '', 'powershell.exe', '-NoExit', '-Command', 'claude.cmd'],
+                         cwd=os.path.expanduser('~'), creationflags=0x08000000)
+        return {'ok': True, 'msg': 'Abriendo Claude Code en la compu'}
     if a == 'claude_prompt':
         text = ' '.join(str(v or '').split())[:4000]   # una sola linea: un Enter en el medio lo mandaria cortado
         if not text:

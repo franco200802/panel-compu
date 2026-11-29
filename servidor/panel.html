@@ -333,7 +333,7 @@ textarea { resize: none; }
       <div class="btn" data-a="key" data-v="claude_modo">Modo</div>
       <div class="btn" data-a="key" data-v="arriba">&uarr;</div>
       <div class="btn" data-a="key" data-v="abajo">&darr;</div>
-      <div class="btn" data-a="appn" data-v="Claude Code">Nuevo</div>
+      <div class="btn pri" data-a="claudeopen">Abrir Claude</div>
     </div>
     <div class="btn pri" style="height:38px;flex:0 0 auto" data-a="claudecmd" data-v="remote-control">/remote-control</div>
   </div>
@@ -626,6 +626,7 @@ textarea { resize: none; }
     spotify: function (v) { act('spotify', v); },
     nextinfo: function () { var sp = (S && S.spotify) || {}; if (!sp.connected) toast('Para ver la siguiente canción hay que conectar tu cuenta de Spotify (te explico en el chat)'); },
     claudecmd: function (v) { act('claude_cmd', v); },
+    claudeopen: function () { act('claude_open'); },
     act: function (v) { act(v); },
     appmute: function (v, b) { act('appmute', b.getAttribute('data-on') === '1' ? 0 : 1, { app: v }); },
     devlist: function () { renderDevs(); $('devs').classList.add('on'); },

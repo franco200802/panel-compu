@@ -23,8 +23,8 @@ El celu y la compu se hablan por el Wi-Fi de tu casa. Nada sale a internet, salv
 |---|---|
 | **Inicio** | Reloj, clima, lo que está sonando, accesos rápidos y los últimos avisos de Windows |
 | **Música** | Tapa del disco, **siguiente canción de la fila**, controles, volumen general, **volumen por programa** y **cambiar la salida de sonido** (auriculares, parlantes, HDMI) |
-| **Claude** | Uso del plan (5 horas y 7 días), modelo y esfuerzo actuales, botones para cambiarlos, sesiones abiertas, `/remote-control`, **mandarle pedidos escritos o dictados** y **aprobar o rechazar permisos, contestar preguntas y aprobar planes desde el celu** |
-| **Pantalla** | Tu pantalla en vivo, que **funciona como pantalla táctil**: tocar = clic, mantener = clic derecho, arrastrar = arrastrar, dos dedos = scroll |
+| **Claude** | Uso del plan (5 horas y 7 días), modelo y esfuerzo actuales, botones para cambiarlos, sesiones abiertas, **lo que está haciendo Claude en vivo (como en la terminal)**, `/remote-control`, **mandarle pedidos escritos o dictados** y **aprobar o rechazar permisos, contestar preguntas y aprobar planes desde el celu** |
+| **Pantalla** | Tu pantalla en vivo (hasta 25 cuadros por segundo), que **funciona como pantalla táctil**: tocar = clic, mantener = clic derecho, arrastrar = arrastrar, dos dedos = scroll |
 | **Mouse** | Touchpad, clic derecho, scroll y una caja para escribir texto en la compu, con dictado por voz |
 | **Compu** | Abrir programas y páginas, cerrar un programa trabado, capturas, bloquear, suspender, apagar |
 | **Atajos** | 42 atajos de teclado: copiar, pegar, Alt+Tab, pestañas, flechas, etc. |

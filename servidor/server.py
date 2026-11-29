@@ -737,6 +737,8 @@ def touch_session(data, status, extra=None):
     s = SESSIONS.get(sid) or {'id': sid, 'project': project_name(data.get('cwd')), 'n': 0}
     s['status'] = status
     s['t'] = time.time()
+    if data.get('transcript_path'):
+        s['transcript'] = data['transcript_path']
     if data.get('cwd'):
         s['project'] = project_name(data.get('cwd'))
     if extra:
@@ -752,6 +754,120 @@ def add_history(req, result):
     HISTORY.insert(0, {'t': time.strftime('%H:%M'), 'title': req['title'], 'detail': req['detail'][:160],
                        'project': req['project'], 'result': result})
     del HISTORY[20:]
+
+
+class LiveFeed(threading.Thread):
+    """Lee en vivo el archivo de la sesion de Claude Code y arma lo mismo que se ve en la terminal:
+    respuestas, herramientas que usa (con su resultado) y si esta pensando."""
+
+    def __init__(self):
+        threading.Thread.__init__(self, daemon=True)
+        self.path = None
+        self.pos = 0
+        self.rest = b''
+        self.items = []
+        self.sid = None
+
+    @staticmethod
+    def short(t, n):
+        t = ' '.join(str(t or '').split())
+        return t if len(t) <= n else t[:n - 1] + '\u2026'
+
+    def add(self, item):
+        if item['k'] == 'think' and self.items and self.items[-1]['k'] == 'think':
+            return
+        self.items.append(item)
+        del self.items[:-40]
+
+    def parse(self, line):
+        try:
+            d = json.loads(line)
+        except Exception:
+            return
+        t = d.get('type')
+        msg = d.get('message') or {}
+        cont = msg.get('content')
+        if t == 'user':
+            if isinstance(cont, str):
+                if not cont.startswith('<'):
+                    self.add({'k': 'user', 'text': self.short(cont, 300)})
+                return
+            for blk in cont or []:
+                if blk.get('type') == 'tool_result':
+                    c = blk.get('content')
+                    if isinstance(c, list):
+                        c = ' '.join(x.get('text', '') for x in c if isinstance(x, dict) and x.get('type') == 'text')
+                    first = (str(c or '').strip().splitlines() or [''])[0]
+                    self.add({'k': 'result', 'text': self.short(first, 140) or 'listo', 'err': bool(blk.get('is_error'))})
+                elif blk.get('type') == 'text' and not blk.get('text', '').startswith('<'):
+                    self.add({'k': 'user', 'text': self.short(blk.get('text'), 300)})
+        elif t == 'assistant':
+            for blk in cont or []:
+                bt = blk.get('type')
+                if bt == 'thinking':
+                    txt = blk.get('thinking') or ''
+                    self.add({'k': 'think', 'text': self.short(txt, 400)})
+                elif bt == 'text' and blk.get('text', '').strip():
+                    self.add({'k': 'text', 'text': self.short(blk['text'], 700)})
+                elif bt == 'tool_use':
+                    name = blk.get('name', '')
+                    inp = blk.get('input') or {}
+                    arg = (inp.get('command') or inp.get('file_path') or inp.get('pattern') or inp.get('url')
+                           or inp.get('query') or inp.get('description') or inp.get('prompt') or '')
+                    if name.startswith('mcp__'):
+                        name = name.split('__')[-1]
+                    self.add({'k': 'tool', 'name': name, 'text': self.short(arg, 160)})
+
+    def current(self):
+        with CL_LOCK:
+            cands = [x for x in SESSIONS.values() if x.get('transcript')]
+            if not cands:
+                return None, None
+            best = max(cands, key=lambda x: x['t'])
+            return best['id'], best['transcript']
+
+    def run(self):
+        while True:
+            time.sleep(1)
+            try:
+                sid, path = self.current()
+                if not path or not os.path.exists(path):
+                    continue
+                if path != self.path:
+                    self.path, self.sid, self.items, self.rest = path, sid, [], b''
+                    size = os.path.getsize(path)
+                    self.pos = max(0, size - 300000)
+                    skip_first = self.pos > 0
+                else:
+                    skip_first = False
+                size = os.path.getsize(path)
+                if size < self.pos:
+                    self.pos = 0
+                if size == self.pos:
+                    continue
+                with open(path, 'rb') as f:
+                    f.seek(self.pos)
+                    data = f.read(min(size - self.pos, 2000000))
+                self.pos += len(data)
+                data = self.rest + data
+                lines = data.split(b'\n')
+                self.rest = lines.pop()
+                if skip_first and lines:
+                    lines = lines[1:]
+                for ln in lines:
+                    if ln.strip():
+                        self.parse(ln.decode('utf-8', 'ignore'))
+            except Exception as e:
+                log('en vivo:', repr(e))
+                time.sleep(3)
+
+    def state(self):
+        st = SESSIONS.get(self.sid) or {}
+        return {'project': st.get('project', ''), 'items': list(self.items[-25:]),
+                'busy': str(st.get('status', '')).startswith('Trabajando') or str(st.get('status', '')).startswith('Esperando permiso')}
+
+
+LIVE = LiveFeed()
 
 
 def hook_permission(data):
@@ -845,6 +961,8 @@ def hook_statusline(d):
                 s = SESSIONS[sid]
             cw = d.get('context_window') or {}
             cost = d.get('cost') or {}
+            if d.get('transcript_path'):
+                s['transcript'] = d['transcript_path']
             s['model'] = re.sub(r'\s*\([^)]*[Cc]ontext\)', '', ((d.get('model') or {}).get('display_name') or ''))
             s['effort'] = d.get('_effort') or s.get('effort') or ''
             s['ctx'] = round(float(cw['used_percentage'])) if cw.get('used_percentage') is not None else None
@@ -1143,39 +1261,109 @@ def focus_terminal():
 SCREEN_VIEWERS = [0]
 
 
+class ScreenGrabber(threading.Thread):
+    """Captura la pantalla una sola vez para todos los que miran. Usa la placa de video (dxcam, muy rapido);
+    si no esta disponible usa la captura comun de Windows."""
+
+    def __init__(self):
+        threading.Thread.__init__(self, daemon=True)
+        self.frame = None      # imagen PIL de la pantalla completa
+        self.n = 0             # contador de cuadros nuevos
+        self.cam = None
+        self.lock = threading.Lock()
+
+    def run(self):
+        try:
+            import dxcam
+            self.cam = dxcam.create(output_color='RGB')
+        except Exception as e:
+            log('dxcam no disponible, uso captura comun:', repr(e))
+            self.cam = None
+        from PIL import Image, ImageGrab
+        while True:
+            if SCREEN_VIEWERS[0] <= 0:
+                time.sleep(0.2)
+                continue
+            t0 = time.time()
+            try:
+                if self.cam is not None:
+                    arr = self.cam.grab()          # None = la pantalla no cambio
+                    if arr is not None:
+                        img = Image.fromarray(arr)
+                        with self.lock:
+                            self.frame, self.n = img, self.n + 1
+                else:
+                    img = ImageGrab.grab().convert('RGB')
+                    with self.lock:
+                        self.frame, self.n = img, self.n + 1
+            except Exception as e:
+                log('captura:', repr(e))
+                time.sleep(0.5)
+            time.sleep(max(0.0, 1.0 / 30 - (time.time() - t0)))   # hasta 30 capturas por segundo
+
+
+GRABBER = ScreenGrabber()
+
+
+def encode_jpeg(img, quality):
+    try:
+        import simplejpeg, numpy
+        return simplejpeg.encode_jpeg(numpy.asarray(img), quality=quality, colorspace='RGB', fastdct=True)
+    except Exception:
+        buf = io.BytesIO()
+        img.save(buf, 'JPEG', quality=quality)
+        return buf.getvalue()
+
+
 def stream_screen(handler, q):
     """Manda la pantalla de la compu como video MJPEG (una foto JPEG atras de otra)."""
-    from PIL import ImageGrab, ImageDraw
-    if SCREEN_VIEWERS[0] >= 2:
-        return handler.send_json({'error': 'Ya hay 2 pantallas mirando'}, 429)
-    width = min(1600, max(480, int((q.get('w') or ['960'])[0])))
-    fps = min(15, max(1, int((q.get('fps') or ['8'])[0])))
+    from PIL import Image, ImageDraw
+    import socket
+    if SCREEN_VIEWERS[0] >= 3:
+        return handler.send_json({'error': 'Ya hay 3 pantallas mirando'}, 429)
+    width = min(1920, max(480, int((q.get('w') or ['960'])[0])))
+    fps = min(30, max(1, int((q.get('fps') or ['20'])[0])))
     quality = min(85, max(30, int((q.get('q') or ['55'])[0])))
+    try:
+        handler.connection.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)   # mandar sin esperar
+    except Exception:
+        pass
     handler.send_response(200)
     handler.send_header('Content-Type', 'multipart/x-mixed-replace; boundary=frame')
     handler.send_header('Cache-Control', 'no-store')
     handler.end_headers()
     SCREEN_VIEWERS[0] += 1
+    if not GRABBER.is_alive():
+        try:
+            GRABBER.start()
+        except RuntimeError:
+            pass
     pt = wintypes.POINT()
+    last_n, last_cursor, last_sent = -1, None, 0
+    CRLF = bytes([13, 10])
     try:
         while True:
             t0 = time.time()
-            img = ImageGrab.grab()
-            scale = float(width) / img.width
-            frame = img.convert('RGB').resize((width, int(img.height * scale)))
-            if user32.GetCursorPos(ctypes.byref(pt)):   # la captura no trae el mouse: lo dibujo
-                cx, cy = int(pt.x * scale), int(pt.y * scale)
-                d = ImageDraw.Draw(frame)
-                d.ellipse([cx - 7, cy - 7, cx + 7, cy + 7], outline=(255, 107, 61), width=3)
-                d.ellipse([cx - 2, cy - 2, cx + 2, cy + 2], fill=(255, 107, 61))
-            buf = io.BytesIO()
-            frame.save(buf, 'JPEG', quality=quality)
-            data = buf.getvalue()
-            CRLF = bytes([13, 10])
-            handler.wfile.write(b'--frame' + CRLF + b'Content-Type: image/jpeg' + CRLF + b'Content-Length: ' +
-                                str(len(data)).encode() + CRLF + CRLF + data + CRLF)
-            handler.wfile.flush()
-            time.sleep(max(0.0, 1.0 / fps - (time.time() - t0)))
+            with GRABBER.lock:
+                frame, n = GRABBER.frame, GRABBER.n
+            cursor = (pt.x, pt.y) if user32.GetCursorPos(ctypes.byref(pt)) else None
+            # solo mando si cambio la pantalla o se movio el mouse (o cada 2 s para mantener viva la conexion)
+            if frame is not None and (n != last_n or cursor != last_cursor or t0 - last_sent > 2):
+                scale = float(width) / frame.width
+                img = frame if abs(scale - 1) < 0.01 else frame.resize((width, int(frame.height * scale)), Image.BILINEAR)
+                if cursor:
+                    if img is frame:
+                        img = frame.copy()          # no dibujar sobre la captura compartida
+                    cx, cy = int(cursor[0] * scale), int(cursor[1] * scale)
+                    d = ImageDraw.Draw(img)
+                    d.ellipse([cx - 7, cy - 7, cx + 7, cy + 7], outline=(255, 107, 61), width=3)
+                    d.ellipse([cx - 2, cy - 2, cx + 2, cy + 2], fill=(255, 107, 61))
+                data = encode_jpeg(img, quality)
+                handler.wfile.write(b'--frame' + CRLF + b'Content-Type: image/jpeg' + CRLF + b'Content-Length: ' +
+                                    str(len(data)).encode() + CRLF + CRLF + data + CRLF)
+                handler.wfile.flush()
+                last_n, last_cursor, last_sent = n, cursor, t0
+            time.sleep(max(0.005, 1.0 / fps - (time.time() - t0)))
     except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError, OSError):
         pass
     finally:
@@ -1601,7 +1789,7 @@ class H(BaseHTTPRequestHandler):
             'media': MEDIA,
             'stats': STATS,
             'weather': WEATHER,
-            'claude': {'pending': pend, 'sessions': sess, 'history': hist, 'usage': usage,
+            'claude': {'pending': pend, 'sessions': sess, 'history': hist, 'usage': usage, 'live': LIVE.state(),
                        'aprobar': bool(CFG.get('aprobar_desde_tablet', True))},
             'notifs': [n for n in NOTIFS.items[:12]],
             'notifs_ok': NOTIFS.ok,
@@ -1651,6 +1839,7 @@ def main():
     port = int(CFG.get('puerto', 8770))
     AUDIO.start()
     NOTIFS.start()
+    LIVE.start()
     threading.Thread(target=SPOTIFY.run, args=(MEDIA,), daemon=True).start()
     for t in (media_thread, stats_thread, weather_thread, ping_thread):
         threading.Thread(target=t, daemon=True).start()

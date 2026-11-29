@@ -115,6 +115,18 @@ textarea { resize: none; }
 .big { font-size: 34px; font-weight: 800; line-height: 1; }
 .spark { flex: 1; min-height: 24px; width: 100%; margin-top: 6px; }
 
+/* CLAUDE EN VIVO */
+#cllive { background: #050505; border: 1px solid #1d1d1d; border-radius: 10px; padding: 8px 10px; font-family: Consolas, "Roboto Mono", monospace; font-size: 12px; line-height: 1.45; color: #cfcfcf; }
+#cllive .li { margin-bottom: 5px; word-break: break-word; }
+#cllive .tool b { color: var(--ac); }
+#cllive .res { color: #7a7a7a; padding-left: 14px; }
+#cllive .res.err { color: var(--red); }
+#cllive .user { color: #9ad; }
+#cllive .think { color: #8a8a8a; font-style: italic; }
+#cllive .busy { color: var(--ac); }
+@keyframes blink { 50% { opacity: .35; } }
+#cllive .busy span { animation: blink 1.2s infinite; }
+
 /* PANTALLA */
 #p-pantalla { grid-template-columns: 1fr 210px; }
 #p-pantalla.full { grid-template-columns: 1fr; padding: 0; }
@@ -295,9 +307,9 @@ textarea { resize: none; }
       <div class="btn voice" style="width:42px;height:38px;flex:0 0 auto;font-size:18px" data-a="voice" data-v="claude">&#127908;</div>
       <div class="btn pri" style="width:72px;height:38px;flex:0 0 auto" data-a="clsend">Enviar</div></div>
     <div class="h" style="margin-top:8px">Sesiones</div>
-    <div id="clsess" class="scroll mut small">Todav&iacute;a no hay sesiones. Abr&iacute; Claude Code en la compu.</div>
-    <div class="h" style="margin-top:6px">&Uacute;ltimas respuestas</div>
-    <div id="clhist" class="scroll mut small">Nada todav&iacute;a</div>
+    <div id="clsess" class="mut small" style="flex:0 0 auto;max-height:64px;overflow-y:auto">Todav&iacute;a no hay sesiones. Abr&iacute; Claude Code en la compu.</div>
+    <div class="h" style="margin-top:6px">En vivo <b id="liveproj"></b></div>
+    <div id="cllive" class="scroll">Cuando Claude trabaje, ac&aacute; ves lo mismo que en la terminal.</div>
   </div>
   <div class="card" style="gap:6px">
     <div class="btn" style="height:38px;flex:0 0 auto" data-a="aprobar" id="baprobar">-</div>
@@ -904,7 +916,26 @@ textarea { resize: none; }
       }
     });
     setC($('cdot'), 'on', pendingList().length > 0);
-    renderUsage(); renderOverlay();
+    renderUsage(); renderOverlay(); renderLive(c.live);
+  }
+  var liveKey = '';
+  function renderLive(lv) {
+    if (!lv) return;
+    txt('liveproj', lv.project || '');
+    var h = '';
+    (lv.items || []).forEach(function (it) {
+      if (it.k === 'user') h += '<div class="li user">&gt; ' + esc(it.text) + '</div>';
+      else if (it.k === 'text') h += '<div class="li">&#9679; ' + esc(it.text) + '</div>';
+      else if (it.k === 'tool') h += '<div class="li tool"><b>&#9679; ' + esc(it.name) + '</b>(' + esc(it.text) + ')</div>';
+      else if (it.k === 'result') h += '<div class="li res' + (it.err ? ' err' : '') + '">&#9151; ' + esc(it.text) + '</div>';
+      else if (it.k === 'think' && it.text) h += '<div class="li think">&#10043; ' + esc(it.text) + '</div>';
+    });
+    if (lv.busy) h += '<div class="li busy"><span>&#10043; Pensando&hellip;</span></div>';
+    if (!h) h = '<span class="mut">Cuando Claude trabaje, ac&aacute; ves lo mismo que en la terminal.</span>';
+    if (h === liveKey) return; liveKey = h;
+    var box = $('cllive'), atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 40;
+    box.innerHTML = h;
+    if (atBottom) box.scrollTop = box.scrollHeight;
   }
 
   // ---------- avisos de Windows
@@ -1146,7 +1177,7 @@ textarea { resize: none; }
   };
 
   // ---------- pantalla de la compu en vivo
-  var scrMode = '', SCRQ = [{ w: 640, fps: 6, q: 45 }, { w: 960, fps: 8, q: 55 }, { w: 1280, fps: 10, q: 65 }];
+  var scrMode = '', SCRQ = [{ w: 640, fps: 12, q: 45 }, { w: 960, fps: 20, q: 55 }, { w: 1366, fps: 25, q: 65 }];
   function scrStart() {
     var qi = prefs.scrq != null ? prefs.scrq : 1, c = SCRQ[qi];
     for (var i = 0; i < 3; i++) setC($('scrq' + i), 'on', i === qi);

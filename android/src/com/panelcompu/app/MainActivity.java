@@ -13,6 +13,8 @@ import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.os.VibrationEffect;
 import android.os.Vibrator;
 import android.view.View;
@@ -78,6 +80,37 @@ public class MainActivity extends Activity {
 
     volatile boolean probing = false;
     volatile String loadedBase = "";
+    final Handler handler = new Handler(Looper.getMainLooper());
+
+    /** Si estamos por Tailscale, cada 20 s se fija si volviste a casa y se pasa al Wi-Fi (anda mas rapido). */
+    final Runnable homeCheck = new Runnable() {
+        public void run() {
+            checkHome();
+            handler.postDelayed(this, 20000);
+        }
+    };
+
+    boolean onTailscale() {
+        String b = prefs.getString("url2", "");
+        return b.length() > 0 && loadedBase.equals(b);
+    }
+
+    void checkHome() {
+        if (!onTailscale() || probing) return;
+        final String home = panelUrl();
+        if (home.length() == 0) return;
+        new Thread(new Runnable() {
+            public void run() {
+                if (answers(home, 1200)) {
+                    runOnUiThread(new Runnable() {
+                        public void run() {
+                            if (onTailscale()) loadPanel();   // loadPanel prueba primero la de casa
+                        }
+                    });
+                }
+            }
+        }).start();
+    }
 
     /** Prueba las direcciones guardadas (la de casa y la de Tailscale) y abre la primera que conteste. */
     void loadPanel() {
@@ -164,10 +197,13 @@ public class MainActivity extends Activity {
         super.onResume();
         web.onResume();
         hideBars();
+        handler.removeCallbacks(homeCheck);
+        handler.postDelayed(homeCheck, 1500);
     }
 
     @Override
     protected void onPause() {
+        handler.removeCallbacks(homeCheck);
         web.onPause();
         super.onPause();
     }
@@ -250,7 +286,7 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public int version() {
-            return 5;
+            return 6;
         }
 
         /** El panel avisa sus direcciones: la de la red de casa y la de Tailscale (para usarlo desde afuera). */
@@ -272,7 +308,7 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public String where() {
             String b = prefs.getString("url2", "");
-            return b.length() > 0 && loadedBase.equals(b) ? "tailscale" : "casa";
+            return onTailscale() ? "tailscale" : "casa";
         }
 
         @JavascriptInterface

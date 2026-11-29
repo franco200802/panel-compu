@@ -201,7 +201,6 @@ textarea { resize: none; }
     <div class="tab" data-a="tab" data-v="musica">M&uacute;sica</div>
     <div class="tab" data-a="tab" data-v="claude">Claude<span class="dot" id="cdot"></span></div>
     <div class="tab" data-a="tab" data-v="pantalla">Pantalla</div>
-    <div class="tab" data-a="tab" data-v="mouse">Mouse</div>
     <div class="tab" data-a="tab" data-v="compu">Compu</div>
     <div class="tab" data-a="tab" data-v="atajos">Atajos</div>
     <div class="tab" data-a="tab" data-v="sistema">Sistema</div>
@@ -354,41 +353,17 @@ textarea { resize: none; }
       <div class="btn" data-a="scrq" data-v="1" id="scrq1">Media</div>
       <div class="btn" data-a="scrq" data-v="2" id="scrq2">Alta</div>
     </div>
-    <div class="row" style="flex:0 0 auto"><input type="text" id="scrtype" placeholder="Escribir en la compu"><div class="btn pri" style="width:52px;height:38px;flex:0 0 auto" data-a="scrsend">OK</div></div>
+    <div class="row" style="flex:0 0 auto"><input type="text" id="scrtype" placeholder="Escribir en la compu"><div class="btn voice" style="width:38px;height:38px;flex:0 0 auto;font-size:17px" data-a="voice" data-v="scrtype">&#127908;</div><div class="btn pri" style="width:44px;height:38px;flex:0 0 auto" data-a="scrsend">OK</div></div>
     <div class="g" style="grid-template-columns:repeat(3,1fr)">
       <div class="btn" data-a="key" data-v="enter">Enter</div>
       <div class="btn" data-a="key" data-v="borrar">Borrar</div>
       <div class="btn" data-a="key" data-v="esc">Esc</div>
     </div>
+    <div class="g" style="grid-template-columns:1fr 1fr">
+      <div class="btn" data-a="scroll" data-v="1">Scroll &uarr;</div>
+      <div class="btn" data-a="scroll" data-v="-1">Scroll &darr;</div>
+    </div>
     <div class="btn pri" style="margin-top:auto" data-a="scrfull">Pantalla completa</div>
-  </div>
-</div>
-
-<!-- ================= MOUSE ================= -->
-<div class="page" id="p-mouse">
-  <div id="pad">Desliz&aacute; un dedo para mover el mouse<br>Toc&aacute; = clic &middot; Toque con dos dedos = clic derecho<br>Dos dedos arrastrando = scroll</div>
-  <div id="m-right">
-    <div class="g" style="grid-template-columns:1fr 1fr;height:52px;flex:0 0 auto">
-      <div class="btn" data-a="click" data-v="left">Clic</div>
-      <div class="btn" data-a="click" data-v="right">Clic derecho</div>
-    </div>
-    <div class="g" style="grid-template-columns:1fr 1fr;height:40px;flex:0 0 auto">
-      <div class="btn" data-a="hold" id="bhold">Mantener clic</div>
-      <div class="btn" data-a="click" data-v="double">Doble clic</div>
-    </div>
-    <div id="scrollstrip">&uarr; Arrastr&aacute; ac&aacute; para scrollear &darr;</div>
-    <div class="row" style="flex:0 0 auto">
-      <span class="small mut">Velocidad</span>
-      <div class="btn" style="width:40px;height:32px" data-a="sens" data-v="-1">-</div>
-      <b id="senstxt" style="width:24px;text-align:center">5</b>
-      <div class="btn" style="width:40px;height:32px" data-a="sens" data-v="1">+</div>
-    </div>
-    <div class="row" style="flex:0 0 auto"><input type="text" id="typein" placeholder="Escrib&iacute; y toc&aacute; Enviar"><div class="btn voice" style="width:46px;height:38px;flex:0 0 auto;font-size:20px" data-a="voice" data-v="type">&#127908;</div></div>
-    <div class="g" style="grid-template-columns:1.4fr 1fr 1fr;height:40px;flex:0 0 auto">
-      <div class="btn pri" data-a="typesend">Enviar</div>
-      <div class="btn" data-a="key" data-v="enter">Enter</div>
-      <div class="btn" data-a="key" data-v="borrar">Borrar</div>
-    </div>
   </div>
 </div>
 
@@ -700,6 +675,7 @@ textarea { resize: none; }
     qnext: function () { questionNext(); },
     scrmode: function (v) { scrMode = scrMode === v ? '' : v; setC($('scr-right'), 'on', scrMode === 'right'); setC($('scr-double'), 'on', scrMode === 'double'); },
     scrq: function (v) { prefs.scrq = parseInt(v, 10); savePrefs(); scrStart(); },
+    scroll: function (v) { mouse({ wheel: parseInt(v, 10) * 360 }); },
     scrsend: function () { var t = $('scrtype').value; if (!t) return; act('type', t); $('scrtype').value = ''; },
     clsend: function () {
       var t = $('clprompt').value.trim(); if (!t) { toast('Escribí o dictá algo primero'); return; }
@@ -1057,6 +1033,7 @@ textarea { resize: none; }
   setInterval(flush, 25);
   (function () {
     var padEl = $('pad'), last = null, start = 0, moved = 0, maxT = 0, two = null;
+    if (!padEl) return;   // la pestana Mouse ya no existe (todo se hace desde Pantalla)
     function gain(d) { var s = (prefs.sens || 5) / 5, a = Math.abs(d); return d * s * (a > 6 ? 2.2 : a > 3 ? 1.5 : 1.0); }
     padEl.addEventListener('touchstart', function (e) {
       e.preventDefault(); padEl.classList.add('act');
@@ -1115,7 +1092,6 @@ textarea { resize: none; }
     }, 700);
   });
   $('todoin').addEventListener('keydown', function (e) { if (e.key === 'Enter') H.todoadd(); });
-  $('typein').addEventListener('keydown', function (e) { if (e.key === 'Enter') H.typesend(); });
 
   // ---------- temporizador y pomodoro
   var tm = { mode: null, end: 0, start: 0, paused: false, left: 0, acc: 0, pomo: false, phase: 'trabajo', n: prefs.pomo || 0 };
@@ -1171,8 +1147,8 @@ textarea { resize: none; }
       notesPost({ add: text.charAt(0).toUpperCase() + text.slice(1) }); toast('Tarea agregada');
     } else if (target === 'claude') {
       var cp = $('clprompt'); cp.value = (cp.value ? cp.value + ' ' : '') + text; toast('Revisá el texto y tocá Enviar');
-    } else if (target === 'type') {
-      $('typein').value = ($('typein').value ? $('typein').value + ' ' : '') + text;
+    } else if (target === 'type' || target === 'scrtype') {
+      var si = $('scrtype'); si.value = (si.value ? si.value + ' ' : '') + text; toast('Revis\u00e1 el texto y toc\u00e1 OK');
     }
   };
 

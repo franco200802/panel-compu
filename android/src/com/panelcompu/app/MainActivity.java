@@ -4,6 +4,8 @@ import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.speech.RecognizerIntent;
+import java.net.HttpURLConnection;
+import java.net.URL;
 import java.util.ArrayList;
 import org.json.JSONObject;
 import android.content.SharedPreferences;
@@ -74,12 +76,58 @@ public class MainActivity extends Activity {
         return prefs.getString("url", DEFAULT_URL);
     }
 
+    volatile boolean probing = false;
+    volatile String loadedBase = "";
+
+    /** Prueba las direcciones guardadas (la de casa y la de Tailscale) y abre la primera que conteste. */
     void loadPanel() {
-        if (panelUrl().length() == 0) {
+        final String a = panelUrl(), b = prefs.getString("url2", "");
+        if (a.length() == 0 && b.length() == 0) {
             showSetup("Escribí la dirección que muestra la compu (abrí 127.0.0.1:8770/info en la compu)");
             return;
         }
-        web.loadUrl(panelUrl());
+        if (probing) return;
+        probing = true;
+        new Thread(new Runnable() {
+            public void run() {
+                String ok = null;
+                for (int round = 0; round < 2 && ok == null; round++) {
+                    for (String u : new String[]{a, b}) {
+                        if (u.length() > 0 && answers(u, round == 0 ? 1500 : 4000)) { ok = u; break; }
+                    }
+                }
+                final String found = ok;
+                probing = false;
+                runOnUiThread(new Runnable() {
+                    public void run() {
+                        if (found == null) {
+                            showSetup("No encuentro la compu. Fijate que esté prendida y conectada (o Tailscale activo si estás afuera).");
+                            return;
+                        }
+                        loadedBase = found;
+                        String pin = prefs.getString("pin", "");
+                        web.loadUrl(found + (pin.length() > 0 ? "?k=" + Uri.encode(pin) : ""));
+                    }
+                });
+            }
+        }).start();
+    }
+
+    /** true si en esa direccion responde el servidor del Panel. */
+    static boolean answers(String base, int timeout) {
+        HttpURLConnection c = null;
+        try {
+            c = (HttpURLConnection) new URL(base + "api/check").openConnection();
+            c.setConnectTimeout(timeout);
+            c.setReadTimeout(timeout);
+            int code = c.getResponseCode();
+            String server = c.getHeaderField("Server");
+            return (code == 200 || code == 401) && server != null && server.contains("PanelCompu");
+        } catch (Exception e) {
+            return false;
+        } finally {
+            if (c != null) c.disconnect();
+        }
     }
 
     void showSetup(String msg) {
@@ -202,7 +250,29 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public int version() {
-            return 3;
+            return 5;
+        }
+
+        /** El panel avisa sus direcciones: la de la red de casa y la de Tailscale (para usarlo desde afuera). */
+        @JavascriptInterface
+        public void setAddrs(String lan, String tailscale, int port) {
+            SharedPreferences.Editor e = prefs.edit();
+            if (lan != null && lan.length() > 0 && !lan.startsWith("127.")) e.putString("url", "http://" + lan + ":" + port + "/");
+            if (tailscale != null && tailscale.length() > 0) e.putString("url2", "http://" + tailscale + ":" + port + "/");
+            e.apply();
+        }
+
+        /** Se guarda el PIN para no pedirlo de nuevo al entrar por otra direccion. */
+        @JavascriptInterface
+        public void savePin(String pin) {
+            if (pin != null && pin.matches("^[0-9]{4,8}$")) prefs.edit().putString("pin", pin).apply();
+        }
+
+        /** "casa" o "tailscale": por donde esta conectado ahora (para mostrarlo en el panel). */
+        @JavascriptInterface
+        public String where() {
+            String b = prefs.getString("url2", "");
+            return b.length() > 0 && loadedBase.equals(b) ? "tailscale" : "casa";
         }
 
         @JavascriptInterface

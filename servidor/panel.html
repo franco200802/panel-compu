@@ -195,7 +195,7 @@ textarea { resize: none; }
     <div class="tab" data-a="tab" data-v="sistema">Sistema</div>
     <div class="tab" data-a="tab" data-v="notas">Notas</div>
   </div>
-  <div id="topr"><span id="conn" class="off"></span><span id="tclock">--:--</span></div>
+  <div id="topr"><span id="where" class="small ac"></span><span id="conn" class="off"></span><span id="tclock">--:--</span></div>
   <div id="gear" data-a="settings"><svg width="22" height="22" viewBox="0 0 24 24" fill="#9a9a9a"><path d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.5 7.5 0 0 0-1.7-1L15 3h-4l-.4 2.9a7.5 7.5 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.5 7.5 0 0 0 1.7 1L11 21h4l.4-2.9a7.5 7.5 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg></div>
 </div>
 
@@ -725,7 +725,7 @@ textarea { resize: none; }
     polling = true;
     api('GET', '/api/state', null, function (st, d) {
       polling = false;
-      if (st === 200 && d) { lastOk = now(); recvAt = now(); S = d; hidePin(); try { render(); } catch (e) { if (window.console) console.error(e); } }
+      if (st === 200 && d) { lastOk = now(); recvAt = now(); S = d; hidePin(); shareAddrs(); try { render(); } catch (e) { if (window.console) console.error(e); } }
     });
   }
   function fmtT(s) { if (s == null) return ''; s = Math.floor(s); return Math.floor(s / 60) + ':' + pad(s % 60); }
@@ -1202,6 +1202,22 @@ textarea { resize: none; }
     });
   })();
   $('scrtype').addEventListener('keydown', function (e) { if (e.key === 'Enter') H.scrsend(); });
+
+  // ---------- casa / afuera (Tailscale)
+  var addrsShared = '';
+  function appV() { try { return window.App && window.App.version ? window.App.version() : 0; } catch (e) { return 0; } }
+  function shareAddrs() {
+    if (appV() < 5 || !S.addrs) return;
+    var k = S.addrs.lan + '|' + S.addrs.tailscale + '|' + PIN;
+    if (k === addrsShared) return; addrsShared = k;
+    try { window.App.setAddrs(S.addrs.lan || '', S.addrs.tailscale || '', S.addrs.port || 8770); window.App.savePin(PIN); } catch (e) {}
+    try { txt('where', window.App.where() === 'tailscale' ? 'afuera' : ''); } catch (e) {}
+  }
+  // si se corta (por ejemplo saliste de casa), la app busca la compu de nuevo por la otra direccion
+  var lastRetry = now();
+  setInterval(function () {
+    if (appV() >= 5 && now() - lastOk > 12000 && now() - lastRetry > 20000 && $('pinscr').style.display !== 'block') { lastRetry = now(); try { window.App.retry(); } catch (e) {} }
+  }, 3000);
 
   // ---------- arranque
   if (!window.App) $('bappsetup').style.display = 'none';

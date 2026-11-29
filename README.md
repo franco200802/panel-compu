@@ -2,7 +2,7 @@
 
 <h1 align="center">Panel Compu</h1>
 
-<p align="center">Un celular viejo convertido en panel de control para la compu: música, volumen, Claude Code, mouse, atajos, estado del sistema y más.<br>Todo en tu red de casa, sin cuentas ni servicios en la nube.</p>
+<p align="center">Un celular viejo convertido en panel de control para la compu: música, volumen, Claude Code, mouse, atajos, estado del sistema y más.<br>Anda en tu red de casa y, si querés, desde cualquier lado con Tailscale.</p>
 
 ![Pestaña de Claude](docs/claude.png)
 
@@ -69,6 +69,19 @@ Para ver la dirección y el PIN, abrí en la compu **http://127.0.0.1:8770/info*
 3. Poné el PIN. Lo pide una sola vez.
 
 ¿No querés instalar nada? Abrí la dirección en el navegador del celu y anda igual, solo que con la barra del navegador arriba.
+
+## Usarlo desde afuera de casa (opcional)
+
+Con [Tailscale](https://tailscale.com) (gratis para uso personal) el panel anda desde el trabajo, con datos móviles o desde donde sea. Arma una red privada y cifrada solo entre tus aparatos, sin tocar el router ni abrir puertos a internet.
+
+1. Instalá Tailscale en la compu (`winget install Tailscale.Tailscale`) y en el celu (Play Store). Iniciá sesión con la misma cuenta en los dos.
+2. En Windows, permití el puerto del panel **solo por Tailscale**. Abrí PowerShell como administrador y corré:
+   ```powershell
+   New-NetFirewallRule -DisplayName "Panel Compu (Tailscale)" -Direction Inbound -Action Allow -Protocol TCP -LocalPort 8770 -InterfaceAlias "Tailscale"
+   ```
+3. Abrí la app Panel una vez estando en tu casa. El panel le pasa sola la dirección de Tailscale.
+
+Listo: la app prueba primero la dirección de tu casa y, si no la encuentra, la de Tailscale. Arriba a la derecha dice **afuera** cuando estás conectado por Tailscale. La compu tiene que estar prendida.
 
 ## Claude Code (opcional)
 

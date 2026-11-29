@@ -1251,6 +1251,28 @@ def local_ip():
         s.close()
 
 
+ADDRS = {'lan': None, 'tailscale': None, 't': 0}
+
+
+def net_addrs():
+    """Direcciones de la compu: la de la red de casa y la de Tailscale (100.64.x.x a 100.127.x.x), si esta instalado."""
+    if time.time() - ADDRS['t'] < 30:
+        return ADDRS
+    ts = None
+    try:
+        import psutil, socket
+        for name, addrs in psutil.net_if_addrs().items():
+            for a in addrs:
+                if a.family == socket.AF_INET and a.address.startswith('100.'):
+                    second = int(a.address.split('.')[1])
+                    if 64 <= second <= 127:
+                        ts = a.address
+    except Exception:
+        pass
+    ADDRS.update({'lan': local_ip(), 'tailscale': ts, 't': time.time()})
+    return ADDRS
+
+
 class H(BaseHTTPRequestHandler):
     server_version = 'PanelCompu'
 
@@ -1310,10 +1332,12 @@ class H(BaseHTTPRequestHandler):
                 if not self.is_local():
                     return self.send_json({'error': 'solo desde la compu'}, 403)
                 port = int(CFG.get('puerto', 8770))
+                ts = net_addrs()['tailscale']
+                extra = ('<br><br>Desde afuera de tu casa (Tailscale):<br><b style="font-size:24px">http://%s:%d</b>' % (ts, port)) if ts else ''
                 return self.page('<div style="color:#ff6b3d;font-size:15px;margin-bottom:10px">PANEL</div>'
-                                 'En el celu abr&iacute;:<br><b style="font-size:30px">http://%s:%d</b>'
+                                 'En el celu abr&iacute;:<br><b style="font-size:30px">http://%s:%d</b>%s'
                                  '<br><br>PIN: <b style="font-size:30px;letter-spacing:4px">%s</b>'
-                                 % (local_ip(), port, CFG['pin']))
+                                 % (local_ip(), port, extra, CFG['pin']))
             if p in ('/spotify/login', '/spotify/callback'):
                 if not self.is_local():
                     return self.send_json({'error': 'solo desde la compu'}, 403)
@@ -1483,6 +1507,8 @@ class H(BaseHTTPRequestHandler):
             'sitios': [s['nombre'] for s in CFG.get('sitios', [])],
             'ciudad': CFG.get('ciudad', ''),
             'pc': os.environ.get('COMPUTERNAME', 'PC'),
+            'addrs': {'lan': net_addrs()['lan'], 'tailscale': net_addrs()['tailscale'],
+                      'port': int(CFG.get('puerto', 8770))},
         }
 
 

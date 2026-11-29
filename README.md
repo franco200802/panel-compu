@@ -69,6 +69,16 @@ Para ver la dirección y el PIN, abrí en la compu **http://127.0.0.1:8770/info*
 
 ¿No querés instalar nada? Abrí la dirección en el navegador del celu y anda igual, solo que con la barra del navegador arriba.
 
+## Usar el control de la Play en la compu a través del celu (opcional)
+
+Conectá tu control (PS4, Xbox o cualquier Bluetooth) **al celu**, abrí la app Panel y la compu lo ve como un **control de Xbox**. Anda en Steam y en casi todos los juegos.
+
+1. En la compu instalá el driver **ViGEmBus**. Viene con `pip install vgamepad`; si Windows no lo instala solo, corré el instalador que trae, `ViGEmBusSetup_x64.msi`, dentro de la carpeta de `vgamepad`.
+2. En el celu emparejá el control por Bluetooth. En el de PS4: mantené **PS + Share** hasta que la luz titile.
+3. Abrí la app Panel y tocá cualquier botón del control. Arriba aparece 🎮 y la compu suma un control de Xbox.
+
+Tiene unos 10 a 30 ms de retraso por Wi-Fi: alcanza para jugar normal, no para competitivo. La app tiene que estar abierta y en primer plano.
+
 ## Usarlo desde afuera de casa (opcional)
 
 Con [Tailscale](https://tailscale.com) (gratis para uso personal) el panel anda desde el trabajo, con datos móviles o desde donde sea. Arma una red privada y cifrada solo entre tus aparatos, sin tocar el router ni abrir puertos a internet.

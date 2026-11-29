@@ -206,7 +206,7 @@ textarea { resize: none; }
     <div class="tab" data-a="tab" data-v="sistema">Sistema</div>
     <div class="tab" data-a="tab" data-v="notas">Notas</div>
   </div>
-  <div id="topr"><span id="where" class="small ac"></span><span id="conn" class="off"></span><span id="tclock">--:--</span></div>
+  <div id="topr"><span id="padico" title="Control" style="display:none;font-size:17px">&#127918;</span><span id="where" class="small ac"></span><span id="conn" class="off"></span><span id="tclock">--:--</span></div>
   <div id="gear" data-a="settings"><svg width="22" height="22" viewBox="0 0 24 24" fill="#9a9a9a"><path d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.5 7.5 0 0 0-1.7-1L15 3h-4l-.4 2.9a7.5 7.5 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.5 7.5 0 0 0 1.7 1L11 21h4l.4-2.9a7.5 7.5 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg></div>
 </div>
 
@@ -712,7 +712,7 @@ textarea { resize: none; }
     var ds = DIAS[d.getDay()] + ' ' + d.getDate() + ' de ' + MESES[d.getMonth()];
     txt('date', ds); txt('ndate', ds);
     setC($('conn'), 'off', now() - lastOk > 6000);
-    tickMedia(); tickTimer(); checkIdle(); if (S) { renderUsage(); renderOverlayTime(); }
+    tickMedia(); tickTimer(); checkIdle(); tickPad(); if (S) { renderUsage(); renderOverlayTime(); }
   }
 
   // ---------- estado
@@ -1239,6 +1239,19 @@ textarea { resize: none; }
   setInterval(function () {
     if (appV() >= 5 && now() - lastOk > 12000 && now() - lastRetry > 20000 && $('pinscr').style.display !== 'block') { lastRetry = now(); try { window.App.retry(); } catch (e) {} }
   }, 3000);
+
+  // ---------- control (joystick) conectado al celu
+  var padWas = false;
+  function tickPad() {
+    if (appV() < 7 || !S) return;
+    var name = ''; try { name = window.App.padInfo(); } catch (e) {}
+    var pc = S.gamepad && S.gamepad.active, ic = $('padico');
+    if (!name) { ic.style.display = 'none'; padWas = false; return; }
+    ic.style.display = 'inline';
+    ic.style.filter = pc ? 'none' : 'grayscale(1)'; ic.style.opacity = pc ? '1' : '.5';
+    if (pc && !padWas) { toast('Control conectado a la compu: ' + name); vib(80); }
+    padWas = !!pc;
+  }
 
   // ---------- arranque
   if (!window.App) $('bappsetup').style.display = 'none';

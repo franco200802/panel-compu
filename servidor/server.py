@@ -1606,10 +1606,102 @@ def net_addrs():
     return ADDRS
 
 
+class GamepadBridge(threading.Thread):
+    """Recibe el control que esta conectado al celu (por UDP) y lo hace aparecer en la compu
+    como un control de Xbox virtual (driver ViGEmBus + vgamepad)."""
+    PORT = 8771
+
+    def __init__(self):
+        threading.Thread.__init__(self, daemon=True)
+        self.pad = None
+        self.last = 0
+        self.seq = -1
+        self.name = ''
+        self.err = ''
+
+    def apply(self, d):
+        import vgamepad as vg
+        if self.pad is None:
+            self.pad = vg.VX360Gamepad()
+            log('control virtual conectado')
+        r = self.pad.report
+        r.wButtons = int(d.get('b', 0)) & 0xFFFF
+
+        def axis(v):
+            return int(max(-1.0, min(1.0, float(v))) * 32767)
+
+        def trig(v):
+            return int(max(0.0, min(1.0, float(v))) * 255)
+        r.sThumbLX, r.sThumbLY = axis(d.get('lx', 0)), axis(d.get('ly', 0))
+        r.sThumbRX, r.sThumbRY = axis(d.get('rx', 0)), axis(d.get('ry', 0))
+        r.bLeftTrigger, r.bRightTrigger = trig(d.get('lt', 0)), trig(d.get('rt', 0))
+        self.pad.update()
+
+    def release(self):
+        if self.pad is not None:
+            try:
+                self.pad.reset()
+                self.pad.update()
+            except Exception:
+                pass
+            self.pad = None    # al soltarlo, Windows lo desconecta
+            log('control virtual desconectado')
+
+    def run(self):
+        import socket
+        try:
+            import vgamepad  # noqa: F401  (si falta el driver, aviso y no hago nada)
+        except Exception as e:
+            self.err = 'Falta instalar vgamepad / ViGEmBus'
+            log('control:', repr(e))
+            return
+        sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        sock.bind(('0.0.0.0', self.PORT))
+        sock.settimeout(1.0)
+        while True:
+            try:
+                data, addr = sock.recvfrom(2048)
+            except socket.timeout:
+                if self.pad is not None and time.time() - self.last > 3:
+                    self.release()          # 3 s sin datos: el control se apago o se cerro la app
+                continue
+            except Exception:
+                continue
+            try:
+                d = json.loads(data.decode('utf-8'))
+            except Exception:
+                continue
+            if str(d.get('k')) != str(CFG.get('pin')):
+                continue                    # solo acepto paquetes con el PIN correcto
+            if d.get('bye'):
+                self.release()
+                continue
+            seq = int(d.get('s', 0))
+            if self.pad is not None and 0 < self.seq - seq < 1000:
+                continue                    # paquete viejo que llego tarde
+            self.seq = seq
+            self.last = time.time()
+            self.name = str(d.get('n', ''))[:40]
+            try:
+                self.apply(d)
+            except Exception as e:
+                self.err = str(e)
+                log('control:', repr(e))
+
+    def state(self):
+        return {'active': self.pad is not None and time.time() - self.last < 3, 'name': self.name, 'err': self.err}
+
+
+GAMEPAD = GamepadBridge()
+
+
 def ui_version():
     """Cambia cada vez que se modifica panel.html: el celu lo usa para recargarse solo."""
     try:
-        return str(int(os.path.getmtime(os.path.join(BASE, 'panel.html'))))
+        f = os.path.join(BASE, 'panel.html')
+        if os.path.getsize(f) < 20000:
+            return ''          # archivo vacio o a medio escribir: el celu no se recarga
+        return str(int(os.path.getmtime(f)))
     except OSError:
         return ''
 
@@ -1849,6 +1941,7 @@ class H(BaseHTTPRequestHandler):
             'ciudad': CFG.get('ciudad', ''),
             'pc': os.environ.get('COMPUTERNAME', 'PC'),
             'ui': ui_version(),
+            'gamepad': GAMEPAD.state(),
             'addrs': {'lan': net_addrs()['lan'], 'tailscale': net_addrs()['tailscale'],
                       'port': int(CFG.get('puerto', 8770))},
         }
@@ -1890,6 +1983,7 @@ def main():
     AUDIO.start()
     NOTIFS.start()
     LIVE.start()
+    GAMEPAD.start()
     threading.Thread(target=SPOTIFY.run, args=(MEDIA,), daemon=True).start()
     for t in (media_thread, stats_thread, weather_thread, ping_thread):
         threading.Thread(target=t, daemon=True).start()

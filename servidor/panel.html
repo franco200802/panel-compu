@@ -2,7 +2,8 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta http-equiv="Content-Security-Policy" content="script-src 'unsafe-inline'; frame-src 'none'; object-src 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Panel</title>
 <style>
 :root {
@@ -14,10 +15,11 @@ html, body { margin: 0; height: 100%; background: var(--bg); color: var(--tx); f
 input, textarea { -webkit-user-select: text; user-select: text; font-family: inherit; }
 
 #top { position: absolute; left: 0; right: 0; top: 0; height: 44px; display: flex; align-items: stretch; background: #070707; border-bottom: 1px solid var(--line); }
-#tabs { flex: 1; display: flex; overflow-x: auto; scrollbar-width: none; }
+#tabs { flex: 1; display: flex; min-width: 0; overflow-x: auto; scrollbar-width: none; }
 #tabs::-webkit-scrollbar { display: none; }
-.tab { flex: 0 0 auto; padding: 0 13px; line-height: 44px; font-size: 15px; color: #9a9a9a; border-bottom: 3px solid transparent; white-space: nowrap; position: relative; }
+.tab { flex: 0 0 auto; padding: 0 13px; font: inherit; font-size: 15px; color: #9a9a9a; background: none; border: 0; border-bottom: 3px solid transparent; white-space: nowrap; position: relative; }
 .tab.on { color: #fff; border-bottom-color: var(--ac); }
+.tab:focus-visible, button:focus-visible, select:focus-visible, [role=slider]:focus-visible { outline: 2px solid var(--ac); outline-offset: -2px; }
 .tab .dot { display: none; position: absolute; top: 9px; right: 3px; width: 8px; height: 8px; border-radius: 4px; background: var(--red); }
 .tab .dot.on { display: block; }
 #topr { display: flex; align-items: center; gap: 10px; padding: 0 6px 0 10px; }
@@ -39,7 +41,7 @@ input, textarea { -webkit-user-select: text; user-select: text; font-family: inh
 .mut { color: var(--mut); } .mut2 { color: var(--mut2); } .small { font-size: 12px; } .ac { color: var(--ac); }
 .ell { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 
-.btn { background: var(--btn); border: 1px solid #2a2a2a; border-radius: 11px; color: var(--tx); font-size: 14px; display: flex; align-items: center; justify-content: center; text-align: center; padding: 0 6px; min-height: 0; min-width: 0; overflow: hidden; line-height: 1.15; }
+.btn { background: var(--btn); border: 1px solid #2a2a2a; border-radius: 11px; color: var(--tx); font-family: inherit; font-size: 14px; display: flex; align-items: center; justify-content: center; text-align: center; padding: 0 6px; min-height: 0; min-width: 0; overflow: hidden; line-height: 1.15; }
 .btn.down { background: var(--btn2); }
 .btn.on, .btn.pri { background: var(--ac); border-color: var(--ac); color: #000; font-weight: 700; }
 .btn.red { background: #220c08; border-color: #6b2214; color: var(--ac2); }
@@ -54,8 +56,9 @@ input, textarea { -webkit-user-select: text; user-select: text; font-family: inh
 .slider .f { position: absolute; left: 0; top: 0; bottom: 0; background: var(--ac); width: 0; }
 .slider .t { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 15px; pointer-events: none; }
 .slider .t span { color: #fff; text-shadow: 0 1px 3px #000, 0 0 2px #000; }
-input[type=text], textarea { width: 100%; background: #0b0b0b; color: var(--tx); border: 1px solid #2a2a2a; border-radius: 10px; font-size: 15px; padding: 8px 10px; outline: none; }
-input[type=text]:focus, textarea:focus { border-color: var(--ac); }
+input[type=text], input[type=password], textarea { width: 100%; background: #0b0b0b; color: var(--tx); border: 1px solid #2a2a2a; border-radius: 10px; font-size: 15px; padding: 8px 10px; outline: none; }
+input[type=text]:focus, input[type=password]:focus, textarea:focus { border-color: var(--ac); }
+input::placeholder, textarea::placeholder { color: var(--mut); opacity: 1; }
 textarea { resize: none; }
 .art { background: #1a1a1a center/cover no-repeat; border-radius: 12px; flex: 0 0 auto; }
 .pill { display: inline-block; padding: 2px 9px; border-radius: 9px; font-size: 11px; background: #262626; white-space: nowrap; }
@@ -90,13 +93,45 @@ textarea { resize: none; }
 .mt.on { background: var(--red); color: #000; }
 .adot { display: inline-block; width: 7px; height: 7px; border-radius: 4px; background: var(--ac); margin-right: 5px; }
 
-/* CLAUDE */
-#p-claude { grid-template-columns: 1fr 1.2fr 1fr; }
+/* IA */
+#p-ia { grid-template-rows: auto minmax(0, 1fr); }
+#ia-selector { flex: 0 0 auto; overflow-x: auto; }
+#ia-selector .btn { flex: 0 0 auto; height: 36px; min-width: 92px; padding: 0 14px; font-family: inherit; }
+.assistant-view:not([hidden]) { display: grid; gap: 6px; min-height: 0; }
+.assistant-console { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 1fr); }
+.assistant-controls { overflow-y: auto; gap: 6px; }
+.assistant-sessions { flex: 0 0 auto; max-height: 64px; overflow-y: auto; }
+.assistant-readout { justify-content: space-between; align-items: flex-end; margin-bottom: 10px; }
+.assistant-readout > div:first-child { min-width: 0; }
+.assistant-model-name { font-size: 22px; font-weight: 800; line-height: 1.1; overflow-wrap: break-word; }
+.assistant-reasoning { flex: 0 0 auto; text-align: right; }
+.assistant-reasoning .pill { font-size: 14px; padding: 3px 12px; }
+.assistant-prompt { flex: 0 0 auto; }
+.assistant-prompt input { min-width: 0; }
+.assistant-prompt .voice { width: 42px; height: 38px; flex: 0 0 auto; font-size: 18px; }
+.assistant-prompt .pri { width: 72px; height: 38px; flex: 0 0 auto; }
+.assistant-buttons { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 36px; flex: 0 0 auto; }
+.assistant-keys { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 34px; flex: 0 0 auto; }
+.btn:disabled { opacity: .45; }
+#ia-codex [hidden], #cdxremote [hidden] { display: none; }
+#cdx-new, #cdx-resume { min-height: 24px; font-size: 11px; flex: 0 0 auto; }
+#cdx-sessions .item { display: block; width: 100%; padding: 5px 2px; text-align: left; background: none; color: inherit; font: inherit; border: 0; border-bottom: 1px solid var(--line); }
+#cdx-sessions .item.on b { color: var(--ac); }
+.assistant-select { -webkit-appearance: none; appearance: none; width: 100%; min-width: 0; background: var(--btn); color: var(--tx); border: 1px solid #2a2a2a; border-radius: 11px; padding: 0 1px; font: inherit; font-size: 12px; text-align: center; text-align-last: center; }
+.assistant-select-cell.on .assistant-select { background: var(--ac); color: #000; font-weight: 700; }
+.assistant-select-cell { display: grid; grid-template-rows: minmax(0, 1fr); min-width: 0; position: relative; }
+.assistant-select-cell .assistant-select { padding: 0 9px 0 1px; }
+.assistant-select-cell::after { content: ''; position: absolute; right: 5px; top: calc(50% - 4px); width: 4px; height: 4px; border: solid currentColor; border-width: 0 1px 1px 0; transform: rotate(45deg); pointer-events: none; }
+.assistant-select-cell.on { color: #000; }
+.assistant-select option { background: var(--btn); color: var(--tx); }
+#cdx-effort { grid-template-columns: minmax(0, .95fr) minmax(0, 1.2fr) minmax(0, .85fr) minmax(0, 1.03fr) minmax(0, .97fr); }
+#cdx-effort .btn span { white-space: normal; overflow-wrap: anywhere; text-overflow: clip; }
+#cdx-review { flex: 0 0 auto; margin-top: 6px; }
+#cdx-review .btn, #cdxremote .btn { min-height: 36px; }
 .use { margin-bottom: 10px; }
 .use .r { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px; gap: 6px; }
 .use .bar { height: 10px; }
-#cl-keys { grid-template-columns: repeat(3, 1fr); grid-auto-rows: 34px; flex: 0 0 auto; }
-#cl-models .btn, #cl-effort .btn { font-size: 13px; padding: 0 2px; }
+#cl-models .btn, #cl-effort .btn, .assistant-buttons .btn { font-size: 13px; padding: 0 2px; }
 
 /* MOUSE */
 #p-mouse { grid-template-columns: 1fr 270px; }
@@ -115,17 +150,22 @@ textarea { resize: none; }
 .big { font-size: 34px; font-weight: 800; line-height: 1; }
 .spark { flex: 1; min-height: 24px; width: 100%; margin-top: 6px; }
 
-/* CLAUDE EN VIVO */
-#cllive { background: #050505; border: 1px solid #1d1d1d; border-radius: 10px; padding: 8px 10px; font-family: Consolas, "Roboto Mono", monospace; font-size: 12px; line-height: 1.45; color: #cfcfcf; }
-#cllive .li { margin-bottom: 5px; word-break: break-word; }
-#cllive .tool b { color: var(--ac); }
-#cllive .res { color: #7a7a7a; padding-left: 14px; }
-#cllive .res.err { color: var(--red); }
-#cllive .user { color: #9ad; }
-#cllive .think { color: #8a8a8a; font-style: italic; }
-#cllive .busy { color: var(--ac); }
+/* IA EN VIVO */
+.assistant-live { background: #050505; border: 1px solid #1d1d1d; border-radius: 10px; padding: 8px 10px; font-family: Consolas, "Roboto Mono", monospace; font-size: 12px; line-height: 1.45; color: #cfcfcf; }
+.assistant-live .li { margin-bottom: 5px; word-break: break-word; }
+.assistant-live .tool b { color: var(--ac); }
+.assistant-live .res { color: #7a7a7a; padding-left: 14px; }
+.assistant-live .res.err, #cdx-feed .error { color: var(--red); }
+.assistant-live .user { color: #9ad; }
+.assistant-live .think { color: #8a8a8a; font-style: italic; }
+.assistant-live .busy, #cdx-feed .plan { color: var(--ac); }
+#cdx-feed .li { white-space: pre-wrap; }
 @keyframes blink { 50% { opacity: .35; } }
-#cllive .busy span { animation: blink 1.2s infinite; }
+.assistant-live .busy span { animation: blink 1.2s infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .assistant-live .busy span { animation: none; }
+  .bar > div { transition: none; }
+}
 
 /* PROBADOR DEL CONTROL */
 .pt { min-width: 44px; height: 34px; padding: 0 8px; border-radius: 9px; background: #1b1b1b; border: 1px solid #2a2a2a; display: flex; align-items: center; justify-content: center; font-size: 14px; }
@@ -143,7 +183,7 @@ textarea { resize: none; }
 #scrwrap { background: #050505; border: 1px solid #222; border-radius: 12px; display: flex; align-items: center; justify-content: center; overflow: hidden; position: relative; min-height: 0; touch-action: none; }
 #p-pantalla.full #scrwrap { border-radius: 0; border: 0; }
 #scrimg { max-width: 100%; max-height: 100%; display: block; touch-action: none; }
-#scrhint { position: absolute; color: #555; font-size: 14px; text-align: center; pointer-events: none; }
+#scrhint { position: absolute; color: var(--mut2); font-size: 14px; text-align: center; pointer-events: none; }
 #screxit { display: none; position: absolute; left: 10px; top: 10px; z-index: 5; width: 46px; height: 46px; border-radius: 23px; background: rgba(0,0,0,.55); color: #fff; border: 1px solid rgba(255,255,255,.35); font-size: 22px; }
 #p-pantalla.full #screxit { display: flex; }
 /* pantalla completa de verdad: sin la barra de pestanas y la imagen lo mas grande posible */
@@ -199,6 +239,9 @@ body.scrfull #main { top: 0; }
   .page.on { display: flex; flex-direction: column; overflow-y: auto; }
   .page > * { flex: 0 0 auto; }
   .card { min-height: 170px; }
+  .assistant-console { grid-template-columns: 1fr; }
+  .assistant-conversation { grid-row: 1; min-height: 255px; }
+  .assistant-live { max-height: 45vh; }
   #ovbox { grid-template-columns: 1fr; overflow-y: auto; }
   #p-compu.on, #p-atajos.on { display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-rows: 54px; overflow-y: auto; }
 }
@@ -210,15 +253,15 @@ body.scrfull #main { top: 0; }
 <body>
 
 <div id="top">
-  <div id="tabs">
-    <div class="tab on" data-a="tab" data-v="inicio">Inicio</div>
-    <div class="tab" data-a="tab" data-v="musica">M&uacute;sica</div>
-    <div class="tab" data-a="tab" data-v="claude">Claude<span class="dot" id="cdot"></span></div>
-    <div class="tab" data-a="tab" data-v="pantalla">Pantalla</div>
-    <div class="tab" data-a="tab" data-v="compu">Compu</div>
-    <div class="tab" data-a="tab" data-v="atajos">Atajos</div>
-    <div class="tab" data-a="tab" data-v="sistema">Sistema</div>
-    <div class="tab" data-a="tab" data-v="notas">Notas</div>
+  <div id="tabs" role="navigation" aria-label="Pestañas del panel">
+    <button type="button" class="tab on" data-a="tab" data-v="inicio" aria-current="page">Inicio</button>
+    <button type="button" class="tab" data-a="tab" data-v="musica">M&uacute;sica</button>
+    <button type="button" class="tab" data-a="tab" data-v="ia">IA<span class="dot" id="cdot" aria-hidden="true"></span></button>
+    <button type="button" class="tab" data-a="tab" data-v="pantalla">Pantalla</button>
+    <button type="button" class="tab" data-a="tab" data-v="compu">Compu</button>
+    <button type="button" class="tab" data-a="tab" data-v="atajos">Atajos</button>
+    <button type="button" class="tab" data-a="tab" data-v="sistema">Sistema</button>
+    <button type="button" class="tab" data-a="tab" data-v="notas">Notas</button>
   </div>
   <div id="topr"><span id="padico" title="Control" data-a="padtest" style="display:none;font-size:17px;padding:4px">&#127918;</span><span id="where" class="small ac"></span><span id="conn" class="off"></span><span id="tclock">--:--</span></div>
   <div id="gear" data-a="settings"><svg width="22" height="22" viewBox="0 0 24 24" fill="#9a9a9a"><path d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.5 7.5 0 0 0-1.7-1L15 3h-4l-.4 2.9a7.5 7.5 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.5 7.5 0 0 0 1.7 1L11 21h4l.4-2.9a7.5 7.5 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg></div>
@@ -308,49 +351,93 @@ body.scrfull #main { top: 0; }
   </div>
 </div>
 
-<!-- ================= CLAUDE ================= -->
-<div class="page" id="p-claude">
-  <div class="card">
-    <div class="h">Tu Claude</div>
-    <div id="usage" class="grow"></div>
-  </div>
-  <div class="card">
-    <div class="h">Pedirle algo a Claude</div>
-    <div class="row" style="flex:0 0 auto"><input type="text" id="clprompt" placeholder="Escrib&iacute; o dict&aacute; tu pedido">
-      <div class="btn voice" style="width:42px;height:38px;flex:0 0 auto;font-size:18px" data-a="voice" data-v="claude">&#127908;</div>
-      <div class="btn pri" style="width:72px;height:38px;flex:0 0 auto" data-a="clsend">Enviar</div></div>
-    <div class="h" style="margin-top:8px">Sesiones</div>
-    <div id="clsess" class="mut small" style="flex:0 0 auto;max-height:64px;overflow-y:auto">Todav&iacute;a no hay sesiones. Abr&iacute; Claude Code en la compu.</div>
-    <div class="h" style="margin-top:6px">En vivo <b id="liveproj"></b></div>
-    <div id="cllive" class="scroll">Cuando Claude trabaje, ac&aacute; ves lo mismo que en la terminal.</div>
-  </div>
-  <div class="card" style="gap:6px">
-    <div class="btn" style="height:38px;flex:0 0 auto" data-a="aprobar" id="baprobar">-</div>
-    <div class="h" style="margin:2px 0 0">Modelo</div>
-    <div class="g" id="cl-models" style="grid-template-columns:repeat(4,1fr);height:36px;flex:0 0 auto">
-      <div class="btn" data-a="claudecmd" data-v="model claude-opus-5-5" data-m="opus">Opus</div>
-      <div class="btn" data-a="claudecmd" data-v="model claude-sonnet-5-5" data-m="sonnet">Sonnet</div>
-      <div class="btn" data-a="claudecmd" data-v="model claude-haiku-5-5" data-m="haiku">Haiku</div>
-      <div class="btn" data-a="claudecmd" data-v="model claude-fable-5-2" data-m="fable">Fable</div>
+<!-- ================= IA ================= -->
+<div class="page" id="p-ia">
+  <div class="row" id="ia-selector" role="group" aria-label="Asistente"></div>
+  <section class="assistant-view assistant-console" id="ia-claude" data-assistant="Claude Code" hidden>
+    <div class="card">
+      <div class="h">Tu Claude</div>
+      <div id="usage" class="grow"></div>
     </div>
-    <div class="h" style="margin:2px 0 0">Esfuerzo</div>
-    <div class="g" id="cl-effort" style="grid-template-columns:repeat(5,1fr);height:36px;flex:0 0 auto">
-      <div class="btn" data-a="claudecmd" data-v="effort low" data-e="low">Bajo</div>
-      <div class="btn" data-a="claudecmd" data-v="effort medium" data-e="medium">Medio</div>
-      <div class="btn" data-a="claudecmd" data-v="effort high" data-e="high">Alto</div>
-      <div class="btn" data-a="claudecmd" data-v="effort xhigh" data-e="xhigh">Muy alto</div>
-      <div class="btn" data-a="claudecmd" data-v="effort max" data-e="max">M&aacute;x</div>
+    <div class="card assistant-conversation">
+      <div class="h">Pedirle algo a Claude</div>
+      <div class="row assistant-prompt"><input type="text" id="clprompt" aria-label="Pedido para Claude" placeholder="Escrib&iacute; o dict&aacute;">
+        <button type="button" class="btn voice" aria-label="Dictar pedido" data-a="voice" data-v="claude">&#127908;</button>
+        <button type="button" class="btn pri" data-a="clsend">Enviar</button></div>
+      <div class="h" style="margin-top:8px">Sesiones</div>
+      <div id="clsess" class="mut small assistant-sessions">Todav&iacute;a no hay sesiones. Abr&iacute; Claude Code en la compu.</div>
+      <div class="h" style="margin-top:6px">En vivo <b id="liveproj"></b></div>
+      <div id="cllive" class="scroll assistant-live">Cuando Claude trabaje, ac&aacute; ves lo mismo que en la terminal.</div>
     </div>
-    <div class="g" id="cl-keys">
-      <div class="btn" data-a="key" data-v="claude_si">Enter</div>
-      <div class="btn" data-a="key" data-v="claude_esc">Esc</div>
-      <div class="btn" data-a="key" data-v="claude_modo">Modo</div>
-      <div class="btn" data-a="key" data-v="arriba">&uarr;</div>
-      <div class="btn" data-a="key" data-v="abajo">&darr;</div>
-      <div class="btn pri" data-a="claudeopen">Abrir Claude</div>
+    <div class="card assistant-controls" id="clcontrols">
+      <div class="btn" style="height:38px;flex:0 0 auto" data-a="aprobar" id="baprobar">-</div>
+      <div class="h" style="margin:2px 0 0">Modelo</div>
+      <div class="g" id="cl-models" style="grid-template-columns:repeat(4,1fr);height:36px;flex:0 0 auto">
+        <div class="btn" data-a="claudecmd" data-v="model claude-opus-5-5" data-m="opus">Opus</div>
+        <div class="btn" data-a="claudecmd" data-v="model claude-sonnet-5-5" data-m="sonnet">Sonnet</div>
+        <div class="btn" data-a="claudecmd" data-v="model claude-haiku-5-5" data-m="haiku">Haiku</div>
+        <div class="btn" data-a="claudecmd" data-v="model claude-fable-5-2" data-m="fable">Fable</div>
+      </div>
+      <div class="h" style="margin:2px 0 0">Esfuerzo</div>
+      <div class="g" id="cl-effort" style="grid-template-columns:repeat(5,1fr);height:36px;flex:0 0 auto">
+        <div class="btn" data-a="claudecmd" data-v="effort low" data-e="low">Bajo</div>
+        <div class="btn" data-a="claudecmd" data-v="effort medium" data-e="medium">Medio</div>
+        <div class="btn" data-a="claudecmd" data-v="effort high" data-e="high">Alto</div>
+        <div class="btn" data-a="claudecmd" data-v="effort xhigh" data-e="xhigh">Muy alto</div>
+        <div class="btn" data-a="claudecmd" data-v="effort max" data-e="max">M&aacute;x</div>
+      </div>
+      <div class="g assistant-keys" id="cl-keys">
+        <div class="btn" data-a="key" data-v="claude_si">Enter</div>
+        <div class="btn" data-a="key" data-v="claude_esc">Esc</div>
+        <div class="btn" data-a="key" data-v="claude_modo">Modo</div>
+        <div class="btn" data-a="key" data-v="arriba">&uarr;</div>
+        <div class="btn" data-a="key" data-v="abajo">&darr;</div>
+        <div class="btn pri" data-a="assistantopen" data-v="claude">Abrir Claude</div>
+      </div>
+      <div class="btn pri" style="height:38px;flex:0 0 auto" data-a="claudecmd" data-v="remote-control">/remote-control</div>
     </div>
-    <div class="btn pri" style="height:38px;flex:0 0 auto" data-a="claudecmd" data-v="remote-control">/remote-control</div>
-  </div>
+  </section>
+  <section class="assistant-view assistant-console" id="ia-codex" data-assistant="Codex" hidden>
+    <div class="card">
+      <div class="h">Tu Codex</div>
+      <div id="cdx-usage" class="scroll"></div>
+    </div>
+    <div class="card assistant-conversation">
+      <div class="h">Pedirle algo a Codex</div>
+      <div class="row assistant-prompt">
+        <input type="text" id="cdx-prompt" maxlength="12000" aria-label="Pedido para Codex" placeholder="Escrib&iacute; o dict&aacute;">
+        <button type="button" class="btn voice" aria-label="Dictar pedido" data-a="voice" data-v="codex">&#127908;</button>
+        <button type="button" class="btn pri" id="cdx-send" data-a="codex" data-v="prompt">Enviar</button>
+      </div>
+      <div class="h" style="margin-top:8px"><span>Sesiones</span><div class="row">
+        <button type="button" class="btn" id="cdx-resume" data-a="codex" data-v="resume" hidden>Reanudar</button>
+        <button type="button" class="btn" id="cdx-new" data-a="codex" data-v="new">Nueva</button>
+      </div></div>
+      <div id="cdx-sessions" class="mut small assistant-sessions"></div>
+      <div class="h">En vivo <b id="cdx-status"></b></div>
+      <div id="cdx-feed" class="scroll assistant-live"></div>
+      <div id="cdx-review" class="row" hidden>
+        <button type="button" class="btn pri" id="cdx-approve" data-a="codex" data-v="approve_plan">Aprobar plan</button>
+        <button type="button" class="btn" data-a="codex" data-v="revise">Pedir cambios</button>
+      </div>
+    </div>
+    <div class="card assistant-controls">
+      <button type="button" class="btn" style="height:38px;flex:0 0 auto" id="cdx-aprobar" data-a="codex" data-v="toggle_approval">Aprobar desde el celu</button>
+      <div class="h" style="margin:2px 0 0">Modelo</div>
+      <div class="g assistant-buttons" id="cdx-models"></div>
+      <div class="h" style="margin:2px 0 0">Esfuerzo</div>
+      <div class="g assistant-buttons" id="cdx-effort"></div>
+      <div class="g assistant-keys">
+        <button type="button" class="btn" id="cdx-enter" data-a="codex" data-v="prompt" aria-label="Enter, enviar pedido">Enter</button>
+        <button type="button" class="btn" id="cdx-interrupt" data-a="codex" data-v="interrupt" aria-label="Esc, detener turno">Esc</button>
+        <button type="button" class="btn" id="cdx-plan-mode" data-a="codex" data-v="plan" aria-label="Modo Plan" aria-pressed="false">Modo</button>
+        <button type="button" class="btn" id="cdx-up" data-a="codex" data-v="up" aria-label="Pedido anterior">&uarr;</button>
+        <button type="button" class="btn" id="cdx-down" data-a="codex" data-v="down" aria-label="Pedido siguiente">&darr;</button>
+        <button type="button" class="btn pri" data-a="codex" data-v="open">Abrir Codex</button>
+      </div>
+      <button type="button" class="btn pri" style="height:38px;flex:0 0 auto" data-a="codex" data-v="remote">/remote-control</button>
+    </div>
+  </section>
 </div>
 
 <!-- ================= PANTALLA ================= -->
@@ -423,10 +510,10 @@ body.scrfull #main { top: 0; }
 
 <!-- ================= NOTAS ================= -->
 <div class="page" id="p-notas">
-  <div class="card" style="gap:6px"><div class="h" style="margin-bottom:0">Notas <b id="notesaved"></b></div><textarea id="notetxt" placeholder="Escrib&iacute; o dict&aacute; lo que quieras. Se guarda solo en la compu."></textarea><div class="btn pri voice" style="height:44px;flex:0 0 auto;font-size:16px" data-a="voice" data-v="note">&#127908; Dictar nota con la voz</div></div>
+  <div class="card" style="gap:6px"><div class="h" style="margin-bottom:0">Notas <b id="notesaved" role="status"></b></div><textarea id="notetxt" maxlength="20000" aria-label="Notas" placeholder="Escrib&iacute; o dict&aacute; lo que quieras. Se guarda solo en la compu."></textarea><div class="btn pri voice" style="height:44px;flex:0 0 auto;font-size:16px" data-a="voice" data-v="note">&#127908; Dictar nota con la voz</div></div>
   <div class="card">
     <div class="h">Tareas <b data-a="cleardone" style="padding:2px 4px">Borrar hechas</b></div>
-    <div class="row" style="flex:0 0 auto"><input type="text" id="todoin" placeholder="Nueva tarea"><div class="btn voice" style="width:46px;height:38px;flex:0 0 auto;font-size:20px" data-a="voice" data-v="todo">&#127908;</div><div class="btn pri" style="width:46px;height:38px;flex:0 0 auto;font-size:22px" data-a="todoadd">+</div></div>
+    <div class="row" style="flex:0 0 auto"><input type="text" id="todoin" maxlength="200" aria-label="Nueva tarea" placeholder="Nueva tarea"><button type="button" class="btn voice" aria-label="Dictar tarea" style="width:46px;height:38px;flex:0 0 auto;font-size:20px" data-a="voice" data-v="todo">&#127908;</button><button type="button" class="btn pri" aria-label="Agregar tarea" style="width:46px;height:38px;flex:0 0 auto;font-size:22px" data-a="todoadd">+</button></div>
     <div class="scroll" id="todos" style="margin-top:6px"></div>
   </div>
   <div class="card" style="gap:6px">
@@ -446,11 +533,24 @@ body.scrfull #main { top: 0; }
 
 </div>
 
-<div id="ov" class="ovl">
+<div id="cdxremote" class="ovl" role="dialog" aria-label="Control remoto de Codex">
+  <div class="sheet">
+    <div class="row" style="justify-content:space-between"><b>Control remoto de Codex</b><button type="button" class="btn" data-a="codex" data-v="remote_close">Cerrar</button></div>
+    <div id="cdx-remote-status" class="small mut2" aria-live="polite"></div>
+    <div class="row">
+      <button type="button" class="btn pri" id="cdx-remote-enable" data-a="codex" data-v="remote_enable">Activar</button>
+      <button type="button" class="btn" id="cdx-remote-disable" data-a="codex" data-v="remote_disable">Desactivar</button>
+      <button type="button" class="btn pri" id="cdx-remote-pair" data-a="codex" data-v="remote_pair">Generar c&oacute;digo</button>
+    </div>
+    <div class="small mut2" id="cdx-pairing" hidden><div>Ingresá este código en el dispositivo que querés vincular.</div><b id="cdx-pair-code" style="font-size:22px;color:var(--tx)"></b><div id="cdx-pair-expiry"></div></div>
+  </div>
+</div>
+
+<div id="ov" class="ovl" role="dialog" aria-modal="true" aria-labelledby="ovtitle" aria-describedby="ovproj">
   <div id="ovbox">
     <div id="ovleft">
-      <div class="row small mut" style="justify-content:space-between"><span id="ovproj">Claude Code</span><span id="ovcount"></span></div>
-      <div id="ovtitle">Claude pide permiso</div>
+      <div class="row small mut" style="justify-content:space-between"><span id="ovproj"></span><span id="ovcount"></span></div>
+      <div id="ovtitle" tabindex="-1"></div>
       <div id="ovdetail"></div>
       <div class="small mut" style="margin-top:6px" id="ovleftt"></div>
     </div>
@@ -569,7 +669,7 @@ body.scrfull #main { top: 0; }
     x.open(method, path, true);
     x.setRequestHeader('X-Pin', PIN);
     if (body) x.setRequestHeader('Content-Type', 'application/json');
-    x.timeout = 8000;
+    x.timeout = path === '/api/codex' ? 32000 : 8000;
     x.onreadystatechange = function () {
       if (x.readyState !== 4) return;
       var d = null; try { d = JSON.parse(x.responseText); } catch (e) {}
@@ -605,10 +705,15 @@ body.scrfull #main { top: 0; }
     if (!tS) return; var b = tS.b; b.classList.remove('down'); tS = null; lastTouch = now();
     e.preventDefault(); fire(b, e.changedTouches[0]);
   }, { passive: false });
-  document.addEventListener('click', function (e) { activity(); if (now() - lastTouch < 700) return; var b = findBtn(e.target); if (b) fire(b, e); });
+  document.addEventListener('touchcancel', function () {
+    if (tS) { tS.b.classList.remove('down'); tS = null; }
+    if (dragging) { busyUntil(dragging); dragging = null; }
+  });
+  document.addEventListener('click', function (e) { activity(); if (e.detail && now() - lastTouch < 700) return; var b = findBtn(e.target); if (b) fire(b, e); });
 
   var confirmT = {};
   function fire(b, pt) {
+    if (b.disabled) return;
     var a = b.getAttribute('data-a'), v = b.getAttribute('data-v');
     if (b.getAttribute('data-confirm')) {
       if (!b.getAttribute('data-armed')) {
@@ -625,7 +730,27 @@ body.scrfull #main { top: 0; }
   // ---------- barras deslizables (volumen general y por programa)
   var slideSend = {}, dragging = null;
   function sliderVal(el, x) { var r = el.getBoundingClientRect(); return Math.max(0, Math.min(100, Math.round((x - r.left) / r.width * 100))); }
-  function sliderShow(el, v, label) { el.querySelector('.f').style.width = v + '%'; el.querySelector('.t span').textContent = label != null ? label : v + '%'; }
+  function sliderShow(el, v, label) {
+    el.querySelector('.f').style.width = v + '%';
+    el.querySelector('.t span').textContent = label != null ? label : v + '%';
+    if (!el.hasAttribute('role')) {
+      el.tabIndex = 0; el.setAttribute('role', 'slider'); el.setAttribute('aria-valuemin', '0'); el.setAttribute('aria-valuemax', '100');
+      if (!el.hasAttribute('aria-label')) el.setAttribute('aria-label', el.getAttribute('data-app') ? 'Volumen del programa' : 'Volumen general');
+    }
+    el.setAttribute('aria-valuenow', Math.round(v));
+    el.setAttribute('aria-valuetext', label != null ? label : v + '%');
+  }
+  document.addEventListener('keydown', function (e) {
+    var el = e.target;
+    if (!el.hasAttribute || !el.hasAttribute('data-slider')) return;
+    var value = +el.getAttribute('aria-valuenow');
+    if (e.key === 'Home') value = 0;
+    else if (e.key === 'End') value = 100;
+    else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') value = Math.max(0, value - 5);
+    else if (e.key === 'ArrowRight' || e.key === 'ArrowUp') value = Math.min(100, value + 5);
+    else return;
+    e.preventDefault(); sliderShow(el, value); sliderSend(el, value, true); busyUntil(el);
+  });
   function sliderSend(el, v, final) {
     var key = el.getAttribute('data-slider') + (el.getAttribute('data-app') || '');
     var s = slideSend[key] || (slideSend[key] = { t: 0, tm: null });
@@ -659,6 +784,16 @@ body.scrfull #main { top: 0; }
   var killPid = null, killT = null, holding = false;
   var H = {
     tab: function (v) { showTab(v); },
+    assistant: function (v) { selectAssistant(v); },
+    assistantopen: function (v) { act('assistant_open', v); },
+    codex: function (v) { codexAction(v); },
+    codexsession: function (v) {
+      if (codexBusy) return;
+      prefs.codexThread = v; savePrefs(); codexPlanMode = false; codexHistory = null;
+      codexAction('resume'); poll(true);
+    },
+    codexmodel: function (v) { setCodexChoice('model', v); },
+    codexeffort: function (v) { setCodexChoice('effort', v); },
     media: function (v) { act('media', v); },
     vol: function (v) { act('vol', v); },
     mute: function () { act('mute'); },
@@ -670,7 +805,6 @@ body.scrfull #main { top: 0; }
     spotify: function (v) { act('spotify', v); },
     nextinfo: function () { var sp = (S && S.spotify) || {}; if (!sp.connected) toast('Para ver la siguiente canción hay que conectar tu cuenta de Spotify (te explico en el chat)'); },
     claudecmd: function (v) { act('claude_cmd', v); },
-    claudeopen: function () { act('claude_open'); },
     act: function (v) { act(v); },
     appmute: function (v, b) { act('appmute', b.getAttribute('data-on') === '1' ? 0 : 1, { app: v }); },
     devlist: function () { renderDevs(); $('devs').classList.add('on'); },
@@ -686,7 +820,12 @@ body.scrfull #main { top: 0; }
       });
     },
     aprobar: function () { if (S) api('POST', '/api/config', { aprobar: !S.claude.aprobar }, function () { poll(true); }); },
-    donedismiss: function () { $('done').style.display = 'none'; var id = $('done').getAttribute('data-id'); if (id) api('POST', '/api/claude/dismiss', { id: id }); },
+    donedismiss: function () {
+      var banner = $('done'), id = banner.getAttribute('data-id'), turn = banner.getAttribute('data-turn');
+      banner.style.display = 'none';
+      if (banner.getAttribute('data-transport') === 'app-server') api('POST', '/api/codex', { action: 'dismiss', thread: id, turn: turn });
+      else if (id) api('POST', '/api/hook/dismiss', { id: id, turn: turn });
+    },
     npopclose: function () { $('npop').style.display = 'none'; },
     night: function () { $('settings').classList.remove('on'); $('night').style.display = 'block'; },
     nightoff: function () { $('night').style.display = 'none'; activity(); },
@@ -701,7 +840,12 @@ body.scrfull #main { top: 0; }
     pin: function () {
       PIN = $('pinin').value.replace(/\D/g, '');
       api('GET', '/api/check', null, function (st) {
-        if (st === 200) { try { localStorage.setItem('pin', PIN); } catch (e) {} hidePin(); poll(true); }
+        if (st === 200) {
+          try { localStorage.setItem('pin', PIN); } catch (e) {}
+          hidePin(); poll(true);
+          if (prefs.tab === 'pantalla') scrStart();
+          if (noteDirty) queueNoteSave(0);
+        }
         else showPin(st === 401 ? 'PIN incorrecto' : 'No llegué a la compu');
       });
     },
@@ -711,7 +855,14 @@ body.scrfull #main { top: 0; }
     hold: function (v, b) { holding = !holding; b.classList.toggle('on', holding); mouse({ btn: 'left', act: holding ? 'down' : 'up' }); },
     sens: function (v) { prefs.sens = Math.max(1, Math.min(10, (prefs.sens || 5) + parseInt(v, 10))); savePrefs(); txt('senstxt', '' + prefs.sens); },
     typesend: function () { var t = $('typein').value; if (!t) { toast('Escribí algo primero'); return; } act('type', t); $('typein').value = ''; },
-    todoadd: function () { var t = $('todoin').value.trim(); if (!t) return; $('todoin').value = ''; notesPost({ add: t }); },
+    todoadd: function () {
+      var input = $('todoin'), draft = input.value, t = draft.trim();
+      if (!t || todoAdding) return;
+      todoAdding = true;
+      notesPost({ add: t }, function (ok) {
+        todoAdding = false; if (ok && input.value === draft) input.value = '';
+      });
+    },
     todotoggle: function (v) { notesPost({ toggle: parseInt(v, 10) }); },
     tododel: function (v) { notesPost({ remove: parseInt(v, 10) }); },
     cleardone: function () { notesPost({ clear_done: true }); },
@@ -738,14 +889,58 @@ body.scrfull #main { top: 0; }
     }
   };
 
+  var assistantViews = document.querySelectorAll('#p-ia [data-assistant]');
+  var assistantSelector = $('ia-selector');
+  function setupAssistants() {
+    for (var i = 0; i < assistantViews.length; i++) {
+      var view = assistantViews[i], button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'btn';
+      button.setAttribute('data-a', 'assistant');
+      button.setAttribute('data-v', view.id.slice(3));
+      button.setAttribute('aria-controls', view.id);
+      button.textContent = view.getAttribute('data-assistant');
+      assistantSelector.appendChild(button);
+    }
+    selectAssistant(prefs.assistant);
+  }
+
+  function selectAssistant(id) {
+    var selected = $('ia-' + id);
+    if (!selected || !selected.hasAttribute('data-assistant')) selected = assistantViews[0];
+    for (var i = 0; i < assistantViews.length; i++) {
+      var on = assistantViews[i] === selected, button = assistantSelector.children[i];
+      assistantViews[i].hidden = !on;
+      setC(button, 'on', on);
+      button.setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+    prefs.assistant = selected.id.slice(3);
+    savePrefs();
+    if (S && prefs.tab === 'ia') poll(true);
+  }
+
   function showTab(v) {
-    if (v === 'pantalla') setTimeout(scrStart, 50); else { scrStop(); setC($('p-pantalla'), 'full', false); setC(document.body, 'scrfull', false); }
-    var tabs = $('tabs').children;
-    for (var i = 0; i < tabs.length; i++) setC(tabs[i], 'on', tabs[i].getAttribute('data-v') === v);
+    if (v === 'claude') { selectAssistant('claude'); v = 'ia'; } // preferencias y enlaces anteriores
+    if (!v || !$('p-' + v)) return false;
+    if (v !== 'pantalla') { scrStop(); setC($('p-pantalla'), 'full', false); setC(document.body, 'scrfull', false); }
+    var nav = $('tabs'), tabs = nav.children;
+    for (var i = 0; i < tabs.length; i++) {
+      var active = tabs[i].getAttribute('data-v') === v;
+      setC(tabs[i], 'on', active);
+      if (active) {
+        tabs[i].setAttribute('aria-current', 'page');
+        var box = tabs[i].getBoundingClientRect(), strip = nav.getBoundingClientRect();
+        if (box.right > strip.right) nav.scrollLeft += box.right - strip.right;
+        else if (box.left < strip.left) nav.scrollLeft += box.left - strip.left;
+      } else tabs[i].removeAttribute('aria-current');
+    }
     var pages = document.querySelectorAll('.page');
     for (var j = 0; j < pages.length; j++) setC(pages[j], 'on', pages[j].id === 'p-' + v);
     prefs.tab = v; savePrefs();
+    if (v === 'pantalla') { clearTimeout(scrTimer); scrTimer = setTimeout(scrStart, 50); }
     if (v === 'notas') loadNotes(true);
+    if (S && v === 'ia' && prefs.assistant === 'codex') poll(true);
+    return true;
   }
 
   // ---------- fecha y hora
@@ -762,15 +957,27 @@ body.scrfull #main { top: 0; }
   }
 
   // ---------- estado
-  var polling = false, uiVer = null;   // uiVer: si el panel cambia en la compu, el celu se recarga solo
+  var polling = false, pollAgain = false, uiVer = null;
   function poll(force) {
-    if ((polling && !force) || $('pinscr').style.display === 'block') return;
+    if ($('pinscr').style.display === 'block') return;
+    if (polling) { if (force) pollAgain = true; return; }
     polling = true;
-    api('GET', '/api/state', null, function (st, d) {
+    var includeCodex = prefs.tab === 'ia' && prefs.assistant === 'codex';
+    var selected = prefs.codexThread || '';
+    var query = [];
+    if (includeCodex) query.push('codex=' + encodeURIComponent(selected));
+    if (!document.hidden && document.hasFocus()) query.push('focused=1');
+    api('GET', '/api/state' + (query.length ? '?' + query.join('&') : ''), null, function (st, d) {
       polling = false;
-      if (st === 200 && d && d.ui && uiVer && d.ui !== uiVer && !pendingList().length) { location.reload(); return; }
-      if (st === 200 && d && !uiVer) uiVer = d.ui;
-      if (st === 200 && d) { lastOk = now(); recvAt = now(); S = d; hidePin(); shareAddrs(); try { render(); } catch (e) { if (window.console) console.error(e); } }
+      var refresh = pollAgain; pollAgain = false;
+      var sameView = includeCodex === (prefs.tab === 'ia' && prefs.assistant === 'codex') && selected === (prefs.codexThread || '');
+      if (st === 200 && d && sameView) {
+        if (d.ui && uiVer && d.ui !== uiVer && !pendingList().length && !noteDirty) { location.reload(); return; }
+        if (!uiVer) uiVer = d.ui;
+        lastOk = now(); recvAt = now(); S = d; hidePin(); shareAddrs();
+        try { render(); } catch (e) { if (window.console) console.error(e); }
+      }
+      if (refresh || !sameView) poll(false);
     });
   }
   function fmtT(s) { if (s == null) return ''; s = Math.floor(s); return Math.floor(s / 60) + ':' + pad(s % 60); }
@@ -803,6 +1010,10 @@ body.scrfull #main { top: 0; }
     for (i = 0; i < 6; i++) { el = document.querySelector('[data-a=site][data-v="' + i + '"]'); if (el) { txt(el, si[i] || ''); el.style.visibility = si[i] ? 'visible' : 'hidden'; } }
     renderSystem(st);
     renderClaude();
+    renderCodex();
+    renderAssistantDone();
+    setC($('cdot'), 'on', pendingList().length > 0);
+    renderOverlay();
     renderNotifs();
     txt('curcity', S.ciudad || 'sin configurar');
     if (S.notes_rev !== lastNotes) loadNotes(false);
@@ -829,7 +1040,9 @@ body.scrfull #main { top: 0; }
       var p = apps[i];
       h += '<div class="mixrow"><div class="nm"><span class="ell">' + (p.active ? '<span class="adot"></span>' : '') + esc(p.name) + '</span>' +
         '<span class="mt' + (p.muted ? ' on' : '') + '" data-a="appmute" data-v="' + esc(p.name) + '" data-on="' + (p.muted ? 1 : 0) + '">' + (p.muted ? 'Muteado' : 'Mute') + '</span></div>' +
-        '<div class="slider" data-slider="app" data-app="' + esc(p.name) + '"><div class="f" style="width:' + p.vol + '%"></div><div class="t"><span>' + p.vol + '%</span></div></div></div>';
+        '<div class="slider" data-slider="app" data-app="' + esc(p.name) + '" tabindex="0" role="slider" aria-label="Volumen de ' + esc(p.name) +
+        '" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + Math.round(p.vol) + '"><div class="f" style="width:' + p.vol +
+        '%"></div><div class="t"><span>' + p.vol + '%</span></div></div></div>';
     }
     html('mixer', h || '<span class="mut small">Cuando un programa haga sonido aparece acá</span>');
     var cur = '-';
@@ -895,14 +1108,16 @@ body.scrfull #main { top: 0; }
     if (!u) return '<div class="use"><div class="r"><span>' + lbl + '</span><span class="mut">sin datos</span></div><div class="bar"><div></div></div></div>';
     return '<div class="use"><div class="r"><span>' + lbl + ' <b class="ac">' + u.pct + '%</b></span><span class="mut">' + left(u.resets) + '</span></div><div class="bar' + (u.pct >= 80 ? ' hot' : '') + '"><div style="width:' + u.pct + '%"></div></div></div>';
   }
+  function assistantReadout(model, effort) {
+    if (!model) return '';
+    return '<div class="row assistant-readout"><div><div class="small mut">Modelo</div><div class="assistant-model-name">' +
+      esc(model) + '</div></div>' + (effort ? '<div class="assistant-reasoning"><div class="small mut">Esfuerzo</div><span class="pill wait">' +
+      esc(effort.toLowerCase()) + '</span></div>' : '') + '</div>';
+  }
   function renderUsage() {
     var u = S.claude.usage || {}, s = (S.claude.sessions || []).filter(function (x) { return x.ctx != null || x.model; })[0];
     var EF = { low: 'bajo', medium: 'medio', high: 'alto', xhigh: 'muy alto', max: 'máximo', ultracode: 'ultracode' };
-    var h = '';
-    if (s && s.model) {
-      h += '<div class="row" style="justify-content:space-between;margin-bottom:10px;align-items:flex-end"><div><div class="small mut">Modelo</div><div style="font-size:22px;font-weight:800;line-height:1.1">' + esc(s.model) + '</div></div>' +
-        (s.effort ? '<div style="text-align:right"><div class="small mut">Esfuerzo</div><span class="pill wait" style="font-size:14px;padding:3px 12px">' + esc(EF[s.effort] || s.effort) + '</span></div>' : '') + '</div>';
-    }
+    var h = s ? assistantReadout(s.model, EF[s.effort] || s.effort) : '';
     h += useBlock('Plan · 5 horas', u.five) + useBlock('Plan · 7 días', u.seven);
     if (s) {
       h += '<div class="use"><div class="r"><span>Contexto <b class="ac">' + (s.ctx != null ? s.ctx + '%' : '-') + '</b></span><span class="mut ell">' + esc(s.project) + '</span></div><div class="bar' + (s.ctx >= 80 ? ' hot' : '') + '"><div style="width:' + (s.ctx || 0) + '%"></div></div></div>' +
@@ -932,29 +1147,53 @@ body.scrfull #main { top: 0; }
       hs += '<div class="item"><div class="row" style="justify-content:space-between"><b class="ell" style="color:#f2f2f2">' + esc(e.title) + '</b><span class="small">' + esc(e.t) + '</span></div><div class="small ac ell">' + esc(e.result) + '</div></div>';
     });
     html('clhist', hs || 'Nada todavía');
-    c.sessions.forEach(function (s) {
-      if (s.done && seenDone[s.id] !== s.n) {
-        seenDone[s.id] = s.n;
-        var dn = $('done'); dn.setAttribute('data-id', s.id);
-        dn.innerHTML = '<b class="ac">Claude terminó</b> en ' + esc(s.project) + (s.msg ? '<div class="small" style="margin-top:4px;max-height:40px;overflow:hidden">' + esc(s.msg) + '</div>' : '') + '<div class="small mut" style="margin-top:4px">Tocá para cerrar</div>';
-        dn.style.display = 'block'; if (!firstRender) { wake(); vib(250); }
-      }
+    renderUsage(); renderLive(c.live);
+  }
+  function assistantName(provider) { return provider === 'codex' ? 'Codex' : 'Claude Code'; }
+  function renderAssistantDone() {
+    var events = (S.hook_done || []).slice(), banner = $('done');
+    if (S.codex) S.codex.sessions.forEach(function (s) {
+      if (s.done) events.push({ id: s.id, turn: s.done.id, provider: 'codex', transport: 'app-server',
+        project: s.project || s.name, status: s.done.status, t: s.done.t });
     });
-    setC($('cdot'), 'on', pendingList().length > 0);
-    renderUsage(); renderOverlay(); renderLive(c.live);
+    events.sort(function (a, b) { return b.t - a.t; });
+    for (var i = 0; i < events.length; i++) {
+      var e = events[i], transport = e.transport || 'hook', key = [e.provider, transport, e.id].join(':');
+      if (seenDone[key] === e.turn) continue;
+      if (banner.style.display === 'block' && +banner.getAttribute('data-time') > e.t) continue;
+      seenDone[key] = e.turn;
+      var verb = e.status === 'Falló' ? 'falló' : e.status === 'Interrumpido' ? 'se interrumpió' : 'terminó';
+      banner.setAttribute('data-id', e.id); banner.setAttribute('data-turn', e.turn);
+      banner.setAttribute('data-provider', e.provider); banner.setAttribute('data-transport', transport);
+      banner.setAttribute('data-time', e.t);
+      banner.innerHTML = '<b class="ac">' + assistantName(e.provider) + ' ' + verb + '</b>' +
+        (e.project ? ' en ' + esc(e.project) : '') +
+        (e.msg ? '<div class="small" style="margin-top:4px;max-height:40px;overflow:hidden">' + esc(e.msg) + '</div>' : '') +
+        '<div class="small mut" style="margin-top:4px">Tocá para cerrar</div>';
+      banner.style.display = 'block';
+      if (!firstRender) { wake(); vib(250); }
+      return;
+    }
   }
   var liveKey = '';
+  function liveLine(kind, text, name, error) {
+    if (kind === 'user') return '<div class="li user">&gt; ' + esc(text) + '</div>';
+    if (kind === 'text') return '<div class="li">&#9679; ' + esc(text) + '</div>';
+    if (kind === 'tool') {
+      if (name) return '<div class="li tool"><b>&#9679; ' + esc(name) + '</b>(' + esc(text) + ')</div>';
+      var tool = text.split('\n'), header = tool.shift();
+      return '<div class="li tool"><b>&#9679; ' + esc(header) + '</b>' +
+        (tool.length ? '<div class="res">' + esc(tool.join('\n')) + '</div>' : '') + '</div>';
+    }
+    if (kind === 'result' || kind === 'error') return '<div class="li res' + (error || kind === 'error' ? ' err' : '') + '">&#9151; ' + esc(text) + '</div>';
+    if (kind === 'think' && text) return '<div class="li think">&#10043; ' + esc(text) + '</div>';
+    if (kind === 'plan') return '<div class="li plan"><b>Plan propuesto</b>\n' + esc(text) + '</div>';
+    return '';
+  }
   function renderLive(lv) {
     if (!lv) return;
     txt('liveproj', lv.project || '');
-    var h = '';
-    (lv.items || []).forEach(function (it) {
-      if (it.k === 'user') h += '<div class="li user">&gt; ' + esc(it.text) + '</div>';
-      else if (it.k === 'text') h += '<div class="li">&#9679; ' + esc(it.text) + '</div>';
-      else if (it.k === 'tool') h += '<div class="li tool"><b>&#9679; ' + esc(it.name) + '</b>(' + esc(it.text) + ')</div>';
-      else if (it.k === 'result') h += '<div class="li res' + (it.err ? ' err' : '') + '">&#9151; ' + esc(it.text) + '</div>';
-      else if (it.k === 'think' && it.text) h += '<div class="li think">&#10043; ' + esc(it.text) + '</div>';
-    });
+    var h = (lv.items || []).map(function (it) { return liveLine(it.k, it.text, it.name, it.err); }).join('');
     if (lv.busy) h += '<div class="li busy"><span>&#10043; Pensando&hellip;</span></div>';
     if (!h) h = '<span class="mut">Cuando Claude trabaje, ac&aacute; ves lo mismo que en la terminal.</span>';
     if (h === liveKey) return; liveKey = h;
@@ -962,6 +1201,206 @@ body.scrfull #main { top: 0; }
     box.innerHTML = h;
     if (atBottom) box.scrollTop = box.scrollHeight;
   }
+
+  // ---------- Codex
+  var codexBusy = false, codexPlanMode = false, codexSettings = {}, codexHistory = null, codexPairing = null;
+  var codexTriedConnect = false;
+  var effortLabels = { none: 'Ninguno', minimal: 'Mínimo', low: 'Bajo', medium: 'Medio', high: 'Alto', xhigh: 'Muy alto', max: 'Máx', ultra: 'Ultra' };
+  function codexChoices(c, s) {
+    var saved = codexSettings[s ? s.id : ''] || {};
+    var models = c.models, model = saved.model || (s && s.model);
+    var choice = models.filter(function (m) { return m.id === model; })[0] ||
+      models.filter(function (m) { return m.default; })[0] || models[0];
+    var effort = saved.effort || (s && s.effort);
+    return { model: choice, effort: choice && (choice.efforts.indexOf(effort) >= 0 ? effort : choice.effort) };
+  }
+  function setCodexChoice(kind, value) {
+    if (!value || !S || !S.codex) return;
+    var current = S.codex.current, key = current ? current.id : '', settings = codexSettings[key] || {};
+    if (kind === 'model') settings = { model: value };
+    else settings.effort = value;
+    codexSettings[key] = settings;
+    renderCodex();
+  }
+  function codexAction(action) {
+    var c = S && S.codex;
+    if (!c) return;
+    var current = c.current, prompt = $('cdx-prompt');
+    if (action === 'open') {
+      if (!c.waiting_pc) { act('assistant_open', 'codex'); return; }
+      action = 'desktop_open';
+    }
+    if (action === 'remote' || action === 'remote_close') {
+      setC($('cdxremote'), 'on', action === 'remote');
+      if (action === 'remote_close') { codexPairing = null; txt('cdx-pair-code', ''); }
+      renderCodexRemote(c);
+      return;
+    }
+    if (action === 'toggle_approval') {
+      $('cdx-aprobar').disabled = true;
+      api('POST', '/api/config', { codex_aprobar: !c.aprobar }, function (st, d) {
+        $('cdx-aprobar').disabled = false;
+        if (!d || !d.ok) toast((d && d.msg) || 'No pude guardar el cambio');
+        poll(true);
+      });
+      return;
+    }
+    if (action === 'plan' || action === 'revise') {
+      codexPlanMode = action === 'revise' || !codexPlanMode;
+      renderCodex();
+      if (action === 'revise') $('cdx-prompt').focus();
+      else toast(codexPlanMode ? 'Modo Plan' : 'Modo normal');
+      return;
+    }
+    if (action === 'up' || action === 'down') {
+      if (!current) return;
+      var entries = current.items.filter(function (row) { return row.kind === 'user'; });
+      if (!entries.length || (action === 'down' && !codexHistory)) return;
+      if (!codexHistory || codexHistory.thread !== current.id) {
+        codexHistory = { thread: current.id, draft: prompt.value, pos: entries.length };
+      }
+      codexHistory.pos = Math.min(entries.length, Math.max(0, codexHistory.pos + (action === 'up' ? -1 : 1)));
+      prompt.value = codexHistory.pos === entries.length ? codexHistory.draft : entries[codexHistory.pos].text;
+      return;
+    }
+    if (codexBusy) return;
+    var body = { action: action, thread: action === 'resume' ? prefs.codexThread || (current && current.id) : current && current.id };
+    if (action === 'prompt') {
+      if (!prompt.value.trim()) { toast('Escribí o dictá algo primero'); return; }
+      body.text = prompt.value;
+      body.mode = codexPlanMode ? 'plan' : 'default';
+    }
+    if (action === 'approve_plan') {
+      if (!current || !current.plan) return;
+      body.plan = current.plan.id;
+    }
+    if (action === 'prompt' || action === 'approve_plan') {
+      var choice = codexChoices(c, current);
+      body.model = choice.model && choice.model.id;
+      body.effort = choice.effort;
+    }
+    codexBusy = true; renderCodex();
+    api('POST', '/api/codex', body, function (st, d) {
+      codexBusy = false;
+      if (d && d.ok) {
+        if (d.thread) { prefs.codexThread = d.thread; savePrefs(); }
+        if (action === 'prompt' && prompt.value === body.text) { prompt.value = ''; codexHistory = null; }
+        if (action === 'approve_plan' || action === 'new') codexPlanMode = false;
+        if (action === 'remote_pair') codexPairing = { code: d.code, expires: d.expires };
+        if (action === 'remote_disable') codexPairing = null;
+        if (d.msg) toast(d.msg);
+      } else toast((d && d.msg) || 'No pude comunicarme con Codex');
+      renderCodex(); poll(true);
+    });
+  }
+  function renderCodexRemote(c) {
+    if (!$('cdxremote').classList.contains('on')) return;
+    var labels = { disabled: 'Desactivado', connecting: 'Conectando…', connected: 'Conectado', errored: 'No se pudo conectar' };
+    var enabled = c.remote === 'connected' || c.remote === 'connecting';
+    txt('cdx-remote-status', labels[c.remote] || 'Desactivado');
+    $('cdx-remote-enable').hidden = enabled;
+    $('cdx-remote-disable').hidden = !enabled;
+    $('cdx-remote-pair').hidden = c.remote !== 'connected';
+    ['enable', 'disable', 'pair'].forEach(function (a) { $('cdx-remote-' + a).disabled = codexBusy; });
+    var end = codexPairing && codexPairing.expires;
+    var expires = typeof end === 'number' ? (end < 1e12 ? end * 1000 : end) : Date.parse(end);
+    if (expires && expires <= now()) codexPairing = null;
+    $('cdx-pairing').hidden = !codexPairing;
+    txt('cdx-pair-code', codexPairing ? codexPairing.code : '');
+    txt('cdx-pair-expiry', expires > now() ? 'Vence en ' + Math.ceil((expires - now()) / 1000) + ' s' : '');
+  }
+  function renderCodex() {
+    var c = S && S.codex;
+    if (!c) return;
+    var s = c.current, active = !!(s && (s.turn || s.status === 'Trabajando')), choice = codexChoices(c, s);
+    var selected = choice.model, effort = choice.effort;
+    var visible = !$('ia-codex').hidden && $('p-ia').classList.contains('on');
+    if (visible && !c.connected && !codexTriedConnect) {
+      codexTriedConnect = true;
+      codexAction('connect');
+    }
+    var selectedRow = s && c.sessions.filter(function (row) { return row.id === s.id; })[0];
+    html('cdx-sessions', c.sessions.map(function (row) {
+      var on = s && row.id === s.id, status = row.waiting_pc && !c.desktop ? 'Esperando en la compu' : row.status;
+      return '<button type="button" class="item' + (on ? ' on' : '') + '" aria-pressed="' + !!on + '" data-a="codexsession" data-v="' + esc(row.id) + '"><span class="row" style="justify-content:space-between"><b class="ell">' + esc(row.project || row.name) + '</b><span class="pill ' + pillCls(status) + '">' + esc(status) + '</span></span>' + (row.project && row.name ? '<span class="ell" style="display:block;margin-top:2px">' + esc(row.name) + '</span>' : '') + '</button>';
+    }).join('') || 'Todavía no hay sesiones. Tocá Nueva para empezar.');
+    function button(action, value, label, shown, on) {
+      return '<button type="button" class="btn' + (on ? ' on' : '') + '" aria-pressed="' + on + '" title="' + esc(label) + '" data-a="' + action + '" data-v="' + esc(value) + '"><span class="ell">' + esc(shown) + '</span></button>';
+    }
+    var quick = c.models.slice(0, c.models.length > 4 ? 3 : 4);
+    if (selected && quick.indexOf(selected) < 0) quick[quick.length - 1] = selected;
+    var other = c.models.filter(function (m) { return quick.indexOf(m) < 0; });
+    function modelLabel(m) { return m.name.replace(/^GPT[- ]?\d+(?:\.\d+)?[- ]+/i, ''); }
+    var modelButtons = quick.map(function (m) {
+      var label = modelLabel(m);
+      if (quick.some(function (entry) { return entry !== m && modelLabel(entry) === label; })) label = m.name.replace(/^GPT[- ]?/i, '');
+      return button('codexmodel', m.id, m.name, label, selected === m);
+    }).join('');
+    if (other.length) modelButtons += '<span class="assistant-select-cell"><select class="assistant-select" id="cdx-model-more" aria-label="Más modelos de Codex"><option value="">Más</option>' + other.map(function (m) { return '<option value="' + esc(m.id) + '">' + esc(m.name) + '</option>'; }).join('') + '</select></span>';
+    html('cdx-models', modelButtons || '<span class="small mut">Sin datos</span>');
+    var efforts = selected ? selected.efforts : [];
+    var visibleEfforts = efforts.length > 5 ? efforts.slice(0, 4) : efforts;
+    var effortButtons = visibleEfforts.map(function (e) { return button('codexeffort', e, effortLabels[e] || e, effortLabels[e] || e, effort === e); }).join('');
+    if (efforts.length > 5) {
+      var extras = efforts.slice(4), extraSelected = extras.indexOf(effort) >= 0;
+      effortButtons += '<span class="assistant-select-cell' + (extraSelected ? ' on' : '') + '"><select class="assistant-select" id="cdx-effort-more" aria-label="Más niveles de esfuerzo">' +
+        '<option value="">' + esc(extraSelected ? (effortLabels[effort] || effort) : 'Más') + '</option>' +
+        extras.map(function (e) { return '<option value="' + esc(e) + '">' + esc(effortLabels[e] || e) + '</option>'; }).join('') + '</select></span>';
+    }
+    html('cdx-effort', effortButtons || '<span class="small mut">Sin datos</span>');
+    txt('cdx-aprobar', c.aprobar ? 'Aprobar desde el celu: SÍ' : 'Aprobar desde el celu: NO');
+    setC($('cdx-aprobar'), 'on', c.aprobar);
+    $('cdx-new').disabled = codexBusy;
+    if ($('cdx-model-more')) $('cdx-model-more').disabled = codexBusy;
+    if ($('cdx-effort-more')) $('cdx-effort-more').disabled = codexBusy;
+    $('cdx-resume').hidden = !s || s.loaded;
+    $('cdx-review').hidden = !s || !s.plan || !s.plan.can_review || active || !s.loaded;
+    $('cdx-send').disabled = $('cdx-enter').disabled = codexBusy || (active && !s.turn);
+    $('cdx-approve').disabled = codexBusy || !s || active;
+    $('cdx-up').disabled = $('cdx-down').disabled = codexBusy || !s || !s.items.some(function (i) { return i.kind === 'user'; });
+    $('cdx-interrupt').disabled = codexBusy || !active;
+    $('cdx-plan-mode').disabled = $('cdx-resume').disabled = codexBusy;
+    setC($('cdx-plan-mode'), 'on', codexPlanMode);
+    $('cdx-plan-mode').setAttribute('aria-pressed', String(codexPlanMode));
+    txt('cdx-status', codexBusy ? 'Comunicando con Codex…' : s ? (codexPlanMode ? 'Plan · ' : '') + (selectedRow ? selectedRow.project || selectedRow.name : '') : '');
+    var usage = selected ? assistantReadout(selected.name, effortLabels[effort] || effort) : '';
+    usage += c.usage.map(function (window) {
+      var minutes = +window.minutes;
+      var label = minutes >= 1440 ? Math.round(minutes / 1440) + ' días' : minutes >= 60 ? minutes / 60 + ' horas' : minutes > 0 ? minutes + ' min' : 'Cuota';
+      return useBlock('Plan · ' + label, window);
+    }).join('') || useBlock('Plan · 5 horas') + useBlock('Plan · 7 días');
+    if (s && s.context != null) usage += useBlock('Contexto', { pct: s.context });
+    if (s && (s.tokens != null || s.lines)) usage += '<div class="small mut">' + (s.tokens != null ? 'Tokens: ' + s.tokens : '') + (s.lines ? (s.tokens != null ? ' · ' : '') + '<span class="ac">+' + s.lines[0] + '</span> / −' + s.lines[1] + ' líneas' : '') + '</div>';
+    html('cdx-usage', usage);
+    var feed = s ? s.items.map(function (item) {
+      if (s.plan && item.id === s.plan.id) return '';
+      return liveLine(item.kind, item.text);
+    }).join('') : '';
+    if (s && s.plan) feed += liveLine('plan', s.plan.text);
+    if (active && s.steps.length) feed += s.steps.map(function (step) {
+      var status = { completed: 'Listo', inProgress: 'En curso', pending: 'Pendiente' };
+      return '<div class="small mut2">' + esc((status[step.status] || '') + ' · ' + step.text) + '</div>';
+    }).join('');
+    if (c.waiting_pc && !c.desktop) feed += '<div class="li busy">Codex espera una respuesta en el Panel de la compu.</div>';
+    else if (active) feed += '<div class="li busy"><span>&#10043; Pensando&hellip;</span></div>';
+    if (!feed) feed = '<span class="mut">' + esc(c.error || (s ? (s.loaded ? 'Cuando Codex trabaje, acá ves la actividad en vivo.' : 'Reanudá la sesión para ver la conversación.') : 'Abrí una sesión para empezar.')) + '</span>';
+    var box = $('cdx-feed'), atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 36;
+    var switched = box.getAttribute('data-thread') !== (s ? s.id : '');
+    box.setAttribute('data-thread', s ? s.id : '');
+    if (switched || box._h !== feed) { html('cdx-feed', feed); if (switched || atBottom) box.scrollTop = box.scrollHeight; }
+    renderCodexRemote(c);
+  }
+  $('cdx-models').addEventListener('change', function (e) {
+    if (e.target.id === 'cdx-model-more') { setCodexChoice('model', e.target.value); e.target.value = ''; }
+  });
+  $('cdx-effort').addEventListener('change', function (e) {
+    if (e.target.id === 'cdx-effort-more') { setCodexChoice('effort', e.target.value); e.target.value = ''; }
+  });
+  $('cdx-prompt').oninput = function () { codexHistory = null; };
+  $('cdx-prompt').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); if (!$('cdx-send').disabled) codexAction('prompt'); }
+    if (e.key === 'Escape' && !$('cdx-interrupt').disabled) { e.preventDefault(); codexAction('interrupt'); }
+  });
 
   // ---------- avisos de Windows
   var lastNotif = null;
@@ -984,18 +1423,28 @@ body.scrfull #main { top: 0; }
     }
   }
 
-  // ---------- pedidos de Claude: permisos, preguntas y planes
-  function pendingList() { if (!S) return []; return S.claude.pending.filter(function (p) { return !answered[p.id]; }); }
-  var cur = null;
+  // ---------- solicitudes de los asistentes
+  function pendingList() { if (!S) return []; return S.claude.pending.concat(S.codex ? S.codex.pending : []).filter(function (p) { return !answered[p.id]; }); }
+  var cur = null, overlayFocus = null;
+  function approvalButton(label, decision, style) {
+    return '<button type="button" class="btn ' + (style || '') + '" data-a="cl" data-v="' + decision + '">' + esc(label) + '</button>';
+  }
   function renderOverlay() {
     var l = pendingList(), ov = $('ov');
-    if (!l.length) { ov.classList.remove('on'); cur = null; return; }
-    var p = l[0];
+    if (!l.length) {
+      ov.classList.remove('on'); cur = null;
+      if (overlayFocus && overlayFocus.offsetParent) overlayFocus.focus();
+      overlayFocus = null;
+      return;
+    }
+    var p = (cur && l.filter(function (r) { return r.id === cur.id; })[0]) ||
+      (prefs.tab === 'ia' && l.filter(function (r) { return r.provider === prefs.assistant; })[0]) || l[0];
     txt('ovcount', l.length > 1 ? '1 de ' + l.length : '');
     if (cur && cur.id === p.id) { cur.p.left = p.left; return; }
     cur = { id: p.id, p: p, qi: 0, sel: {}, answers: {} };
-    txt('ovproj', 'Claude Code · ' + (p.project || ''));
+    txt('ovproj', assistantName(p.provider) + (p.project ? ' · ' + p.project : ''));
     txt('ovtitle', p.title);
+    if (!ov.classList.contains('on')) overlayFocus = document.activeElement;
     ov.classList.add('on'); wake(); vib(400);
     if (p.kind === 'question' && p.questions && p.questions.length) renderQuestion();
     else {
@@ -1003,24 +1452,41 @@ body.scrfull #main { top: 0; }
       $('ovdetail').textContent = p.detail || p.tool;
       var r;
       if (p.kind === 'plan') {
-        r = '<div class="btn pri bigb" data-a="cl" data-v="allow">APROBAR PLAN</div>' +
-          '<input type="text" id="ovmsg" placeholder="Qué querés que cambie">' +
-          '<div class="btn red" data-a="cl" data-v="deny">Pedir cambios</div>' +
-          '<div class="btn" data-a="cl" data-v="pc">Responder en la compu</div>';
+        r = approvalButton('APROBAR PLAN', 'allow', 'pri bigb') +
+          '<input type="text" id="ovmsg" aria-label="Qué querés que cambie" placeholder="Qué querés que cambie">' +
+          approvalButton('Pedir cambios', 'deny', 'red') + respondOnComputer(p);
+      } else if (p.provider === 'codex') {
+        r = (p.can_allow ? approvalButton('PERMITIR', 'allow', 'pri bigb') : '') +
+          approvalButton('RECHAZAR', 'deny', 'red bigb') +
+          (p.can_always ? approvalButton('Permitir en esta sesión', 'always') : '') +
+          (p.can_persist ? approvalButton('Permitir siempre (esta regla)', 'persist') : '') + respondOnComputer(p);
       } else {
-        r = '<div class="btn pri bigb" data-a="cl" data-v="allow">PERMITIR</div>' +
-          '<div class="btn red bigb" data-a="cl" data-v="deny">RECHAZAR</div>' +
-          (p.can_always ? '<div class="btn" data-a="cl" data-v="always">Permitir siempre (esto mismo)</div>' : '') +
-          '<input type="text" id="ovmsg" placeholder="Si rechazás, decile por qué (opcional)">' +
-          '<div class="btn" data-a="cl" data-v="pc">Responder en la compu</div>';
+        r = approvalButton('PERMITIR', 'allow', 'pri bigb') + approvalButton('RECHAZAR', 'deny', 'red bigb') +
+          (p.can_always ? approvalButton('Permitir siempre (esto mismo)', 'always') : '') +
+          '<input type="text" id="ovmsg" aria-label="Motivo del rechazo" placeholder="Si rechazás, decile por qué (opcional)">' + respondOnComputer(p);
       }
       $('ovright').innerHTML = r;
     }
     renderOverlayTime();
+    $('ovtitle').focus();
+  }
+  $('ov').addEventListener('keydown', function (e) {
+    if (e.key !== 'Tab') return;
+    var range = this.querySelectorAll('button:not(:disabled), input:not(:disabled)');
+    if (!range.length) return;
+    var first = range[0], last = range[range.length - 1], current = document.activeElement;
+    if (current === $('ovtitle') || (e.shiftKey && current === first) || (!e.shiftKey && current === last)) {
+      e.preventDefault(); (e.shiftKey ? last : first).focus();
+    }
+  });
+  function respondOnComputer(p) {
+    return p.provider === 'codex' && p.transport !== 'hook' && S.codex.desktop ? '' : approvalButton('Responder en la compu', 'pc');
   }
   function renderOverlayTime() {
-    if (!cur) return; var lft = Math.max(0, cur.p.left - Math.floor((now() - recvAt) / 1000));
-    txt('ovleftt', 'Si no respondés en ' + lft + ' s, pregunta en la compu');
+    if (!cur) return;
+    if (cur.p.left == null) { txt('ovleftt', 'Codex espera tu respuesta'); return; }
+    var lft = Math.max(0, cur.p.left - Math.floor((now() - recvAt) / 1000));
+    txt('ovleftt', 'Si no respondés en ' + lft + ' s, ' + (cur.p.provider === 'codex' && cur.p.transport !== 'hook' ? 'queda pendiente en el Panel de la compu' : 'pregunta en la compu'));
   }
   function renderQuestion() {
     var q = cur.p.questions[cur.qi]; if (!q) return;
@@ -1028,25 +1494,28 @@ body.scrfull #main { top: 0; }
     $('ovdetail').style.cssText = 'font-family:inherit;font-size:19px;line-height:1.45';
     $('ovdetail').textContent = (q.header ? q.header + '\n\n' : '') + q.question + (q.multi ? '\n\n(Podés elegir varias)' : '');
     var r = '<div id="ovopts">';
-    q.options.forEach(function (o, i) { r += '<div class="btn opt' + (cur.sel[i] ? ' on' : '') + '" data-a="opt" data-v="' + i + '"><b>' + esc(o.label) + '</b>' + (o.description ? '<small>' + esc(o.description) + '</small>' : '') + '</div>'; });
-    r += '</div><input type="text" id="ovother" placeholder="Otra respuesta (escribí acá)">' +
-      '<div class="btn pri" data-a="qnext">' + (cur.qi < n - 1 ? 'Siguiente pregunta (' + (cur.qi + 1) + ' de ' + n + ')' : 'Enviar respuesta') + '</div>' +
-      '<div class="btn" data-a="cl" data-v="pc">Responder en la compu</div>';
+    q.options.forEach(function (o, i) { r += '<button type="button" class="btn opt' + (cur.sel[i] ? ' on' : '') + '" aria-pressed="' + !!cur.sel[i] + '" data-a="opt" data-v="' + i + '"><b>' + esc(o.label) + '</b>' + (o.description ? '<small>' + esc(o.description) + '</small>' : '') + '</button>'; });
+    r += '</div><input type="' + (q.secret ? 'password' : 'text') + '" id="ovother" aria-label="Otra respuesta" placeholder="Otra respuesta (escribí acá)">' +
+      '<button type="button" class="btn pri" data-a="qnext">' + (cur.qi < n - 1 ? 'Siguiente pregunta (' + (cur.qi + 1) + ' de ' + n + ')' : 'Enviar respuesta') + '</button>' +
+      respondOnComputer(cur.p);
     $('ovright').innerHTML = r;
   }
   function pickOption(i) {
     var q = cur.p.questions[cur.qi];
     if (!q.multi) cur.sel = {};
     cur.sel[i] = !cur.sel[i];
-    var opts = $('ovopts').children; for (var k = 0; k < opts.length; k++) setC(opts[k], 'on', !!cur.sel[k]);
+    var opts = $('ovopts').children;
+    for (var k = 0; k < opts.length; k++) {
+      setC(opts[k], 'on', !!cur.sel[k]); opts[k].setAttribute('aria-pressed', String(!!cur.sel[k]));
+    }
   }
   function questionNext() {
     var q = cur.p.questions[cur.qi], other = ($('ovother') || {}).value || '', labels = [];
     q.options.forEach(function (o, i) { if (cur.sel[i]) labels.push(o.label); });
-    if (other.trim()) labels.push(other.trim());
+    if (other.trim()) { if (cur.p.provider === 'codex') labels = []; labels.push(other.trim()); }
     if (!labels.length) { toast('Elegí una opción o escribí una respuesta'); return; }
-    cur.answers[q.question] = labels.join(', ');
-    if (cur.qi < cur.p.questions.length - 1) { cur.qi++; cur.sel = {}; renderQuestion(); return; }
+    cur.answers[q.id || q.question] = labels.join(', ');
+    if (cur.qi < cur.p.questions.length - 1) { cur.qi++; cur.sel = {}; renderQuestion(); $('ovtitle').focus(); return; }
     send({ id: cur.id, d: 'answer', answers: cur.answers }, 'Respuesta enviada');
   }
   function claudeAnswer(v) {
@@ -1056,8 +1525,31 @@ body.scrfull #main { top: 0; }
     send(body, v === 'deny' ? (kind === 'plan' ? 'Le pediste cambios' : 'Rechazado') : v === 'pc' ? 'Preguntando en la compu' : (kind === 'plan' ? 'Plan aprobado' : 'Permitido'));
   }
   function send(body, okMsg) {
-    answered[body.id] = 1; cur = null; renderOverlay();
-    api('POST', '/api/claude', body, function (st, d) { toast(d && d.ok ? okMsg : (d && d.msg) || 'No llegué a la compu'); poll(true); });
+    var request = cur;
+    if (!request || request.sending) return;
+    var nativeCodex = request.p.provider === 'codex' && request.p.transport !== 'hook';
+    var session = null;
+    if (nativeCodex) body.action = 'answer';
+    if (nativeCodex && request.p.kind === 'plan') {
+      body.action = body.d === 'allow' ? 'approve_plan' : body.d === 'deny' ? 'revise_plan' : 'plan_pc';
+      body.thread = request.p.thread; body.plan = request.p.plan;
+      session = S.codex.current;
+      if (session && session.id === body.thread) {
+        var choice = codexChoices(S.codex, session);
+        body.model = choice.model && choice.model.id; body.effort = choice.effort;
+      }
+    }
+    request.sending = true;
+    api('POST', nativeCodex ? '/api/codex' : '/api/hook/answer', body, function (st, d) {
+      request.sending = false;
+      if (d && d.ok) {
+        answered[body.id] = 1;
+        renderOverlay();
+        if (session && session.id === body.thread && body.action !== 'plan_pc') codexPlanMode = body.action === 'revise_plan';
+      }
+      toast((d && d.msg) || (d && d.ok ? okMsg : 'No pude enviar la respuesta'));
+      poll(true);
+    });
   }
 
   // ---------- progreso de la cancion
@@ -1117,7 +1609,7 @@ body.scrfull #main { top: 0; }
   txt('senstxt', '' + (prefs.sens || 5));
 
   // ---------- notas
-  var noteTimer = null, noteDirty = false;
+  var noteTimer = null, noteDirty = false, noteSaving = false, todoAdding = false;
   function loadNotes(force) {
     if (noteDirty && !force) return;
     api('GET', '/api/notes', null, function (st, d) {
@@ -1126,7 +1618,14 @@ body.scrfull #main { top: 0; }
       renderTodos(d.todos || []);
     });
   }
-  function notesPost(b) { api('POST', '/api/notes', b, function (st, d) { if (d && d.rev) lastNotes = d.rev; loadNotes(true); }); }
+  function notesPost(b, cb) {
+    api('POST', '/api/notes', b, function (st, d) {
+      var ok = st === 200 && d && d.ok;
+      if (ok) { lastNotes = d.rev; loadNotes(true); }
+      else toast('No se guardó el cambio en la compu');
+      if (cb) cb(ok);
+    });
+  }
   function renderTodos(todos) {
     var h = '';
     todos.forEach(function (t) {
@@ -1134,11 +1633,26 @@ body.scrfull #main { top: 0; }
     });
     html('todos', h || '<div class="small mut">Sin tareas. Agregá una arriba.</div>');
   }
+  function queueNoteSave(delay) { clearTimeout(noteTimer); noteTimer = setTimeout(saveNote, delay); }
+  function saveNote() {
+    if (noteSaving || !noteDirty || $('pinscr').style.display === 'block') return;
+    var draft = $('notetxt').value;
+    noteSaving = true;
+    api('POST', '/api/notes', { text: draft }, function (st, d) {
+      noteSaving = false;
+      if (st === 200 && d && d.ok) {
+        lastNotes = d.rev;
+        noteDirty = $('notetxt').value !== draft;
+        txt('notesaved', noteDirty ? 'guardando…' : 'guardado');
+        if (noteDirty) queueNoteSave(100);
+      } else {
+        txt('notesaved', 'sin guardar · reintentando');
+        queueNoteSave(2500);
+      }
+    });
+  }
   $('notetxt').addEventListener('input', function () {
-    noteDirty = true; txt('notesaved', 'escribiendo...'); clearTimeout(noteTimer);
-    noteTimer = setTimeout(function () {
-      api('POST', '/api/notes', { text: $('notetxt').value }, function (st, d) { noteDirty = false; if (d && d.rev) lastNotes = d.rev; txt('notesaved', st === 200 ? 'guardado' : 'no se guardó'); });
-    }, 700);
+    noteDirty = true; txt('notesaved', 'guardando…'); queueNoteSave(700);
   });
   $('todoin').addEventListener('keydown', function (e) { if (e.key === 'Enter') H.todoadd(); });
 
@@ -1190,28 +1704,41 @@ body.scrfull #main { top: 0; }
     if (!text) return;
     if (target === 'note') {
       var ta = $('notetxt'), cur = ta.value.replace(/\s+$/, '');
-      ta.value = (cur ? cur + '\n' : '') + text.charAt(0).toUpperCase() + text.slice(1);
+      ta.value = ((cur ? cur + '\n' : '') + text.charAt(0).toUpperCase() + text.slice(1)).slice(0, ta.maxLength);
       ta.dispatchEvent(new Event('input')); toast('Nota agregada');
     } else if (target === 'todo') {
-      notesPost({ add: text.charAt(0).toUpperCase() + text.slice(1) }); toast('Tarea agregada');
+      notesPost({ add: text.charAt(0).toUpperCase() + text.slice(1) }, function (ok) { if (ok) toast('Tarea agregada'); });
     } else if (target === 'claude') {
       var cp = $('clprompt'); cp.value = (cp.value ? cp.value + ' ' : '') + text; toast('Revisá el texto y tocá Enviar');
+    } else if (target === 'codex') {
+      var dp = $('cdx-prompt'); dp.value = (dp.value ? dp.value + ' ' : '') + text; toast('Revisá el texto y tocá Enviar');
     } else if (target === 'type' || target === 'scrtype') {
       var si = $('scrtype'); si.value = (si.value ? si.value + ' ' : '') + text; toast('Revis\u00e1 el texto y toc\u00e1 OK');
     }
   };
 
   // ---------- pantalla de la compu en vivo
-  var scrMode = '', SCRQ = [{ w: 640, fps: 12, q: 45 }, { w: 960, fps: 20, q: 55 }, { w: 1366, fps: 25, q: 65 }];
+  var scrMode = '', scrTimer = null, cancelScreenGesture = null;
+  var SCRQ = [{ w: 640, fps: 12, q: 45 }, { w: 960, fps: 20, q: 55 }, { w: 1366, fps: 25, q: 65 }];
   function scrStart() {
-    var qi = prefs.scrq != null ? prefs.scrq : 1, c = SCRQ[qi];
+    clearTimeout(scrTimer); scrTimer = null;
+    if (!$('p-pantalla').classList.contains('on') || document.hidden || $('pinscr').style.display === 'block') return;
+    var qi = SCRQ[prefs.scrq] ? prefs.scrq : 1, c = SCRQ[qi];
     for (var i = 0; i < 3; i++) setC($('scrq' + i), 'on', i === qi);
     $('scrhint').style.display = 'block';
+    txt('scrhint', 'Conectando con la pantalla...');
     $('scrimg').src = '/api/screen?k=' + PIN + '&w=' + c.w + '&fps=' + c.fps + '&q=' + c.q + '&t=' + now();
   }
-  function scrStop() { var im = $('scrimg'); if (im.getAttribute('src')) { im.removeAttribute('src'); im.src = ''; } }
+  function scrStop() {
+    clearTimeout(scrTimer); scrTimer = null;
+    if (cancelScreenGesture) cancelScreenGesture();
+    $('scrimg').removeAttribute('src');
+  }
   $('scrimg').addEventListener('load', function () { $('scrhint').style.display = 'none'; });
-  $('scrimg').addEventListener('error', function () { $('scrhint').style.display = 'block'; $('scrhint').textContent = 'No pude ver la pantalla. Tocá la pestaña de nuevo.'; });
+  $('scrimg').addEventListener('error', function () {
+    if (!this.getAttribute('src') || !$('p-pantalla').classList.contains('on')) return;
+    $('scrhint').style.display = 'block'; txt('scrhint', 'No pude ver la pantalla. Tocá la pestaña de nuevo.');
+  });
   document.addEventListener('visibilitychange', function () { if (document.hidden) scrStop(); else if ($('p-pantalla').classList.contains('on')) scrStart(); });
   (function () {
     // la imagen de la pantalla funciona como una pantalla tactil:
@@ -1249,18 +1776,22 @@ body.scrfull #main { top: 0; }
       if (!dragging && dist(p, st.p) > 10) { dragging = true; clearTimeout(holdT); send({ abs: st.p, btn: 'left', act: 'down' }); }
       if (dragging && now() - lastMove > 40) { lastMove = now(); send({ abs: p }); }
     }, { passive: false });
-    im.addEventListener('touchend', function (e) {
-      e.preventDefault();
-      if (e.touches.length > 0) return;
+    function finishGesture(cancelled) {
       clearTimeout(holdT);
       if (st) {
         if (dragging) send({ abs: lastP, btn: 'left', act: 'up' });
-        else if (!used) {
+        else if (!cancelled && !used) {
           send({ abs: st.p, btn: scrMode === 'right' ? 'right' : 'left', act: scrMode === 'double' ? 'double' : 'click' });
           if (scrMode) H.scrmode(scrMode);
         }
       }
       st = null; two = null; dragging = false;
+    }
+    cancelScreenGesture = function () { finishGesture(true); };
+    im.addEventListener('touchcancel', cancelScreenGesture);
+    im.addEventListener('touchend', function (e) {
+      e.preventDefault(); if (e.touches.length > 0) return;
+      lastTouch = now(); finishGesture(false);
     }, { passive: false });
     im.addEventListener('click', function (e) {   // para probar desde la compu con el mouse
       if (now() - lastTouch < 700) return;
@@ -1313,19 +1844,31 @@ body.scrfull #main { top: 0; }
     st('pt-ls', g.active ? v.lx : 0, g.active ? v.ly : 0); st('pt-rs', g.active ? v.rx : 0, g.active ? v.ry : 0);
     txt('pt-raw', g.active ? ('botones ' + bb + '  L ' + (+v.lx).toFixed(2) + ',' + (+v.ly).toFixed(2) + '  R ' + (+v.rx).toFixed(2) + ',' + (+v.ry).toFixed(2)) : '');
   }
-  setInterval(function () { if ($('padtest').classList.contains('on')) api('GET', '/api/state', null, function (st, d) { if (st === 200 && d) { if (!S) S = d; S.gamepad = d.gamepad; renderPadTest(); } }); }, 120);
+  var testingPad = false;
+  setInterval(function () {
+    if (testingPad || !S || !$('padtest').classList.contains('on')) return;
+    testingPad = true;
+    api('GET', '/api/gamepad', null, function (st, d) {
+      testingPad = false;
+      if (st === 200 && d) { S.gamepad = d; renderPadTest(); }
+    });
+  }, 120);
 
   // ---------- arranque
   if (!window.App) $('bappsetup').style.display = 'none';
   var hasVoice = false; try { hasVoice = !!(window.App && window.App.version && window.App.version() >= 3); } catch (e) {}
   if (!hasVoice) Array.prototype.forEach.call(document.querySelectorAll('.voice'), function (b) { b.style.display = 'none'; });
   setPlayIcon(false); renderAutoNight();
+  setupAssistants();
   var qt = /[?&]tab=(\w+)/.exec(location.search);
+  var qa = /[?&]assistant=(\w+)/.exec(location.search);
+  if (qa && $('ia-' + qa[1]) && $('ia-' + qa[1]).hasAttribute('data-assistant')) selectAssistant(qa[1]);
   if (/[?&]padtest=1/.test(location.search)) $('padtest').classList.add('on');
   if (/[?&]scrfull=1/.test(location.search)) setTimeout(function () { H.scrfull(); }, 300);
-  if (qt && $('p-' + qt[1])) showTab(qt[1]); else if (prefs.tab && $('p-' + prefs.tab)) showTab(prefs.tab);
-  if (!PIN) showPin('');
+  if (!qt || !showTab(qt[1])) showTab(prefs.tab);
+  if (!PIN && location.hostname !== '127.0.0.1' && location.hostname !== 'localhost' && location.hostname !== '[::1]') showPin('');
   tick(); poll(true);
+  window.addEventListener('focus', function () { poll(true); });
   setInterval(tick, 1000);
   setInterval(function () { poll(false); }, 1000);
 })();

@@ -4,13 +4,14 @@ Panel - servidor para la compu.
 El celu abre http://<IP-de-la-compu>:8770 (con la app o el navegador) y controla la PC.
 En la compu, http://127.0.0.1:8770/info muestra la direccion y el PIN.
 """
-import os, sys, json, time, threading, queue, secrets, subprocess, ctypes, io, uuid, datetime, re
+import os, sys, json, time, threading, queue, secrets, shutil, subprocess, ctypes, io, uuid, datetime, re, math
 import urllib.request, urllib.parse
 # COM en modo multihilo: los objetos de audio se pueden liberar desde cualquier hilo sin colgar el proceso
 sys.coinit_flags = 0
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import extras
 import spotify as spotify_mod
+from codex_panel import CodexPanel
 from ctypes import wintypes
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 
@@ -39,7 +40,9 @@ def default_config():
         "lat": None,
         "lon": None,
         "aprobar_desde_tablet": True,
+        "codex_aprobar_desde_tablet": True,
         "claude_espera_segundos": 90,
+        "codex_espera_segundos": 90,
         "apps": [
             {"nombre": "Spotify", "abrir": "spotify:"},
             {"nombre": "Chrome", "abrir": "chrome"},
@@ -677,6 +680,8 @@ PENDING = {}     # id -> solicitud
 HISTORY = []     # ultimas decisiones
 SESSIONS = {}    # session_id -> estado
 LAST_PANEL = [0.0]
+CODEX_DESKTOP_LOCK = threading.Lock()
+CODEX_DESKTOP = {'seen': 0.0, 'opened': float('-inf'), 'queued': False}
 
 
 def summarize_tool(tool, inp):
@@ -732,9 +737,25 @@ def project_name(cwd):
     return os.path.basename(os.path.normpath(cwd)) or cwd
 
 
-def touch_session(data, status, extra=None):
+def hook_provider(data):
+    # Codex reutiliza el hook de este panel. Sus hooks de turno llevan turn_id.
+    path = str(data.get('transcript_path') or '').replace('\\', '/')
+    if '/.claude/' in path.lower():
+        return 'claude'
+    if path.rsplit('/', 1)[-1].startswith('rollout-'):
+        return 'codex'
+    if data.get('turn_id') and data.get('hook_event_name') in (
+        'UserPromptSubmit', 'PermissionRequest', 'PreToolUse', 'PostToolUse', 'Stop', 'Interrupt',
+    ):
+        return 'codex'
+    with CL_LOCK:
+        return SESSIONS.get(data.get('session_id'), {}).get('provider', 'claude')
+
+
+def touch_session(data, status, extra=None, provider='claude'):
     sid = data.get('session_id') or 'sin-id'
     s = SESSIONS.get(sid) or {'id': sid, 'project': project_name(data.get('cwd')), 'n': 0}
+    s['provider'] = provider
     s['status'] = status
     s['t'] = time.time()
     if data.get('transcript_path'):
@@ -752,7 +773,7 @@ def touch_session(data, status, extra=None):
 
 def add_history(req, result):
     HISTORY.insert(0, {'t': time.strftime('%H:%M'), 'title': req['title'], 'detail': req['detail'][:160],
-                       'project': req['project'], 'result': result})
+                       'project': req['project'], 'result': result, 'provider': req.get('provider', 'claude')})
     del HISTORY[20:]
 
 
@@ -820,7 +841,7 @@ class LiveFeed(threading.Thread):
 
     def current(self):
         with CL_LOCK:
-            cands = [x for x in SESSIONS.values() if x.get('transcript')]
+            cands = [x for x in SESSIONS.values() if x.get('transcript') and x.get('provider') != 'codex']
             if not cands:
                 return None, None
             best = max(cands, key=lambda x: x['t'])
@@ -871,12 +892,19 @@ LIVE = LiveFeed()
 
 
 def hook_permission(data):
+    provider = hook_provider(data)
+    if provider == 'codex' and CODEX.handles_session(data.get('session_id')):
+        return {'wait': False}  # App Server entregará el permiso a la sesión ya conectada.
     title, detail = summarize_tool(data.get('tool_name', ''), data.get('tool_input'))
     rid = uuid.uuid4().hex[:12]
     sugg = data.get('permission_suggestions') or []
     tool = data.get('tool_name', '')
     inp = data.get('tool_input') or {}
     kind = 'question' if tool == 'AskUserQuestion' else ('plan' if tool == 'ExitPlanMode' else 'perm')
+    if provider == 'codex':
+        kind = 'perm'   # El hook de Codex acepta allow/deny. Preguntas y planes llegan por App Server.
+        if tool == 'apply_patch' and isinstance(inp, dict):
+            title, detail = 'Modificar archivos', inp.get('command') or detail
     questions = []
     if kind == 'question':
         for q in inp.get('questions') or []:
@@ -884,19 +912,58 @@ def hook_permission(data):
                               'multi': bool(q.get('multiSelect')),
                               'options': [{'label': o.get('label', ''), 'description': o.get('description', '')}
                                           for o in (q.get('options') or [])]})
-    req = {'id': rid, 'tool': tool, 'title': title, 'detail': detail, 'kind': kind, 'questions': questions,
+    req = {'id': rid, 'provider': provider, 'tool': tool, 'title': title, 'detail': detail, 'kind': kind, 'questions': questions,
            'tool_input': inp,
            'project': project_name(data.get('cwd')), 'created': time.time(), 'decision': None,
            'session': data.get('session_id') or 'sin-id',
-           'can_always': bool(sugg) and kind == 'perm', 'suggestions': sugg,
-           'timeout': int(CFG.get('claude_espera_segundos', 90)) if kind == 'perm' else 300}
+           'can_always': provider == 'claude' and bool(sugg) and kind == 'perm', 'suggestions': sugg,
+           'timeout': int(CFG.get(provider + '_espera_segundos', 90)) if kind == 'perm' else 300}
     panel_alive = time.time() - LAST_PANEL[0] < 20
-    wait = bool(CFG.get('aprobar_desde_tablet', True)) and panel_alive
+    setting = 'codex_aprobar_desde_tablet' if provider == 'codex' else 'aprobar_desde_tablet'
+    wait = bool(CFG.get(setting, True)) and panel_alive
     with CL_LOCK:
-        touch_session(data, 'Esperando permiso')
+        touch_session(data, 'Esperando permiso', provider=provider)
         if wait:
             PENDING[rid] = req
+    if wait and provider == 'codex':
+        notify_codex_desktop()
     return {'id': rid, 'wait': wait, 'timeout': req['timeout']}
+
+
+def open_codex_panel():
+    with CODEX_DESKTOP_LOCK:
+        now = time.monotonic()
+        if now - CODEX_DESKTOP['opened'] < 3:
+            return
+        os.startfile('http://127.0.0.1:%d/?tab=ia&assistant=codex' % int(CFG['puerto']))
+        CODEX_DESKTOP['opened'] = now
+
+
+def notify_codex_desktop():
+    with CODEX_DESKTOP_LOCK:
+        if CODEX_DESKTOP['queued']:
+            return
+        CODEX_DESKTOP['queued'] = True
+        started = time.monotonic()
+    # Un panel visible tiene tiempo de mostrar el modal en su próxima consulta.
+    timer = threading.Timer(1.5, show_unseen_codex_request, args=(started,))
+    timer.daemon = True
+    timer.start()
+
+
+def show_unseen_codex_request(since):
+    with CODEX_DESKTOP_LOCK:
+        CODEX_DESKTOP['queued'] = False
+        if CODEX_DESKTOP['seen'] >= since:
+            return
+    with CL_LOCK:
+        hook_pending = any(r['provider'] == 'codex' and r['decision'] is None
+                           and time.time() < r['created'] + r['timeout'] for r in PENDING.values())
+    if hook_pending or CODEX.state(include_feed=False, desktop=True)['pending']:
+        try:
+            open_codex_panel()
+        except OSError as exc:
+            log('abriendo el Panel para Codex:', repr(exc))
 
 
 def hook_decision(rid):
@@ -999,29 +1066,32 @@ def hook_posttool(data):
 
 def hook_event(data):
     mode = data.get('mode')
+    provider = hook_provider(data)
+    if provider == 'codex' and CODEX.handles_session(data.get('session_id')):
+        return {'ok': True}
     with CL_LOCK:
         if mode in ('prompt', 'stop', 'end'):
             clear_pending(data.get('session_id') or 'sin-id')
         if mode == 'prompt':
-            touch_session(data, 'Trabajando...', {'done': False, 'msg': ''})
+            touch_session(data, 'Trabajando...', {'done': False, 'msg': ''}, provider)
         elif mode == 'notification':
             nt = data.get('notification_type', '')
             msg = data.get('message', '')
             if nt == 'permission_prompt':
-                touch_session(data, 'Esperando permiso', {'msg': msg})
+                touch_session(data, 'Esperando permiso', {'msg': msg}, provider)
             elif nt == 'idle_prompt':
-                touch_session(data, 'Esperando tu respuesta', {'msg': msg})
+                touch_session(data, 'Esperando tu respuesta', {'msg': msg}, provider)
             else:
-                touch_session(data, SESSIONS.get(data.get('session_id'), {}).get('status', 'Activo'), {'msg': msg})
+                touch_session(data, SESSIONS.get(data.get('session_id'), {}).get('status', 'Activo'), {'msg': msg}, provider)
         elif mode == 'stop':
             msg = (data.get('last_assistant_message') or '').strip()
             if len(msg) > 300:
                 msg = msg[:300] + '...'
             s = SESSIONS.get(data.get('session_id') or 'sin-id')
             n = (s or {}).get('n', 0) + 1
-            touch_session(data, 'Termino', {'done': True, 'msg': msg, 'n': n, 'done_t': time.time()})
+            touch_session(data, 'Termino', {'done': True, 'msg': msg, 'n': n, 'done_t': time.time()}, provider)
         elif mode == 'pretool':
-            touch_session(data, 'Trabajando...', {'done': False})
+            touch_session(data, 'Trabajando...', {'done': False}, provider)
         elif mode == 'end':
             SESSIONS.pop(data.get('session_id') or 'sin-id', None)
             # si la sesion se cerro, sacar sus pedidos pendientes
@@ -1246,6 +1316,37 @@ def monitor_off():
     user32.PostMessageW(0xFFFF, 0x0112, 0xF170, 2)
 
 
+def open_claude():
+    press_combo('alt')   # permiso de Windows para mostrar la ventana al frente
+    try:
+        user32.AllowSetForegroundWindow(-1)
+    except Exception:
+        pass
+    subprocess.Popen(['cmd', '/c', 'start', '', 'powershell.exe', '-NoExit', '-Command', 'claude.cmd'],
+                     cwd=os.path.expanduser('~'), creationflags=0x08000000)
+    return {'ok': True, 'msg': 'Abriendo Claude Code en la compu'}
+
+
+def open_codex():
+    executable = shutil.which('codex.exe')
+    launcher = executable or shutil.which('codex.cmd')
+    if not launcher:
+        return {'ok': False, 'msg': 'No encontré Codex CLI en el PATH de la compu'}
+    cwd = os.path.expanduser('~')
+    try:
+        if executable:
+            subprocess.Popen([executable], cwd=cwd, creationflags=subprocess.CREATE_NEW_CONSOLE)
+        else:
+            os.startfile(launcher, cwd=cwd)   # lanzador de npm en Windows
+    except OSError as e:
+        log('error al abrir Codex:', repr(e))
+        return {'ok': False, 'msg': 'No pude abrir Codex en la compu'}
+    return {'ok': True, 'msg': 'Abriendo Codex en la compu'}
+
+
+ASSISTANT_OPENERS = {'claude': open_claude, 'codex': open_codex}
+
+
 CLAUDE_CMDS = ('remote-control',)
 TERMINALS = ('windowsterminal.exe', 'powershell.exe', 'pwsh.exe', 'cmd.exe', 'conhost.exe', 'openconsole.exe',
              'code.exe', 'mintty.exe')
@@ -1422,16 +1523,10 @@ def do_action(b):
     if a == 'type':
         extras.type_text(str(v or ''))
         return {'ok': True}
-    if a == 'claude_open':
-        # abre una ventana de PowerShell en tu carpeta de usuario y corre Claude Code
-        press_combo('alt')                          # permiso de Windows para mostrar la ventana al frente
-        try:
-            user32.AllowSetForegroundWindow(-1)
-        except Exception:
-            pass
-        subprocess.Popen(['cmd', '/c', 'start', '', 'powershell.exe', '-NoExit', '-Command', 'claude.cmd'],
-                         cwd=os.path.expanduser('~'), creationflags=0x08000000)
-        return {'ok': True, 'msg': 'Abriendo Claude Code en la compu'}
+    if a in ('assistant_open', 'claude_open'):
+        assistant = 'claude' if a == 'claude_open' else v
+        opener = ASSISTANT_OPENERS.get(assistant) if isinstance(assistant, str) else None
+        return opener() if opener else {'ok': False, 'msg': 'Asistente desconocido'}
     if a == 'claude_prompt':
         text = ' '.join(str(v or '').split())[:4000]   # una sola linea: un Enter en el medio lo mandaria cortado
         if not text:
@@ -1570,6 +1665,7 @@ def do_action(b):
 
 # ----------------------------------------------------------------- servidor HTTP
 FAILS = {}
+FAILS_LOCK = threading.Lock()
 
 
 def local_ip():
@@ -1647,6 +1743,35 @@ class GamepadBridge(threading.Thread):
             self.pad = None    # al soltarlo, Windows lo desconecta
             log('control virtual desconectado')
 
+    def receive(self, data):
+        try:
+            d = json.loads(data.decode('utf-8'))
+            if not isinstance(d, dict) or str(d.get('k')) != str(CFG.get('pin')):
+                return
+            if d.get('bye'):
+                self.release()
+                return
+            seq = int(d.get('s', 0))
+            buttons = int(d.get('b', 0)) & 0xFFFF
+            axes = {k: float(d.get(k, 0)) for k in ('lx', 'ly', 'rx', 'ry', 'lt', 'rt')}
+            if not all(math.isfinite(value) for value in axes.values()):
+                return
+        except (ValueError, TypeError, OverflowError):
+            return
+        if self.pad is not None and 0 < self.seq - seq < 1000:
+            return
+        self.seq = seq
+        self.last = time.time()
+        self.name = str(d.get('n', ''))[:40]
+        self.vals = dict(axes, b=buttons)
+        self.seen_b = getattr(self, 'seen_b', 0) | buttons
+        self.packets = getattr(self, 'packets', 0) + 1
+        try:
+            self.apply(self.vals)
+        except Exception as e:
+            self.err = str(e)
+            log('control:', repr(e))
+
     def run(self):
         import socket
         try:
@@ -1656,40 +1781,28 @@ class GamepadBridge(threading.Thread):
             log('control:', repr(e))
             return
         sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-        sock.bind(('0.0.0.0', self.PORT))
+        try:
+            sock.bind(('0.0.0.0', self.PORT))
+        except OSError as e:
+            self.err = 'No pude abrir el puerto del control'
+            log('control:', repr(e))
+            sock.close()
+            return
         sock.settimeout(1.0)
         while True:
-            try:
-                data, addr = sock.recvfrom(2048)
-            except socket.timeout:
-                if self.pad is not None and time.time() - self.last > 3:
-                    self.release()          # 3 s sin datos: el control se apago o se cerro la app
-                continue
-            except Exception:
-                continue
-            try:
-                d = json.loads(data.decode('utf-8'))
-            except Exception:
-                continue
-            if str(d.get('k')) != str(CFG.get('pin')):
-                continue                    # solo acepto paquetes con el PIN correcto
-            if d.get('bye'):
+            if self.pad is not None and time.time() - self.last > 3:
                 self.release()
-                continue
-            seq = int(d.get('s', 0))
-            if self.pad is not None and 0 < self.seq - seq < 1000:
-                continue                    # paquete viejo que llego tarde
-            self.seq = seq
-            self.last = time.time()
-            self.name = str(d.get('n', ''))[:40]
-            self.vals = dict((k, d.get(k, 0)) for k in ('b', 'lx', 'ly', 'rx', 'ry', 'lt', 'rt'))
-            self.seen_b = getattr(self, 'seen_b', 0) | int(d.get('b', 0))      # todos los botones que llegaron (diagnostico)
-            self.packets = getattr(self, 'packets', 0) + 1
             try:
-                self.apply(d)
-            except Exception as e:
-                self.err = str(e)
+                data, _ = sock.recvfrom(2048)
+            except socket.timeout:
+                continue
+            except OSError as e:
+                self.err = 'Se cortó la conexión del control'
                 log('control:', repr(e))
+                self.release()
+                sock.close()
+                return
+            self.receive(data)
 
     def state(self):
         return {'active': self.pad is not None and time.time() - self.last < 3, 'name': self.name, 'err': self.err,
@@ -1732,29 +1845,43 @@ class H(BaseHTTPRequestHandler):
 
     def body(self):
         n = int(self.headers.get('Content-Length') or 0)
-        if n <= 0:
+        if n == 0:
             return {}
-        raw = self.rfile.read(min(n, 2 * 1024 * 1024))
-        try:
-            return json.loads(raw.decode('utf-8'))
-        except Exception:
-            return {}
+        if n < 0 or n > 2 * 1024 * 1024:
+            raise ValueError('Tamaño de solicitud inválido')
+        body = json.loads(self.rfile.read(n).decode('utf-8'))
+        if not isinstance(body, dict):
+            raise ValueError('La solicitud tiene que ser un objeto JSON')
+        return body
 
     def pin_ok(self):
         if self.is_local():
             return True
         ip = self.client_address[0]
-        f = FAILS.get(ip)
-        if f and f[0] >= 10 and time.time() - f[1] < 300:
-            return False
         q = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
         pin = self.headers.get('X-Pin') or (q.get('k') or [''])[0]
-        if pin == str(CFG.get('pin')):
-            FAILS.pop(ip, None)
-            return True
-        n = (f[0] if f else 0) + 1
-        FAILS[ip] = (n, time.time())
-        return False
+        with FAILS_LOCK:
+            current = time.monotonic()
+            attempts, last = FAILS.get(ip, (0, 0))
+            if current - last >= 300:
+                attempts = 0
+            if attempts >= 10:
+                return False
+            if secrets.compare_digest(pin.encode('utf-8'), str(CFG.get('pin')).encode('utf-8')):
+                FAILS.pop(ip, None)
+                return True
+            FAILS[ip] = (attempts + 1, current)
+            return False
+
+    def origin_ok(self):
+        origin = self.headers.get('Origin')
+        if not origin:
+            return True  # Clientes nativos y hooks locales no envían Origin.
+        try:
+            site = urllib.parse.urlsplit(origin)
+        except ValueError:
+            return False
+        return site.scheme in ('http', 'https') and site.netloc.lower() == self.headers.get('Host', '').lower()
 
     def route(self):
         return urllib.parse.urlparse(self.path).path
@@ -1789,7 +1916,13 @@ class H(BaseHTTPRequestHandler):
                     return self.send_json({'error': 'pin'}, 401)
                 if p == '/api/state':
                     LAST_PANEL[0] = time.time()
-                    return self.send_json(self.state())
+                    query = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query, keep_blank_values=True)
+                    started = time.monotonic()
+                    state = self.state((query.get('codex') or [None])[0])
+                    if self.is_local() and query.get('focused') == ['1'] and state['codex']['pending']:
+                        with CODEX_DESKTOP_LOCK:
+                            CODEX_DESKTOP['seen'] = max(started, CODEX_DESKTOP['seen'])
+                    return self.send_json(state)
                 if p == '/api/art':
                     if ART['data']:
                         return self.send_bytes(ART['data'], ART['type'])
@@ -1800,6 +1933,8 @@ class H(BaseHTTPRequestHandler):
                     return self.send_bytes(b'', 'image/jpeg', 404)
                 if p == '/api/check':
                     return self.send_json({'ok': True})
+                if p == '/api/gamepad':
+                    return self.send_json(GAMEPAD.state())
                 if p == '/api/screen':
                     return stream_screen(self, urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query))
                 if p == '/api/notes':
@@ -1815,7 +1950,12 @@ class H(BaseHTTPRequestHandler):
     def do_POST(self):
         try:
             p = self.route()
-            b = self.body()
+            if not self.origin_ok():
+                return self.send_json({'error': 'origen'}, 403)
+            try:
+                b = self.body()
+            except (ValueError, UnicodeError):
+                return self.send_json({'ok': False, 'msg': 'Solicitud inválida'}, 400)
             if p.startswith('/hook/'):
                 if not self.is_local():
                     return self.send_json({'error': 'solo local'}, 403)
@@ -1840,10 +1980,21 @@ class H(BaseHTTPRequestHandler):
                 return self.send_json(do_action(b))
             if p == '/api/notes':
                 return self.send_json({'ok': True, 'rev': NOTES.update(b)})
-            if p == '/api/claude':
+            if p == '/api/codex':
+                result = CODEX.action(b, desktop=self.is_local())
+                if result.pop('pc', False):
+                    try:
+                        open_codex_panel()
+                    except OSError as exc:
+                        log('abriendo el Panel para Codex:', repr(exc))
+                        result['msg'] = 'Abrí IA → Codex en el Panel de la compu'
+                return self.send_json(result)
+            if p in ('/api/claude', '/api/hook/answer'):
                 with CL_LOCK:
                     req = PENDING.get(b.get('id', ''))
-                    if req and req['decision'] is None and b.get('d') in ('allow', 'always', 'deny', 'pc', 'answer'):
+                    decisions = ('allow', 'deny', 'pc') if req and req.get('provider') == 'codex' else (
+                        'allow', 'always', 'deny', 'pc', 'answer')
+                    if req and req['decision'] is None and b.get('d') in decisions:
                         if b['d'] == 'answer':
                             ans = b.get('answers') or {}
                             if not isinstance(ans, dict) or not ans:
@@ -1854,10 +2005,10 @@ class H(BaseHTTPRequestHandler):
                         req['decision'] = b['d']
                         return self.send_json({'ok': True})
                 return self.send_json({'ok': False, 'msg': 'Ese pedido ya no esta'})
-            if p == '/api/claude/dismiss':
+            if p in ('/api/claude/dismiss', '/api/hook/dismiss'):
                 with CL_LOCK:
                     s = SESSIONS.get(b.get('id', ''))
-                    if s:
+                    if s and ('turn' not in b or str(s['n']) == b['turn']):
                         s['done'] = False
                 return self.send_json({'ok': True})
             if p == '/api/config':
@@ -1897,6 +2048,8 @@ class H(BaseHTTPRequestHandler):
         return self.send_bytes(h.encode('utf-8'), 'text/html; charset=utf-8')
 
     def set_config(self, b):
+        if 'codex_aprobar' in b:
+            CFG['codex_aprobar_desde_tablet'] = bool(b['codex_aprobar'])
         if 'aprobar' in b:
             CFG['aprobar_desde_tablet'] = bool(b['aprobar'])
         if 'spotify_client_id' in b and self.is_local():
@@ -1914,28 +2067,39 @@ class H(BaseHTTPRequestHandler):
         save_config(CFG)
         return {'ok': True, 'msg': 'Guardado' + (': ' + CFG['ciudad'] if b.get('ciudad') else '')}
 
-    def state(self):
+    def state(self, codex_thread=None):
         with CL_LOCK:
-            pend = [{k: r.get(k) for k in ('id', 'title', 'detail', 'project', 'can_always', 'tool', 'kind', 'questions')}
-                    for r in sorted(PENDING.values(), key=lambda r: r['created'])]
-            for r, src in zip(pend, sorted(PENDING.values(), key=lambda r: r['created'])):
-                r['left'] = max(0, int(src['timeout'] - (time.time() - src['created'])))
-            sess = sorted(SESSIONS.values(), key=lambda s: -s['t'])
+            pending = {'claude': [], 'codex': []}
+            for r in sorted(PENDING.values(), key=lambda r: r['created']):
+                provider = r.get('provider', 'claude')
+                if r['decision'] is not None:
+                    continue
+                view = {k: r.get(k) for k in ('id', 'title', 'detail', 'project', 'can_always', 'tool', 'kind', 'questions')}
+                view.update(provider=provider, transport='hook', can_allow=True,
+                            left=max(0, int(r['timeout'] - (time.time() - r['created']))))
+                pending[provider].append(view)
+            hook_done = [{'id': s['id'], 'turn': str(s['n']), 'provider': s.get('provider', 'claude'),
+                          'project': s.get('project', ''), 'msg': s.get('msg', ''), 't': s.get('done_t', s['t'])}
+                         for s in SESSIONS.values() if s.get('done')]
+            sess = sorted((s for s in SESSIONS.values() if s.get('provider') != 'codex'), key=lambda s: -s['t'])
             sess = [{'id': s['id'], 'project': s.get('project', ''), 'status': s.get('status', ''),
                      'msg': s.get('msg', ''), 'done': s.get('done', False), 'n': s.get('n', 0),
                      'ago': int(time.time() - s['t']), 'model': s.get('model', ''), 'effort': s.get('effort', ''),
                      'ctx': s.get('ctx'),
                      'cost': s.get('cost'), 'lines': s.get('lines')} for s in sess[:6]]
-            hist = list(HISTORY[:10])
+            hist = [r for r in HISTORY if r.get('provider') != 'codex'][:10]
             usage = dict(USAGE)
+        codex = CODEX.state(codex_thread, include_feed=codex_thread is not None, desktop=self.is_local())
+        codex['pending'] += pending['codex']
         return {
             'now': int(time.time()),
             'audio': AUDIO.state,
             'media': MEDIA,
             'stats': STATS,
             'weather': WEATHER,
-            'claude': {'pending': pend, 'sessions': sess, 'history': hist, 'usage': usage, 'live': LIVE.state(),
+            'claude': {'pending': pending['claude'], 'sessions': sess, 'history': hist, 'usage': usage, 'live': LIVE.state(),
                        'aprobar': bool(CFG.get('aprobar_desde_tablet', True))},
+            'codex': codex, 'hook_done': hook_done,
             'notifs': [n for n in NOTIFS.items[:12]],
             'notifs_ok': NOTIFS.ok,
             'notes_rev': NOTES.data.get('rev', 0),
@@ -1954,6 +2118,7 @@ class H(BaseHTTPRequestHandler):
 NOTIFS = extras.Notifications(log)
 NOTES = extras.Notes(os.path.join(BASE, 'notas.json'))
 SPOTIFY = spotify_mod.Spotify(BASE, CFG, log)
+CODEX = CodexPanel(BASE, CFG, log, notify_pending=notify_codex_desktop)
 
 
 def supervise():

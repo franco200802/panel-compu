@@ -3,7 +3,9 @@ package com.panelcompu.app;
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
+import android.graphics.Bitmap;
 import android.speech.RecognizerIntent;
+import java.io.ByteArrayInputStream;
 import java.net.DatagramPacket;
 import java.net.DatagramSocket;
 import java.net.HttpURLConnection;
@@ -31,6 +33,7 @@ import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
@@ -38,6 +41,7 @@ import android.webkit.WebViewClient;
 /** Panel de la compu: abre el panel a pantalla completa, sin barra de direcciones. */
 public class MainActivity extends Activity {
     static final String DEFAULT_URL = "";  // la primera vez se pide la direccion de la compu
+    static final String SETUP_URL = "file:///android_asset/setup.html";
 
     static final int REQ_VOICE = 42;
 
@@ -202,9 +206,11 @@ public class MainActivity extends Activity {
     }
     WebView web;
     String voiceTarget = "";
+    String voiceBase = "";
     SharedPreferences prefs;
 
     @Override
+    @SuppressWarnings("deprecation")
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         prefs = getSharedPreferences("panel", MODE_PRIVATE);
@@ -221,17 +227,48 @@ public class MainActivity extends Activity {
         s.setDomStorageEnabled(true);
         s.setCacheMode(WebSettings.LOAD_NO_CACHE);
         s.setMediaPlaybackRequiresUserGesture(false);
-        web.addJavascriptInterface(new Bridge(), "App");
+        s.setAllowFileAccess(false);
+        s.setAllowContentAccess(false);
+        s.setAllowFileAccessFromFileURLs(false);
+        s.setAllowUniversalAccessFromFileURLs(false);
+        s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         web.setWebViewClient(new WebViewClient() {
             @Override
-            public void onReceivedError(WebView view, WebResourceRequest req, WebResourceError err) {
-                if (req.isForMainFrame()) showSetup("No pude conectar con la compu");
+            public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest req) {
+                return !req.isForMainFrame() || !allowsPage(req.getUrl().toString());
             }
 
-            @SuppressWarnings("deprecation")
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, String url) {
+                return !allowsPage(url);
+            }
+
+            @Override
+            public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest req) {
+                String url = req.getUrl().toString();
+                if (allowsPage(url) || (!loadedBase.isEmpty() && !req.isForMainFrame()
+                        && "GET".equals(req.getMethod()) && PanelAddress.isSpotifyArtwork(url))) return null;
+                return new WebResourceResponse("text/plain", "utf-8", 403, "Forbidden",
+                        java.util.Collections.emptyMap(), new ByteArrayInputStream(new byte[0]));
+            }
+
+            @Override
+            public void onPageStarted(WebView view, String url, Bitmap icon) {
+                if (!allowsPage(url)) view.stopLoading();
+            }
+
+            @Override
+            public void onReceivedError(WebView view, WebResourceRequest req, WebResourceError err) {
+                if (req.isForMainFrame() && PanelAddress.sameOrigin(loadedBase, req.getUrl().toString())) {
+                    showSetup("No pude conectar con la compu");
+                }
+            }
+
             @Override
             public void onReceivedError(WebView view, int code, String desc, String url) {
-                if (Build.VERSION.SDK_INT < 23) showSetup("No pude conectar con la compu");
+                if (Build.VERSION.SDK_INT < 23 && PanelAddress.sameOrigin(loadedBase, url)) {
+                    showSetup("No pude conectar con la compu");
+                }
             }
         });
 
@@ -244,8 +281,26 @@ public class MainActivity extends Activity {
         return prefs.getString("url", DEFAULT_URL);
     }
 
+    static boolean isSetupPage(String url) {
+        return url != null && (url.equals(SETUP_URL) || url.startsWith(SETUP_URL + "?"));
+    }
+
+    boolean allowsPage(String url) {
+        String base = loadedBase;
+        return base.isEmpty() ? isSetupPage(url) : PanelAddress.sameOrigin(base, url);
+    }
+
+    String homePanelUrl(String primary) {
+        return PanelAddress.mayUseDiscoveredLan(primary) ? prefs.getString("lanAutoUrl", primary) : primary;
+    }
+
+    String tailscaleUrl(String primary) {
+        return PanelAddress.usesHttps(primary) ? "" : prefs.getString("url2", "");
+    }
+
     volatile boolean probing = false;
     volatile String loadedBase = "";
+    int navigationRevision = 0;
     final Handler handler = new Handler(Looper.getMainLooper());
 
     /** Si estamos por Tailscale, cada 20 s se fija si volviste a casa y se pasa al Wi-Fi (anda mas rapido). */
@@ -257,13 +312,13 @@ public class MainActivity extends Activity {
     };
 
     boolean onTailscale() {
-        String b = prefs.getString("url2", "");
+        String b = tailscaleUrl(panelUrl());
         return b.length() > 0 && loadedBase.equals(b);
     }
 
     void checkHome() {
         if (!onTailscale() || probing) return;
-        final String home = panelUrl();
+        final String home = homePanelUrl(panelUrl());
         if (home.length() == 0) return;
         new Thread(new Runnable() {
             public void run() {
@@ -280,32 +335,37 @@ public class MainActivity extends Activity {
 
     /** Prueba las direcciones guardadas (la de casa y la de Tailscale) y abre la primera que conteste. */
     void loadPanel() {
-        final String a = panelUrl(), b = prefs.getString("url2", "");
-        if (a.length() == 0 && b.length() == 0) {
+        final String primary = panelUrl(), home = homePanelUrl(primary), remote = tailscaleUrl(primary);
+        if (home.isEmpty() && remote.isEmpty()) {
             showSetup("Escribí la dirección que muestra la compu (abrí 127.0.0.1:8770/info en la compu)");
             return;
         }
         if (probing) return;
         probing = true;
+        final int probeRevision = ++navigationRevision;
         new Thread(new Runnable() {
             public void run() {
                 String ok = null;
+                String[] candidates = primary.equals(home) ? new String[]{home, remote} : new String[]{home, primary, remote};
                 for (int round = 0; round < 2 && ok == null; round++) {
-                    for (String u : new String[]{a, b}) {
+                    for (String u : candidates) {
                         if (u.length() > 0 && answers(u, round == 0 ? 1500 : 4000)) { ok = u; break; }
                     }
                 }
                 final String found = ok;
-                probing = false;
                 runOnUiThread(new Runnable() {
                     public void run() {
+                        if (probeRevision != navigationRevision || isDestroyed()) return;
+                        probing = false;
+                        if (!primary.equals(panelUrl())) {
+                            loadPanel();
+                            return;
+                        }
                         if (found == null) {
                             showSetup("No encuentro la compu. Fijate que esté prendida y conectada (o Tailscale activo si estás afuera).");
                             return;
                         }
-                        loadedBase = found;
-                        String pin = prefs.getString("pin", "");
-                        web.loadUrl(found + (pin.length() > 0 ? "?k=" + Uri.encode(pin) : ""));
+                        showPanel(found);
                     }
                 });
             }
@@ -317,6 +377,7 @@ public class MainActivity extends Activity {
         HttpURLConnection c = null;
         try {
             c = (HttpURLConnection) new URL(base + "api/check").openConnection();
+            c.setInstanceFollowRedirects(false);
             c.setConnectTimeout(timeout);
             c.setReadTimeout(timeout);
             int code = c.getResponseCode();
@@ -330,7 +391,24 @@ public class MainActivity extends Activity {
     }
 
     void showSetup(String msg) {
-        web.loadUrl("file:///android_asset/setup.html?e=" + Uri.encode(msg == null ? "" : msg));
+        navigationRevision++;
+        probing = false;
+        loadedBase = "";
+        replaceBridge(new SetupBridge());
+        web.loadUrl(SETUP_URL + "?e=" + Uri.encode(msg == null ? "" : msg));
+    }
+
+    void showPanel(String base) {
+        loadedBase = base;
+        replaceBridge(new PanelBridge());
+        String pin = prefs.getString("pin", "");
+        web.loadUrl(base + (pin.isEmpty() ? "" : "?k=" + Uri.encode(pin)));
+    }
+
+    void replaceBridge(Object bridge) {
+        web.stopLoading();
+        web.removeJavascriptInterface("App");
+        web.addJavascriptInterface(bridge, "App");
     }
 
     @SuppressWarnings("deprecation")
@@ -382,7 +460,7 @@ public class MainActivity extends Activity {
     @Override
     public void onBackPressed() {
         String u = web.getUrl();
-        if (u != null && u.startsWith("file:")) {
+        if (isSetupPage(u)) {
             loadPanel();
             return;
         }
@@ -402,37 +480,48 @@ public class MainActivity extends Activity {
     }
 
     void sendVoice(String text, String err) {
+        if (voiceBase.isEmpty() || !voiceBase.equals(loadedBase)) return;
         String js = "window.onVoice && window.onVoice(" + JSONObject.quote(text == null ? "" : text) + ","
                 + JSONObject.quote(voiceTarget) + "," + JSONObject.quote(err) + ")";
         web.evaluateJavascript(js, null);
     }
 
-    /** Funciones que el panel puede usar desde JavaScript (window.App). */
-    class Bridge {
+    class SetupBridge {
         @JavascriptInterface
         public String getUrl() {
             return panelUrl();
         }
 
         @JavascriptInterface
-        public void save(String input) {
-            String x = input == null ? "" : input.trim();
-            if (x.length() == 0) return;
-            if (!x.startsWith("http://") && !x.startsWith("https://")) x = "http://" + x;
-            while (x.endsWith("/")) x = x.substring(0, x.length() - 1);
-            if (!x.matches("^https?://[^/]+:\\d+.*$")) x = x + ":8770";
-            x = x + "/";
-            prefs.edit().putString("url", x).apply();
-            retry();
+        public void save(final String input) {
+            runOnUiThread(() -> {
+                if (!loadedBase.isEmpty()) return;
+                String url = PanelAddress.fromInput(input);
+                if (url == null) {
+                    showSetup("Ingresá la dirección HTTP o HTTPS del panel.");
+                    return;
+                }
+                String previous = panelUrl();
+                if (!url.equals(previous)) {
+                    SharedPreferences.Editor e = prefs.edit().putString("url", url).remove("lanAutoUrl").remove("url2");
+                    if (!PanelAddress.sameOrigin(previous, url)) e.remove("pin");
+                    e.apply();
+                }
+                loadPanel();
+            });
         }
 
         @JavascriptInterface
         public void retry() {
-            runOnUiThread(new Runnable() {
-                public void run() {
-                    loadPanel();
-                }
-            });
+            runOnUiThread(() -> { if (loadedBase.isEmpty()) loadPanel(); });
+        }
+    }
+
+    /** Funciones que el panel puede usar desde JavaScript (window.App). */
+    class PanelBridge {
+        @JavascriptInterface
+        public void retry() {
+            runOnUiThread(() -> { if (!loadedBase.isEmpty()) loadPanel(); });
         }
 
         /** Dictado por voz: abre el reconocedor de voz del celu y devuelve el texto a window.onVoice */
@@ -440,7 +529,9 @@ public class MainActivity extends Activity {
         public void listen(final String target) {
             runOnUiThread(new Runnable() {
                 public void run() {
+                    if (loadedBase.isEmpty()) return;
                     voiceTarget = target == null ? "" : target;
+                    voiceBase = loadedBase;
                     Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
                     i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
                     i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, "es-AR");
@@ -456,22 +547,25 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public int version() {
-            return 8;
+            return 9;
         }
 
         /** El panel avisa sus direcciones: la de la red de casa y la de Tailscale (para usarlo desde afuera). */
         @JavascriptInterface
         public void setAddrs(String lan, String tailscale, int port) {
+            String base = loadedBase;
+            if (base.isEmpty() || PanelAddress.usesHttps(base)) return;
+            String home = PanelAddress.discovered(lan, port), remote = PanelAddress.discovered(tailscale, port);
             SharedPreferences.Editor e = prefs.edit();
-            if (lan != null && lan.length() > 0 && !lan.startsWith("127.")) e.putString("url", "http://" + lan + ":" + port + "/");
-            if (tailscale != null && tailscale.length() > 0) e.putString("url2", "http://" + tailscale + ":" + port + "/");
+            if (!home.isEmpty()) e.putString("lanAutoUrl", home);
+            if (!remote.isEmpty()) e.putString("url2", remote);
             e.apply();
         }
 
         /** Se guarda el PIN para no pedirlo de nuevo al entrar por otra direccion. */
         @JavascriptInterface
         public void savePin(String pin) {
-            if (pin != null && pin.matches("^[0-9]{4,8}$")) prefs.edit().putString("pin", pin).apply();
+            if (!loadedBase.isEmpty() && pin != null && pin.matches("^[0-9]{4,8}$")) prefs.edit().putString("pin", pin).apply();
         }
 
         /** Nombre del control conectado al celu (vacio si no hay ninguno en uso). */
@@ -483,7 +577,6 @@ public class MainActivity extends Activity {
         /** "casa" o "tailscale": por donde esta conectado ahora (para mostrarlo en el panel). */
         @JavascriptInterface
         public String where() {
-            String b = prefs.getString("url2", "");
             return onTailscale() ? "tailscale" : "casa";
         }
 

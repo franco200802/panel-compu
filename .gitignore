@@ -2,6 +2,7 @@
 servidor/config.json
 servidor/spotify_token.json
 servidor/notas.json
+servidor/codex-panel.json
 servidor/*.log
 servidor/*.tmp
 servidor/__pycache__/

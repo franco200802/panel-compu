@@ -2,7 +2,7 @@
 
 <h1 align="center">Panel Compu</h1>
 
-<p align="center">Un celular viejo convertido en panel de control para la compu: música, volumen, Claude Code, mouse, atajos, estado del sistema y más.<br>Anda en tu red de casa y, si querés, desde cualquier lado con Tailscale.</p>
+<p align="center">Un celular viejo convertido en panel de control para la compu: música, volumen, Claude Code, Codex, mouse, atajos, estado del sistema y más.<br>Anda en tu red de casa y, si querés, desde cualquier lado con Tailscale.</p>
 
 ![Pestaña de Claude](docs/claude.png)
 
@@ -23,7 +23,7 @@ El celu y la compu se hablan por el Wi-Fi de tu casa. Nada sale a internet, salv
 |---|---|
 | **Inicio** | Reloj, clima, lo que está sonando, accesos rápidos y los últimos avisos de Windows |
 | **Música** | Tapa del disco, **siguiente canción de la fila**, controles, volumen general, **volumen por programa** y **cambiar la salida de sonido** (auriculares, parlantes, HDMI) |
-| **Claude** | Uso del plan (5 horas y 7 días), modelo y esfuerzo actuales, botones para cambiarlos, sesiones abiertas, **lo que está haciendo Claude en vivo (como en la terminal)**, `/remote-control`, **mandarle pedidos escritos o dictados** y **aprobar o rechazar permisos, contestar preguntas y aprobar planes desde el celu** |
+| **IA** | **Claude Code** y **Codex**, con sesiones en vivo, pedidos escritos o dictados, modelo y esfuerzo, uso del plan, permisos, preguntas y revisión de planes. Claude también tiene `/remote-control`. |
 | **Pantalla** | Tu pantalla en vivo (hasta 25 cuadros por segundo), que **funciona como pantalla táctil**: tocar = clic, mantener = clic derecho, arrastrar = arrastrar, dos dedos = scroll. Además: escribir o dictar texto en la compu, Enter/Borrar/Esc y scroll |
 | **Compu** | Abrir programas y páginas, cerrar un programa trabado, capturas, bloquear, suspender, apagar |
 | **Atajos** | 42 atajos de teclado: copiar, pegar, Alt+Tab, pestañas, flechas, etc. |
@@ -92,7 +92,11 @@ Con [Tailscale](https://tailscale.com) (gratis para uso personal) el panel anda 
 
 Listo: la app prueba primero la dirección de tu casa y, si no la encuentra, la de Tailscale. Arriba a la derecha dice **afuera** cuando estás conectado por Tailscale. La compu tiene que estar prendida.
 
-## Claude Code (opcional)
+## IA (opcional)
+
+La pestaña **IA** recuerda el asistente que elegiste en el celu.
+
+### Claude Code
 
 Si usás [Claude Code](https://code.claude.com), el panel puede mostrar el uso del plan y dejarte responderle desde el celu.
 
@@ -107,6 +111,17 @@ Si usás [Claude Code](https://code.claude.com), el panel puede mostrar el uso d
 - Si no contestás en 90 segundos (5 minutos para preguntas y planes), Claude pregunta en la terminal como siempre.
 - Si lo contestás en la compu, desaparece del celu.
 - Si el panel está cerrado, todo funciona exactamente igual que sin él.
+
+### Codex
+
+Con **Codex CLI** instalado y con la sesión iniciada en Windows, elegí **IA → Codex**. Tocá **Nueva** o enviá el primer pedido para abrir una sesión. Las sesiones del panel se pueden reanudar desde la lista. Cuando el servidor compartido de Codex ya corre en la compu, la lista también muestra sus sesiones activas y podés tocar una para seguirla desde el panel.
+
+- Escribí o dictá un pedido y seguí la respuesta y las herramientas en **En vivo**. **Enter** envía el pedido, **Esc** detiene el turno y las flechas recorren los pedidos anteriores. Elegí el modelo y el esfuerzo para el próximo turno.
+- **Tu Codex** muestra las cuotas y, cuando llegan datos de la sesión, el contexto, los tokens y las líneas modificadas.
+- Los pedidos de permisos, preguntas y revisión de planes aparecen en el **Panel de la compu**. Si el panel ya está al frente, el aviso aparece ahí. Si hace falta, Windows abre el panel en el navegador. Con **Aprobar desde el celu** también podés responder en el teléfono. La primera respuesta válida cierra el aviso en los dos. Al vencer la espera en el celu, los pedidos de las sesiones del Panel siguen disponibles en la compu. Los permisos por sesión y las reglas permanentes aparecen cuando Codex los ofrece.
+- Tocá **Modo** para alternar entre normal y Plan. Cuando llegue un plan, podés aprobarlo, pedirle cambios o revisarlo desde la compu.
+- **/remote-control** maneja el control remoto de Codex de la CLI instalada y permite generar un código de vinculación cuando el servicio se conecta.
+- Para cambiar la carpeta de trabajo de las sesiones nuevas, agregá `"codex_carpeta"` a `servidor/config.json` con la ruta de tu proyecto y reiniciá el panel. Por defecto arranca en la carpeta del panel.
 
 ## Spotify: la siguiente canción (opcional)
 

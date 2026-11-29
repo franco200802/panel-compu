@@ -1683,6 +1683,8 @@ class GamepadBridge(threading.Thread):
             self.last = time.time()
             self.name = str(d.get('n', ''))[:40]
             self.vals = dict((k, d.get(k, 0)) for k in ('b', 'lx', 'ly', 'rx', 'ry', 'lt', 'rt'))
+            self.seen_b = getattr(self, 'seen_b', 0) | int(d.get('b', 0))      # todos los botones que llegaron (diagnostico)
+            self.packets = getattr(self, 'packets', 0) + 1
             try:
                 self.apply(d)
             except Exception as e:
@@ -1691,7 +1693,7 @@ class GamepadBridge(threading.Thread):
 
     def state(self):
         return {'active': self.pad is not None and time.time() - self.last < 3, 'name': self.name, 'err': self.err,
-                'vals': getattr(self, 'vals', {})}
+                'vals': getattr(self, 'vals', {}), 'seen_b': getattr(self, 'seen_b', 0), 'packets': getattr(self, 'packets', 0)}
 
 
 GAMEPAD = GamepadBridge()

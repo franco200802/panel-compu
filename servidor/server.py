@@ -1094,6 +1094,36 @@ def minimize_spotify():
         user32.ShowWindow(h, 6)  # SW_MINIMIZE
 
 
+def show_spotify():
+    """Trae la ventana de Spotify al frente (aunque este minimizada o escondida en la bandeja)."""
+    try:
+        os.startfile('spotify:')      # con Spotify ya abierto, esto muestra su ventana
+    except Exception:
+        pass
+    time.sleep(0.7)
+    pids = set(spotify_pids())
+    found = []
+    EnumProc = ctypes.WINFUNCTYPE(ctypes.c_bool, wintypes.HWND, wintypes.LPARAM)
+
+    def cb(hwnd, _):
+        pid = wintypes.DWORD()
+        user32.GetWindowThreadProcessId(hwnd, ctypes.byref(pid))
+        if pid.value in pids and user32.IsWindowVisible(hwnd) and user32.GetWindowTextLengthW(hwnd) > 0:
+            found.append(hwnd)
+        return True
+    user32.EnumWindows(EnumProc(cb), 0)
+    if not found:
+        return False
+    h = found[0]
+    user32.ShowWindow.argtypes = [wintypes.HWND, ctypes.c_int]
+    user32.SetForegroundWindow.argtypes = [wintypes.HWND]
+    if user32.IsIconic(h):
+        user32.ShowWindow(h, 9)       # SW_RESTORE
+    press_combo('alt')                # Windows solo deja cambiar de ventana despues de una tecla
+    user32.SetForegroundWindow(h)
+    return True
+
+
 def start_spotify_and_play(play=True):
     SPOTIFY_STARTING[0] = True
     try:
@@ -1444,8 +1474,9 @@ def do_action(b):
                 threading.Thread(target=start_spotify_and_play, args=(v == 'play',), daemon=True).start()
             return {'ok': True, 'msg': 'Abriendo Spotify en la compu...'}
         if v == 'play':
+            show_spotify()
             MEDIA_Q.put('play_spotify')
-            return {'ok': True, 'msg': 'Reproduciendo en Spotify'}
+            return {'ok': True, 'msg': 'Spotify al frente y sonando'}
         if v == 'close':
             subprocess.Popen(['taskkill', '/IM', 'Spotify.exe'], creationflags=0x08000000)
             return {'ok': True, 'msg': 'Cerrando Spotify'}

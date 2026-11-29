@@ -290,7 +290,11 @@ textarea { resize: none; }
     <div id="usage" class="grow"></div>
   </div>
   <div class="card">
-    <div class="h">Sesiones</div>
+    <div class="h">Pedirle algo a Claude</div>
+    <div class="row" style="flex:0 0 auto"><input type="text" id="clprompt" placeholder="Escrib&iacute; o dict&aacute; tu pedido">
+      <div class="btn voice" style="width:42px;height:38px;flex:0 0 auto;font-size:18px" data-a="voice" data-v="claude">&#127908;</div>
+      <div class="btn pri" style="width:72px;height:38px;flex:0 0 auto" data-a="clsend">Enviar</div></div>
+    <div class="h" style="margin-top:8px">Sesiones</div>
     <div id="clsess" class="scroll mut small">Todav&iacute;a no hay sesiones. Abr&iacute; Claude Code en la compu.</div>
     <div class="h" style="margin-top:6px">&Uacute;ltimas respuestas</div>
     <div id="clhist" class="scroll mut small">Nada todav&iacute;a</div>
@@ -685,6 +689,10 @@ textarea { resize: none; }
     scrmode: function (v) { scrMode = scrMode === v ? '' : v; setC($('scr-right'), 'on', scrMode === 'right'); setC($('scr-double'), 'on', scrMode === 'double'); },
     scrq: function (v) { prefs.scrq = parseInt(v, 10); savePrefs(); scrStart(); },
     scrsend: function () { var t = $('scrtype').value; if (!t) return; act('type', t); $('scrtype').value = ''; },
+    clsend: function () {
+      var t = $('clprompt').value.trim(); if (!t) { toast('Escribí o dictá algo primero'); return; }
+      act('claude_prompt', t, null, function (st, d) { if (d && d.ok) $('clprompt').value = ''; });
+    },
     scrfull: function () { $('p-pantalla').classList.toggle('full'); },
     voice: function (v) {
       if (!window.App || !window.App.listen) { toast('El dictado funciona desde la app del celu'); return; }
@@ -1130,6 +1138,8 @@ textarea { resize: none; }
       ta.dispatchEvent(new Event('input')); toast('Nota agregada');
     } else if (target === 'todo') {
       notesPost({ add: text.charAt(0).toUpperCase() + text.slice(1) }); toast('Tarea agregada');
+    } else if (target === 'claude') {
+      var cp = $('clprompt'); cp.value = (cp.value ? cp.value + ' ' : '') + text; toast('Revisá el texto y tocá Enviar');
     } else if (target === 'type') {
       $('typein').value = ($('typein').value ? $('typein').value + ' ' : '') + text;
     }
@@ -1201,6 +1211,7 @@ textarea { resize: none; }
       var r = im.getBoundingClientRect(); send({ abs: [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height], btn: 'left', act: 'click' });
     });
   })();
+  $('clprompt').addEventListener('keydown', function (e) { if (e.key === 'Enter') H.clsend(); });
   $('scrtype').addEventListener('keydown', function (e) { if (e.key === 'Enter') H.scrsend(); });
 
   // ---------- casa / afuera (Tailscale)

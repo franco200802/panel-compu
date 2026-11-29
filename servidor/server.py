@@ -1113,6 +1113,17 @@ def do_action(b):
     if a == 'type':
         extras.type_text(str(v or ''))
         return {'ok': True}
+    if a == 'claude_prompt':
+        text = ' '.join(str(v or '').split())[:4000]   # una sola linea: un Enter en el medio lo mandaria cortado
+        if not text:
+            return {'ok': False, 'msg': 'Escribi algo primero'}
+        if not focus_terminal():
+            return {'ok': False, 'msg': 'No encontre la terminal de Claude Code abierta'}
+        time.sleep(0.25)
+        extras.type_text(text)
+        time.sleep(0.25)
+        press_combo('enter')
+        return {'ok': True, 'msg': 'Enviado a Claude'}
     if a == 'claude_cmd':
         v = str(v or '')
         if not (v in CLAUDE_CMDS or re.match(r'^model claude-(opus|sonnet|haiku|fable)-[0-9]+(-[0-9]+)?$', v)

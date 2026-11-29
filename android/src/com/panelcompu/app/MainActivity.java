@@ -260,14 +260,14 @@ public class MainActivity extends Activity {
             @Override
             public void onReceivedError(WebView view, WebResourceRequest req, WebResourceError err) {
                 if (req.isForMainFrame() && PanelAddress.sameOrigin(loadedBase, req.getUrl().toString())) {
-                    showSetup("No pude conectar con la compu");
+                    showSetup(tr("No pude conectar con la compu", "Couldn't connect to the PC", "Não consegui conectar ao PC"));
                 }
             }
 
             @Override
             public void onReceivedError(WebView view, int code, String desc, String url) {
                 if (Build.VERSION.SDK_INT < 23 && PanelAddress.sameOrigin(loadedBase, url)) {
-                    showSetup("No pude conectar con la compu");
+                    showSetup(tr("No pude conectar con la compu", "Couldn't connect to the PC", "Não consegui conectar ao PC"));
                 }
             }
         });
@@ -337,7 +337,7 @@ public class MainActivity extends Activity {
     void loadPanel() {
         final String primary = panelUrl(), home = homePanelUrl(primary), remote = tailscaleUrl(primary);
         if (home.isEmpty() && remote.isEmpty()) {
-            showSetup("Escribí la dirección que muestra la compu (abrí 127.0.0.1:8770/info en la compu)");
+            showSetup(tr("Escribí la dirección que muestra la compu (abrí 127.0.0.1:8770/info en la compu)", "Enter the address shown on the PC (open 127.0.0.1:8770/info on the PC)", "Digite o endereço que aparece no PC (abra 127.0.0.1:8770/info no PC)"));
             return;
         }
         if (probing) return;
@@ -362,7 +362,7 @@ public class MainActivity extends Activity {
                             return;
                         }
                         if (found == null) {
-                            showSetup("No encuentro la compu. Fijate que esté prendida y conectada (o Tailscale activo si estás afuera).");
+                            showSetup(tr("No encuentro la compu. Fijate que esté prendida y conectada (o Tailscale activo si estás afuera).", "Can't find the PC. Check that it's on and connected (or that Tailscale is on if you're away).", "Não encontro o PC. Veja se está ligado e conectado (ou com o Tailscale ativo se estiver fora)."));
                             return;
                         }
                         showPanel(found);
@@ -486,7 +486,33 @@ public class MainActivity extends Activity {
         web.evaluateJavascript(js, null);
     }
 
+    /** Idioma elegido (es, en o pt). Si nunca se eligió, se usa el del celu. */
+    String lang() {
+        String l = prefs.getString("lang", "");
+        if (l.equals("es") || l.equals("en") || l.equals("pt")) return l;
+        String sys = java.util.Locale.getDefault().getLanguage();
+        return sys.equals("es") ? "es" : sys.equals("pt") ? "pt" : "en";
+    }
+
+    void saveLang(String l) {
+        if ("es".equals(l) || "en".equals(l) || "pt".equals(l)) prefs.edit().putString("lang", l).apply();
+    }
+
+    String tr(String es, String en, String pt) {
+        String l = lang();
+        return l.equals("en") ? en : l.equals("pt") ? pt : es;
+    }
+
     class SetupBridge {
+        @JavascriptInterface
+        public String getLang() {
+            return lang();
+        }
+
+        @JavascriptInterface
+        public void setLang(String l) {
+            saveLang(l);
+        }
         @JavascriptInterface
         public String getUrl() {
             return panelUrl();
@@ -498,7 +524,7 @@ public class MainActivity extends Activity {
                 if (!loadedBase.isEmpty()) return;
                 String url = PanelAddress.fromInput(input);
                 if (url == null) {
-                    showSetup("Ingresá la dirección HTTP o HTTPS del panel.");
+                    showSetup(tr("Ingresá la dirección HTTP o HTTPS del panel.", "Enter the panel's HTTP or HTTPS address.", "Digite o endereço HTTP ou HTTPS do painel."));
                     return;
                 }
                 String previous = panelUrl();
@@ -520,6 +546,15 @@ public class MainActivity extends Activity {
     /** Funciones que el panel puede usar desde JavaScript (window.App). */
     class PanelBridge {
         @JavascriptInterface
+        public String getLang() {
+            return lang();
+        }
+
+        @JavascriptInterface
+        public void setLang(String l) {
+            saveLang(l);
+        }
+        @JavascriptInterface
         public void retry() {
             runOnUiThread(() -> { if (!loadedBase.isEmpty()) loadPanel(); });
         }
@@ -534,8 +569,9 @@ public class MainActivity extends Activity {
                     voiceBase = loadedBase;
                     Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
                     i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
-                    i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, "es-AR");
-                    i.putExtra(RecognizerIntent.EXTRA_PROMPT, "Hablá ahora");
+                    String l = lang();
+                    i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, l.equals("en") ? "en-US" : l.equals("pt") ? "pt-BR" : "es-AR");
+                    i.putExtra(RecognizerIntent.EXTRA_PROMPT, tr("Hablá ahora", "Speak now", "Fale agora"));
                     try {
                         startActivityForResult(i, REQ_VOICE);
                     } catch (ActivityNotFoundException e) {
@@ -547,7 +583,7 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public int version() {
-            return 9;
+            return 10;
         }
 
         /** El panel avisa sus direcciones: la de la red de casa y la de Tailscale (para usarlo desde afuera). */

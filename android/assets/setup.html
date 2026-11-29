@@ -18,27 +18,52 @@ input:focus { outline: none; border-color: #ff6b3d; }
 .sec { background: #1a1a1a; color: #f2f2f2; border: 1px solid #2a2a2a; font-weight: normal; }
 ol { color: #b5b5b5; padding-left: 20px; line-height: 1.6; font-size: 15px; }
 #auto { text-align: center; color: #8a8a8a; font-size: 14px; margin-top: 14px; }
+.langs { display: flex; gap: 8px; margin: 4px 0 6px; }
+.langs button { flex: 1; background: #1a1a1a; color: #f2f2f2; border: 1px solid #2a2a2a; border-radius: 10px; padding: 10px 4px; font-size: 15px; }
+.langs button.on { background: #ff6b3d; color: #000; border-color: #ff6b3d; font-weight: bold; }
 </style>
 </head>
 <body>
 <h1>Panel</h1>
-<p>Conexi&oacute;n con la compu</p>
+<p data-t="sub">Conexi&oacute;n con la compu</p>
+<div class="langs"><button data-l="es">Espa&ntilde;ol</button><button data-l="en">English</button><button data-l="pt">Portugu&ecirc;s</button></div>
 <div class="err" id="err" style="display:none"></div>
 
-<label>Direcci&oacute;n de la compu</label>
+<label data-t="addr">Direcci&oacute;n de la compu</label>
 <input id="url" type="text" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false">
-<button class="btn main" id="save">Conectar</button>
-<button class="btn sec" id="retry">Reintentar</button>
+<button class="btn main" id="save" data-t="connect">Conectar</button>
+<button class="btn sec" id="retry" data-t="retry">Reintentar</button>
 <div id="auto"></div>
 
-<label>Si no conecta, revis&aacute;</label>
+<label data-t="check">Si no conecta, revis&aacute;</label>
 <ol>
-  <li>Que el celu est&eacute; en el <b>Wi-Fi de tu casa</b> (no en datos m&oacute;viles).</li>
-  <li>Que el panel est&eacute; prendido en la compu (doble clic en <b>iniciar_panel.vbs</b>).</li>
-  <li>Que la direcci&oacute;n sea la de la compu. En la compu abr&iacute; <b>http://127.0.0.1:8770/info</b> y ah&iacute; la ves.</li>
+  <li data-t="c1">Que el celu est&eacute; en el <b>Wi-Fi de tu casa</b> (no en datos m&oacute;viles).</li>
+  <li data-t="c2">Que el panel est&eacute; prendido en la compu (doble clic en <b>iniciar_panel.vbs</b>).</li>
+  <li data-t="c3">Que la direcci&oacute;n sea la de la compu. En la compu abr&iacute; <b>http://127.0.0.1:8770/info</b> y ah&iacute; la ves.</li>
 </ol>
 
 <script>
+// idioma: lo guarda la app (App.setLang) y lo usa también el panel
+var LANG = 'es';
+try { LANG = App.getLang() || 'es'; } catch (x) {}
+var T = {
+  en: { sub: 'Connect to your PC', addr: 'PC address', connect: 'Connect', retry: 'Retry', check: 'If it won’t connect, check',
+        c1: 'That the phone is on your <b>home Wi-Fi</b> (not mobile data).', c2: 'That the panel is running on the PC (double-click <b>iniciar_panel.vbs</b>).',
+        c3: 'That the address is the PC’s. On the PC open <b>http://127.0.0.1:8770/info</b> to see it.', auto: 'Retrying in ' },
+  pt: { sub: 'Conexão com o PC', addr: 'Endereço do PC', connect: 'Conectar', retry: 'Tentar de novo', check: 'Se não conectar, verifique',
+        c1: 'Se o celular está no <b>Wi-Fi de casa</b> (não nos dados móveis).', c2: 'Se o painel está ligado no PC (clique duas vezes em <b>iniciar_panel.vbs</b>).',
+        c3: 'Se o endereço é o do PC. No PC abra <b>http://127.0.0.1:8770/info</b> para vê-lo.', auto: 'Nova tentativa em ' }
+};
+if (T[LANG]) {
+  var els = document.querySelectorAll('[data-t]');
+  for (var i = 0; i < els.length; i++) { var k = els[i].getAttribute('data-t'); if (T[LANG][k]) els[i].innerHTML = T[LANG][k]; }
+  document.documentElement.lang = LANG;
+}
+var lb = document.querySelectorAll('[data-l]');
+for (var j = 0; j < lb.length; j++) {
+  lb[j].className = lb[j].getAttribute('data-l') === LANG ? 'on' : '';
+  lb[j].onclick = function () { try { App.setLang(this.getAttribute('data-l')); } catch (x) {} location.reload(); };
+}
 var m = /[?&]e=([^&]*)/.exec(location.search);
 var msg = m ? decodeURIComponent(m[1].replace(/\+/g, ' ')) : '';
 if (msg) { var e = document.getElementById('err'); e.textContent = msg; e.style.display = 'block'; }
@@ -51,7 +76,7 @@ if (msg) {
   var n = 10, a = document.getElementById('auto');
   setInterval(function () {
     if (document.activeElement === inp) { a.textContent = ''; return; }
-    n--; a.textContent = 'Reintento automático en ' + n + ' s';
+    n--; a.textContent = ((T[LANG] && T[LANG].auto) || 'Reintento automático en ') + n + ' s';
     if (n <= 0) App.retry();
   }, 1000);
 }

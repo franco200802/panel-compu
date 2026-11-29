@@ -49,6 +49,23 @@ public class MainActivity extends Activity {
     volatile float lx, ly, rx, ry, lt, rt;
     volatile long padLast = 0;
     volatile String padName = "";
+    volatile boolean appVisible = false;
+
+    /** true si hay un control (joystick) conectado al celu ahora mismo. */
+    static boolean padConnected() {
+        for (int id : InputDevice.getDeviceIds()) {
+            InputDevice d = InputDevice.getDevice(id);
+            if (d != null && !d.isVirtual() && (d.getSources() & InputDevice.SOURCE_GAMEPAD) == InputDevice.SOURCE_GAMEPAD) return true;
+        }
+        return false;
+    }
+
+    void padStart() {
+        if (padThread == null || !padThread.isAlive()) {
+            padThread = new Thread(new Runnable() { public void run() { padLoop(); } });
+            padThread.start();
+        }
+    }
     Thread padThread;
 
     static boolean isPad(int source) {
@@ -113,12 +130,10 @@ public class MainActivity extends Activity {
 
     void padTouched(InputDevice dev) {
         padLast = System.currentTimeMillis();
-        if (dev != null) padName = dev.getName();
+        // el control de PS4 tambien aparece como "touchpad": me quedo con el nombre del control
+        if (dev != null && (dev.getSources() & InputDevice.SOURCE_GAMEPAD) == InputDevice.SOURCE_GAMEPAD) padName = dev.getName();
         padDirty = true;
-        if (padThread == null || !padThread.isAlive()) {
-            padThread = new Thread(new Runnable() { public void run() { padLoop(); } });
-            padThread.start();
-        }
+        padStart();
     }
 
     static String f(float v) {
@@ -139,8 +154,13 @@ public class MainActivity extends Activity {
         DatagramSocket sock = null;
         try {
             sock = new DatagramSocket();
-            long lastSend = 0;
-            while (System.currentTimeMillis() - padLast < 5000) {
+            long lastSend = 0, lastCheck = 0;
+            boolean connected = true;
+            while (appVisible && (connected || System.currentTimeMillis() - padLast < 5000)) {
+                if (System.currentTimeMillis() - lastCheck > 1000) {   // una vez por segundo me fijo si el control sigue conectado
+                    connected = padConnected();
+                    lastCheck = System.currentTimeMillis();
+                }
                 long now = System.currentTimeMillis();
                 if (padDirty || now - lastSend > 100) {
                     padDirty = false;
@@ -166,7 +186,7 @@ public class MainActivity extends Activity {
 
     void padBye() {
         final String host = padHost();
-        if (host == null || System.currentTimeMillis() - padLast > 5000) return;
+        if (host == null) return;
         padLast = 0;
         new Thread(new Runnable() {
             public void run() {
@@ -345,11 +365,14 @@ public class MainActivity extends Activity {
         hideBars();
         handler.removeCallbacks(homeCheck);
         handler.postDelayed(homeCheck, 1500);
+        appVisible = true;
+        if (padConnected()) { padLast = System.currentTimeMillis(); padStart(); }
     }
 
     @Override
     protected void onPause() {
         handler.removeCallbacks(homeCheck);
+        appVisible = false;
         padBye();   // si salis de la app, el control virtual de la compu se suelta
         web.onPause();
         super.onPause();
@@ -433,7 +456,7 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public int version() {
-            return 7;
+            return 8;
         }
 
         /** El panel avisa sus direcciones: la de la red de casa y la de Tailscale (para usarlo desde afuera). */
@@ -454,7 +477,7 @@ public class MainActivity extends Activity {
         /** Nombre del control conectado al celu (vacio si no hay ninguno en uso). */
         @JavascriptInterface
         public String padInfo() {
-            return System.currentTimeMillis() - padLast < 5000 ? padName : "";
+            return (padConnected() || System.currentTimeMillis() - padLast < 5000) ? (padName.length() > 0 ? padName : "Control") : "";
         }
 
         /** "casa" o "tailscale": por donde esta conectado ahora (para mostrarlo en el panel). */

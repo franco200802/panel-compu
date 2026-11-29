@@ -1898,7 +1898,7 @@ class H(BaseHTTPRequestHandler):
                 port = int(CFG.get('puerto', 8770))
                 ts = net_addrs()['tailscale']
                 extra = ('<br><br>Desde afuera de tu casa (Tailscale):<br><b style="font-size:24px">http://%s:%d</b>' % (ts, port)) if ts else ''
-                return self.page('<div style="color:#ff6b3d;font-size:15px;margin-bottom:10px">PANEL</div>'
+                return self.page('<div style="color:#ff6b3d;font-size:15px;margin-bottom:10px">REDECK</div>'
                                  'En el celu abr&iacute;:<br><b style="font-size:30px">http://%s:%d</b>%s'
                                  '<br><br>PIN: <b style="font-size:30px;letter-spacing:4px">%s</b>'
                                  % (local_ip(), port, extra, CFG['pin']))
@@ -2041,7 +2041,7 @@ class H(BaseHTTPRequestHandler):
         return self.page('&iexcl;Listo! Spotify qued&oacute; conectado al Panel. Ya pod&eacute;s cerrar esta pesta&ntilde;a.')
 
     def page(self, msg):
-        h = ('<!doctype html><meta charset="utf-8"><title>Panel</title><body style="background:#000;color:#f2f2f2;'
+        h = ('<!doctype html><meta charset="utf-8"><title>ReDeck</title><body style="background:#000;color:#f2f2f2;'
              'font-family:Segoe UI,Arial;display:flex;align-items:center;justify-content:center;height:100vh;margin:0">'
              '<div style="border:2px solid #ff6b3d;border-radius:16px;padding:30px 40px;font-size:22px;max-width:640px;'
              'text-align:center">' + msg + '</div>')

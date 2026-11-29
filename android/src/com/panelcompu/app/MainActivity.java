@@ -583,7 +583,7 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public int version() {
-            return 10;
+            return 11;
         }
 
         /** El panel avisa sus direcciones: la de la red de casa y la de Tailscale (para usarlo desde afuera). */

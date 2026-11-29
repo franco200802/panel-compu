@@ -14,7 +14,7 @@ Android PC Dashboard Builder gives your coding agent a practical workflow for bu
 - Add optional assistant sessions, streamed activity, and approvals through the installed provider's local interface.
 - Use a verification playbook to distinguish network reachability, pairing, Windows state, and Android rendering problems.
 
-Based on lessons from building Panel Compu. The skill works with the buyer's own project and device setup.
+Based on lessons from building ReDeck. The skill works with the buyer's own project and device setup.
 
 ## See it in action
 

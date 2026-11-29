@@ -8,7 +8,7 @@ Connect Claude Code to a phone-friendly dashboard. Add session activity, complet
 
 Turn an existing phone dashboard into a companion for a local Claude Code session. The skill guides a coding agent through adding hooks, showing activity and completion on the phone, and testing what happens when the dashboard is unavailable.
 
-- Add Claude Code activity to an existing Panel Compu checkout or implement the same workflow in your own dashboard.
+- Add Claude Code activity to an existing ReDeck checkout (the `panel-compu` repository) or implement the same workflow in your own dashboard.
 - Show which session is working, finished or waiting for attention. Add model, context and usage when Claude Code provides those fields.
 - Add optional approval requests that show the project and tool action. The terminal handles the request if the phone is offline or the request expires.
 - Merge the integration with your existing hooks and status line. Verify the implementation using a phone or a local test fixture.
@@ -25,7 +25,7 @@ Turn an existing phone dashboard into a companion for a local Claude Code sessio
 
 ## Compatibility
 
-A coding agent with access to your dashboard project. Live checks require a local Claude Code session and the running dashboard. Panel Compu runs on Windows, with a phone browser or its Android app. The integration can also be implemented in another local dashboard.
+A coding agent with access to your dashboard project. Live checks require a local Claude Code session and the running dashboard. ReDeck runs on Windows, with a phone browser or its Android app. The integration can also be implemented in another local dashboard.
 
 ## Limitations
 
@@ -41,4 +41,4 @@ Claude Code, hooks, approvals, status line, Android, dashboard
 
 ## Requires
 
-Claude Code for live tests. An existing local dashboard project and a coding agent that can read and edit project files. Python on Windows for the Panel Compu workflow.
+Claude Code for live tests. An existing local dashboard project and a coding agent that can read and edit project files. Python on Windows for the ReDeck workflow.

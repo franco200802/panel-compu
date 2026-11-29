@@ -1,6 +1,6 @@
 # Claude Code dashboard integration
 
-## Connect an existing Panel Compu checkout
+## Connect an existing ReDeck checkout (the `panel-compu` repository)
 
 - On the Windows host, find `servidor/server.py`, `servidor/claude_hook.py`, `servidor/claude-settings-ejemplo.json`, and `servidor/statusline-panel.sh`. Check whether the panel is already running. The default loopback health check is `http://127.0.0.1:8770/api/check`. For a fresh checkout, install the dependencies from `servidor/requirements.txt`, then run `server.py` with Python from that folder or use the checkout's documented launcher.
 - Open `/info` on the computer to find the local address and pairing PIN. Open that address from the phone on the same network, enter the PIN, and select **IA → Claude Code**. Keep the PIN out of shared logs and examples.
@@ -10,7 +10,7 @@
 
 ## Add the integration to another local dashboard
 
-Use these route names if reusing Panel Compu conventions. The coding agent can adapt them to the buyer's own server.
+Use these route names if reusing ReDeck conventions. The coding agent can adapt them to the buyer's own server.
 
 | Claude Code source | Loopback input | Dashboard behavior |
 | --- | --- | --- |

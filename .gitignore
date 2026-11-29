@@ -13,3 +13,4 @@ android/firma/
 android/*.apk
 *.jks
 *.pass
+android/*.idsig

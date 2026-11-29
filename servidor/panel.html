@@ -281,7 +281,7 @@ body.scrfull #main { top: 0; }
     <div class="row grow" style="align-items:stretch">
       <div class="art" id="art" style="width:92px;height:92px"></div>
       <div class="col grow" style="min-width:0;justify-content:space-between">
-        <div><div class="ell" style="font-size:17px;font-weight:800" id="mtitle">Nada sonando</div><div class="ell mut small" id="martist"></div></div>
+        <div><div class="ell" style="font-size:17px;font-weight:800" id="mtitle" data-notr>Nada sonando</div><div class="ell mut small" id="martist" data-notr></div></div>
         <div class="g" style="grid-template-columns:repeat(3,1fr);height:42px">
           <div class="btn" data-a="media" data-v="prev" id="i-prev"></div>
           <div class="btn" data-a="media" data-v="playpause" id="i-play"></div>
@@ -321,12 +321,12 @@ body.scrfull #main { top: 0; }
     <div id="m-artwrap"><div class="art" id="art2"></div></div>
     <div id="nextbox" class="row" data-a="nextinfo">
       <div class="art" id="nextart"></div>
-      <div style="min-width:0;flex:1"><div class="small ac">Siguiente</div><div class="ell" id="nexttitle" style="font-weight:700;font-size:13px">-</div><div class="ell small mut" id="nextartist"></div></div>
+      <div style="min-width:0;flex:1"><div class="small ac">Siguiente</div><div class="ell" id="nexttitle" data-notr style="font-weight:700;font-size:13px">-</div><div class="ell small mut" id="nextartist" data-notr></div></div>
     </div>
   </div>
   <div class="card" style="gap:8px">
     <div class="h">Reproduciendo <b id="mapp2"></b></div>
-    <div style="min-width:0"><div class="ell" id="mtitle2">Nada sonando</div><div class="ell" id="martist2">Toc&aacute; &#9654; y abro Spotify en la compu</div></div>
+    <div style="min-width:0"><div class="ell" id="mtitle2" data-notr>Nada sonando</div><div class="ell" id="martist2" data-notr>Toc&aacute; &#9654; y abro Spotify en la compu</div></div>
     <div><div class="bar"><div id="mprog"></div></div><div class="row small mut" style="justify-content:space-between;margin-top:3px"><span id="mpos"></span><span id="mdur"></span></div></div>
     <div class="g" id="m-ctrl">
       <div class="btn" data-a="media" data-v="prev" id="i-prev2"></div>
@@ -514,7 +514,7 @@ body.scrfull #main { top: 0; }
   <div class="card">
     <div class="h">Tareas <b data-a="cleardone" style="padding:2px 4px">Borrar hechas</b></div>
     <div class="row" style="flex:0 0 auto"><input type="text" id="todoin" maxlength="200" aria-label="Nueva tarea" placeholder="Nueva tarea"><button type="button" class="btn voice" aria-label="Dictar tarea" style="width:46px;height:38px;flex:0 0 auto;font-size:20px" data-a="voice" data-v="todo">&#127908;</button><button type="button" class="btn pri" aria-label="Agregar tarea" style="width:46px;height:38px;flex:0 0 auto;font-size:22px" data-a="todoadd">+</button></div>
-    <div class="scroll" id="todos" style="margin-top:6px"></div>
+    <div class="scroll" id="todos" data-notr style="margin-top:6px"></div>
   </div>
   <div class="card" style="gap:6px">
     <div class="h">Pomodoro y temporizador <b id="pomocount"></b></div>
@@ -551,7 +551,7 @@ body.scrfull #main { top: 0; }
     <div id="ovleft">
       <div class="row small mut" style="justify-content:space-between"><span id="ovproj"></span><span id="ovcount"></span></div>
       <div id="ovtitle" tabindex="-1"></div>
-      <div id="ovdetail"></div>
+      <div id="ovdetail" data-notr></div>
       <div class="small mut" style="margin-top:6px" id="ovleftt"></div>
     </div>
     <div id="ovright"></div>
@@ -561,6 +561,8 @@ body.scrfull #main { top: 0; }
 <div id="settings" class="ovl">
   <div class="sheet">
     <div class="row" style="justify-content:space-between"><b style="font-size:20px">Ajustes</b><div class="btn" style="width:90px;height:38px" data-a="closeovl">Cerrar</div></div>
+    <div class="small mut">Idioma</div>
+    <div class="row langsel" data-notr style="gap:8px;flex-wrap:wrap"><div class="btn" data-a="lang" data-v="es">Español</div><div class="btn" data-a="lang" data-v="en">English</div><div class="btn" data-a="lang" data-v="pt">Português</div></div>
     <div class="small mut">Ciudad del clima: <b class="ac" id="curcity">-</b></div>
     <div class="row"><input type="text" id="cityin" placeholder="Ej: Buenos Aires"><div class="btn pri" style="width:110px;height:38px;flex:0 0 auto" data-a="city">Guardar</div></div>
     <div class="g" style="grid-template-columns:1fr 1fr;grid-auto-rows:44px">
@@ -620,6 +622,7 @@ body.scrfull #main { top: 0; }
     <div class="mut" style="margin-bottom:18px">Escrib&iacute; el PIN que aparece en la compu</div>
     <input id="pinin" type="tel" maxlength="6" style="width:100%;font-size:34px;text-align:center;letter-spacing:8px;background:#0b0b0b;color:#fff;border:1px solid #333;border-radius:12px;padding:10px">
     <div class="btn pri" style="margin-top:12px;height:56px;font-size:18px" data-a="pin">Entrar</div>
+    <div style="margin-top:16px"><div class="row langsel" data-notr style="gap:8px;flex-wrap:wrap"><div class="btn" style="flex:1;height:40px" data-a="lang" data-v="es">Español</div><div class="btn" style="flex:1;height:40px" data-a="lang" data-v="en">English</div><div class="btn" style="flex:1;height:40px" data-a="lang" data-v="pt">Português</div></div></div>
     <div id="pinerr" style="color:#ff8a65;margin-top:12px"></div>
   </div>
 </div>
@@ -628,6 +631,307 @@ body.scrfull #main { top: 0; }
 <script>
 (function () {
   'use strict';
+  // ---------- idioma (es / en / pt)
+  // El panel está escrito en español. Si el idioma elegido es otro, cada texto que aparece en pantalla
+  // se traduce con este diccionario (frase exacta) o con los patrones de abajo (frases con números).
+  var LANGS = ['es', 'en', 'pt'];
+  var LANG = (function () {
+    var q = /[?&]lang=(es|en|pt)\b/.exec(location.search); if (q) return q[1];
+    try { if (window.App && App.getLang) { var a = App.getLang(); if (LANGS.indexOf(a) >= 0) return a; } } catch (e) {}
+    try { var l = localStorage.getItem('lang'); if (LANGS.indexOf(l) >= 0) return l; } catch (e) {}
+    var n = String(navigator.language || 'es').slice(0, 2).toLowerCase();
+    return n === 'es' ? 'es' : n === 'pt' ? 'pt' : 'en';
+  })();
+  function setLang(l) {
+    if (LANGS.indexOf(l) < 0 || l === LANG) return;
+    try { localStorage.setItem('lang', l); } catch (e) {}
+    try { if (window.App && App.setLang) App.setLang(l); } catch (e) {}
+    location.reload();
+  }
+  var LI = LANG === 'en' ? 0 : 1;
+  var D = {
+    // pestañas y títulos
+    'Inicio': ['Home', 'Início'], 'Música': ['Music', 'Música'], 'IA': ['AI', 'IA'], 'Pantalla': ['Screen', 'Tela'],
+    'Compu': ['PC', 'PC'], 'Atajos': ['Shortcuts', 'Atalhos'], 'Sistema': ['System', 'Sistema'], 'Notas': ['Notes', 'Notas'],
+    'Pestañas del panel': ['Panel tabs', 'Abas do painel'], 'Control': ['Controller', 'Controle'],
+    'Sonando': ['Now playing', 'Tocando'], 'Reproduciendo': ['Playing', 'Reproduzindo'], 'Rápido': ['Quick', 'Rápido'],
+    'Clima': ['Weather', 'Clima'], 'Avisos de la compu': ['PC notifications', 'Avisos do PC'],
+    'Volumen por programa': ['Volume per app', 'Volume por app'], 'Salida de sonido': ['Sound output', 'Saída de som'],
+    'Siguiente': ['Up next', 'Próxima'], 'Procesador': ['Processor', 'Processador'], 'Memoria': ['Memory', 'Memória'],
+    'Placa de video': ['Graphics card', 'Placa de vídeo'], 'Internet': ['Internet', 'Internet'], 'Discos': ['Disks', 'Discos'],
+    'La compu': ['The PC', 'O PC'], 'LA COMPU': ['THE PC', 'O PC'], 'Tareas': ['Tasks', 'Tarefas'],
+    'Pomodoro y temporizador': ['Pomodoro & timer', 'Pomodoro e timer'], 'Ajustes': ['Settings', 'Ajustes'],
+    'Panel de la compu': ['PC panel', 'Painel do PC'], 'Idioma': ['Language', 'Idioma'],
+    // inicio / rápido
+    'Micrófono': ['Microphone', 'Microfone'], 'Silenciar': ['Mute', 'Silenciar'], 'Captura': ['Screenshot', 'Captura'],
+    'Bloquear': ['Lock', 'Bloquear'], 'Modo reloj': ['Clock mode', 'Modo relógio'], 'Apagar pantalla': ['Screen off', 'Desligar tela'],
+    'Cargando...': ['Loading...', 'Carregando...'], 'Sin sesiones activas': ['No active sessions', 'Nenhuma sessão ativa'],
+    'Sin avisos nuevos': ['No new notifications', 'Sem avisos novos'], 'Nada sonando': ['Nothing playing', 'Nada tocando'],
+    'Mic apagado': ['Mic off', 'Mic desligado'], 'Sin micrófono': ['No microphone', 'Sem microfone'],
+    'Silenciado': ['Muted', 'Silenciado'], 'Sin sonido': ['No sound', 'Sem som'],
+    // música
+    'Tocá ▶ y abro Spotify en la compu': ['Tap ▶ and I’ll open Spotify on the PC', 'Toque ▶ e eu abro o Spotify no PC'],
+    'Mute': ['Mute', 'Mudo'], 'Abrir Spotify': ['Open Spotify', 'Abrir Spotify'], 'Ocultar Spotify': ['Hide Spotify', 'Ocultar Spotify'],
+    'Cerrar Spotify': ['Close Spotify', 'Fechar Spotify'], 'Cambiar': ['Change', 'Trocar'],
+    'Cuando un programa haga sonido aparece acá': ['Apps show up here when they play sound', 'Os apps aparecem aqui quando tocam som'],
+    '¿Por dónde sale el sonido?': ['Where should sound play?', 'Por onde sai o som?'],
+    'Conectá Spotify': ['Connect Spotify', 'Conecte o Spotify'], 'para ver la que sigue': ['to see what’s next', 'para ver a próxima'],
+    'Nada en la fila': ['Queue is empty', 'Fila vazia'], 'Solo con Spotify': ['Spotify only', 'Só com Spotify'],
+    'Falta autorizar Spotify': ['Spotify needs authorization', 'Falta autorizar o Spotify'],
+    'Para ver la siguiente canción hay que conectar tu cuenta de Spotify (te explico en el chat)': ['To see the next song, connect your Spotify account (see the README)', 'Para ver a próxima música, conecte sua conta do Spotify (veja o README)'],
+    'Volumen del programa': ['App volume', 'Volume do app'], 'Volumen general': ['Master volume', 'Volume geral'],
+    // IA
+    'Asistente': ['Assistant', 'Assistente'], 'Tu Claude': ['Your Claude', 'Seu Claude'], 'Tu Codex': ['Your Codex', 'Seu Codex'],
+    'Pedirle algo a Claude': ['Ask Claude something', 'Pedir algo ao Claude'], 'Pedirle algo a Codex': ['Ask Codex something', 'Pedir algo ao Codex'],
+    'Pedido para Claude': ['Request for Claude', 'Pedido para o Claude'], 'Pedido para Codex': ['Request for Codex', 'Pedido para o Codex'],
+    'Escribí o dictá': ['Type or dictate', 'Digite ou dite'], 'Dictar pedido': ['Dictate request', 'Ditar pedido'],
+    'Enviar': ['Send', 'Enviar'], 'Sesiones': ['Sessions', 'Sessões'], 'En vivo': ['Live', 'Ao vivo'],
+    'Todavía no hay sesiones. Abrí Claude Code en la compu.': ['No sessions yet. Open Claude Code on the PC.', 'Ainda não há sessões. Abra o Claude Code no PC.'],
+    'Todavía no hay sesiones. Tocá Nueva para empezar.': ['No sessions yet. Tap New to start.', 'Ainda não há sessões. Toque em Nova para começar.'],
+    'Cuando Claude trabaje, acá ves lo mismo que en la terminal.': ['When Claude works, you see the same as in the terminal here.', 'Quando o Claude trabalhar, você vê aqui o mesmo que no terminal.'],
+    'Cuando Codex trabaje, acá ves la actividad en vivo.': ['When Codex works, you see its live activity here.', 'Quando o Codex trabalhar, você vê a atividade ao vivo aqui.'],
+    'Abrí una sesión para empezar.': ['Open a session to start.', 'Abra uma sessão para começar.'],
+    'Reanudá la sesión para ver la conversación.': ['Resume the session to see the conversation.', 'Retome a sessão para ver a conversa.'],
+    'Modelo': ['Model', 'Modelo'], 'Esfuerzo': ['Effort', 'Esforço'], 'Bajo': ['Low', 'Baixo'], 'Medio': ['Medium', 'Médio'],
+    'Alto': ['High', 'Alto'], 'Muy alto': ['Very high', 'Muito alto'], 'muy alto': ['very high', 'muito alto'], 'Máx': ['Max', 'Máx'],
+    'máximo': ['max', 'máximo'], 'Mínimo': ['Minimal', 'Mínimo'], 'Ultra': ['Ultra', 'Ultra'], 'bajo': ['low', 'baixo'], 'medio': ['medium', 'médio'], 'alto': ['high', 'alto'], 'máx': ['max', 'máx'], 'mínimo': ['minimal', 'mínimo'], 'Modo': ['Mode', 'Modo'],
+    'Abrir Claude': ['Open Claude', 'Abrir Claude'], 'Abrir Codex': ['Open Codex', 'Abrir Codex'], 'Nueva': ['New', 'Nova'],
+    'Reanudar': ['Resume', 'Retomar'], 'Aprobar plan': ['Approve plan', 'Aprovar plano'], 'Pedir cambios': ['Request changes', 'Pedir mudanças'],
+    'Aprobar desde el celu': ['Approve from phone', 'Aprovar pelo celular'],
+    'Aprobar desde el celu: SÍ': ['Approve from phone: ON', 'Aprovar pelo celular: SIM'],
+    'Aprobar desde el celu: NO': ['Approve from phone: OFF', 'Aprovar pelo celular: NÃO'],
+    'Enter, enviar pedido': ['Enter, send request', 'Enter, enviar pedido'], 'Esc, detener turno': ['Esc, stop turn', 'Esc, parar turno'],
+    'Modo Plan': ['Plan mode', 'Modo Plano'], 'Modo normal': ['Normal mode', 'Modo normal'],
+    'Pedido anterior': ['Previous request', 'Pedido anterior'], 'Pedido siguiente': ['Next request', 'Próximo pedido'],
+    'Control remoto de Codex': ['Codex remote control', 'Controle remoto do Codex'], 'Activar': ['Enable', 'Ativar'],
+    'Desactivar': ['Disable', 'Desativar'], 'Generar código': ['Generate code', 'Gerar código'], 'Desactivado': ['Disabled', 'Desativado'],
+    'Ingresá este código en el dispositivo que querés vincular.': ['Enter this code on the device you want to link.', 'Digite este código no dispositivo que quer vincular.'],
+    'Contexto': ['Context', 'Contexto'], 'Cuota': ['Quota', 'Cota'], 'Plan · 5 horas': ['Plan · 5 hours', 'Plano · 5 horas'],
+    'Plan · 7 días': ['Plan · 7 days', 'Plano · 7 dias'], 'Costo estimado:': ['Estimated cost:', 'Custo estimado:'],
+    'sin datos': ['no data', 'sem dados'], 'renovándose': ['renewing', 'renovando'],
+    'Trabajando': ['Working', 'Trabalhando'], 'Trabajando...': ['Working...', 'Trabalhando...'], 'Esperando': ['Waiting', 'Aguardando'],
+    'Esperando permiso': ['Waiting for permission', 'Aguardando permissão'], 'Esperando tu respuesta': ['Waiting for your answer', 'Aguardando sua resposta'],
+    'Esperando en la compu': ['Waiting on the PC', 'Aguardando no PC'], 'Terminó': ['Done', 'Terminou'], 'Termino': ['Done', 'Terminou'],
+    'Activo': ['Active', 'Ativo'], 'Listo': ['Done', 'Pronto'], 'Lista': ['Ready', 'Pronta'], 'En curso': ['In progress', 'Em andamento'],
+    'Pendiente': ['Pending', 'Pendente'], 'Interrumpido': ['Interrupted', 'Interrompido'], 'Falló': ['Failed', 'Falhou'], 'falló': ['failed', 'falhou'],
+    'se interrumpió': ['was interrupted', 'foi interrompido'], 'terminó': ['finished', 'terminou'], 'Desconectada': ['Disconnected', 'Desconectada'],
+    'Rechazado': ['Denied', 'Recusado'], 'Permitido': ['Allowed', 'Permitido'], 'Permitido siempre': ['Always allowed', 'Sempre permitido'],
+    'Respondido': ['Answered', 'Respondido'], 'Respondido en la compu': ['Answered on the PC', 'Respondido no PC'],
+    'Aprobado': ['Approved', 'Aprovado'], 'Plan aprobado': ['Plan approved', 'Plano aprovado'], 'Le pediste cambios': ['You asked for changes', 'Você pediu mudanças'],
+    'Preguntando en la compu': ['Asking on the PC', 'Perguntando no PC'], 'Comunicando con Codex…': ['Talking to Codex…', 'Falando com o Codex…'],
+    'Codex espera tu respuesta': ['Codex is waiting for your answer', 'O Codex aguarda sua resposta'], 'Pensando…': ['Thinking…', 'Pensando…'],
+    'Sesión nueva': ['New session', 'Sessão nova'], 'Sesión de la compu': ['PC session', 'Sessão do PC'],
+    // tarjeta de permisos
+    'PERMITIR': ['ALLOW', 'PERMITIR'], 'RECHAZAR': ['DENY', 'RECUSAR'], 'Permitir': ['Allow', 'Permitir'], 'Rechazar': ['Deny', 'Recusar'],
+    'Permitir siempre (esto mismo)': ['Always allow (this exact one)', 'Sempre permitir (isto mesmo)'],
+    'Permitir siempre (esta regla)': ['Always allow (this rule)', 'Sempre permitir (esta regra)'],
+    'Permitir en esta sesión': ['Allow for this session', 'Permitir nesta sessão'], 'Responder en la compu': ['Answer on the PC', 'Responder no PC'],
+    'Si rechazás, decile por qué (opcional)': ['If you deny, tell it why (optional)', 'Se recusar, diga por quê (opcional)'],
+    'Motivo del rechazo': ['Reason for denying', 'Motivo da recusa'], 'Qué querés que cambie': ['What should change', 'O que você quer que mude'],
+    'Otra respuesta': ['Other answer', 'Outra resposta'], 'Otra respuesta (escribí acá)': ['Other answer (type here)', 'Outra resposta (digite aqui)'],
+    'Enviar respuesta': ['Send answer', 'Enviar resposta'], 'Elegí una opción o escribí una respuesta': ['Pick an option or type an answer', 'Escolha uma opção ou digite uma resposta'],
+    'Respuesta enviada': ['Answer sent', 'Resposta enviada'], 'No pude enviar la respuesta': ['Couldn’t send the answer', 'Não consegui enviar a resposta'],
+    'pregunta en la compu': ['it asks on the PC', 'pergunta no PC'], 'queda pendiente en el Panel de la compu': ['it stays pending on the PC panel', 'fica pendente no painel do PC'],
+    'Ejecutar comando': ['Run command', 'Executar comando'], 'Editar archivo': ['Edit file', 'Editar arquivo'],
+    'Crear / sobrescribir archivo': ['Create / overwrite file', 'Criar / sobrescrever arquivo'], 'Leer archivo': ['Read file', 'Ler arquivo'],
+    'Editar notebook': ['Edit notebook', 'Editar notebook'], 'Abrir pagina web': ['Open web page', 'Abrir página web'],
+    'Buscar en internet': ['Search the web', 'Pesquisar na internet'], 'Claude te pregunta': ['Claude asks you', 'O Claude pergunta'],
+    'Codex te pregunta': ['Codex asks you', 'O Codex pergunta'], 'Aprobar el plan': ['Approve the plan', 'Aprovar o plano'],
+    'Modificar archivos': ['Modify files', 'Modificar arquivos'], 'Acceso a la red': ['Network access', 'Acesso à rede'],
+    'Conceder permisos': ['Grant permissions', 'Conceder permissões'], 'Herramienta': ['Tool', 'Ferramenta'],
+    // pantalla
+    'Conectando con la pantalla...': ['Connecting to the screen...', 'Conectando à tela...'],
+    'Funciona como pantalla táctil:': ['Works like a touchscreen:', 'Funciona como tela touch:'],
+    'Tocá = clic · Mantené = clic der.': ['Tap = click · Hold = right click', 'Toque = clique · Segure = clique dir.'],
+    'Arrastrá = arrastrar · 2 dedos = scroll': ['Drag = drag · 2 fingers = scroll', 'Arraste = arrastar · 2 dedos = rolar'],
+    'Clic derecho': ['Right click', 'Clique direito'], 'Doble clic': ['Double click', 'Clique duplo'],
+    'Baja': ['Low', 'Baixa'], 'Media': ['Medium', 'Média'], 'Alta': ['High', 'Alta'], 'Escribir en la compu': ['Type on the PC', 'Digitar no PC'],
+    'Borrar': ['Backspace', 'Apagar'], 'Pantalla completa': ['Full screen', 'Tela cheia'],
+    'No pude ver la pantalla. Tocá la pestaña de nuevo.': ['Couldn’t load the screen. Tap the tab again.', 'Não consegui ver a tela. Toque na aba de novo.'],
+    // compu
+    'Cerrar trabado': ['Close frozen app', 'Fechar travado'], 'Cerrar ventana': ['Close window', 'Fechar janela'],
+    'Admin. tareas': ['Task Manager', 'Gerenc. tarefas'], 'Ver capturas': ['Screenshots', 'Ver capturas'], 'Escritorio': ['Desktop', 'Área de trabalho'],
+    'Suspender': ['Sleep', 'Suspender'], 'Reiniciar': ['Restart', 'Reiniciar'], 'Apagar': ['Shut down', 'Desligar'],
+    'Cancelar apagado': ['Cancel shutdown', 'Cancelar desligamento'], '¿Seguro? Tocá otra vez': ['Sure? Tap again', 'Certeza? Toque de novo'],
+    // atajos
+    'Copiar': ['Copy', 'Copiar'], 'Pegar': ['Paste', 'Colar'], 'Cortar': ['Cut', 'Recortar'], 'Deshacer': ['Undo', 'Desfazer'],
+    'Rehacer': ['Redo', 'Refazer'], 'Selec. todo': ['Select all', 'Selec. tudo'], 'Guardar': ['Save', 'Salvar'], 'Buscar': ['Find', 'Buscar'],
+    'Emojis': ['Emojis', 'Emojis'], 'Ver ventanas': ['Task view', 'Ver janelas'], 'Minimizar': ['Minimize', 'Minimizar'],
+    'Maximizar': ['Maximize', 'Maximizar'], 'Archivos': ['Files', 'Arquivos'], '← Mitad': ['← Half', '← Metade'], 'Mitad →': ['Half →', 'Metade →'],
+    'Recortar': ['Snip', 'Recorte'], 'Nueva pestaña': ['New tab', 'Nova aba'], 'Cerrar pestaña': ['Close tab', 'Fechar aba'],
+    'Reabrir pestaña': ['Reopen tab', 'Reabrir aba'], '← Pestaña': ['← Tab', '← Aba'], 'Pestaña →': ['Tab →', 'Aba →'],
+    'Recargar': ['Reload', 'Recarregar'], 'Pantalla compl.': ['Full screen', 'Tela cheia'], 'Espacio': ['Space', 'Espaço'],
+    'Pág. abajo': ['Page down', 'Pág. abaixo'], 'Pág. arriba': ['Page up', 'Pág. acima'], '◀◀ Anterior': ['◀◀ Previous', '◀◀ Anterior'],
+    'Play / Pausa': ['Play / Pause', 'Play / Pausa'], 'Siguiente ▶▶': ['Next ▶▶', 'Próxima ▶▶'],
+    // sistema
+    'sin ping': ['no ping', 'sem ping'], 'Prendida hace': ['On for', 'Ligado há'], 'Nombre:': ['Name:', 'Nome:'],
+    'Temperatura de la placa de video:': ['Graphics card temperature:', 'Temperatura da placa de vídeo:'],
+    'La del procesador Windows no la muestra sin programas extra.': ['Windows doesn’t report CPU temperature without extra software.', 'O Windows não mostra a do processador sem programas extras.'],
+    'N/D': ['N/A', 'N/D'],
+    // notas
+    'Escribí o dictá lo que quieras. Se guarda solo en la compu.': ['Type or dictate anything. It’s saved on the PC only.', 'Digite ou dite o que quiser. Fica salvo só no PC.'],
+    '🎤 Dictar nota con la voz': ['🎤 Dictate a note', '🎤 Ditar nota por voz'], 'Borrar hechas': ['Clear done', 'Apagar feitas'],
+    'Nueva tarea': ['New task', 'Nova tarefa'], 'Dictar tarea': ['Dictate task', 'Ditar tarefa'], 'Agregar tarea': ['Add task', 'Adicionar tarefa'],
+    'Pomodoro': ['Pomodoro', 'Pomodoro'], 'Cronómetro': ['Stopwatch', 'Cronômetro'], 'Pausa': ['Pause', 'Pausa'], 'Seguir': ['Resume', 'Continuar'],
+    'Temporizador': ['Timer', 'Timer'], 'Pomodoro: 25 min de concentración': ['Pomodoro: 25 min of focus', 'Pomodoro: 25 min de foco'],
+    'Descanso (5 min)': ['Break (5 min)', 'Pausa (5 min)'], 'Descanso largo (15 min)': ['Long break (15 min)', 'Pausa longa (15 min)'],
+    '¡A concentrarse!': ['Focus time!', 'Hora de focar!'], '¡A descansar!': ['Break time!', 'Hora de descansar!'], '¡Tiempo!': ['Time’s up!', 'Acabou o tempo!'],
+    'Tocá para cerrar': ['Tap to close', 'Toque para fechar'], 'guardando…': ['saving…', 'salvando…'], 'guardado': ['saved', 'salvo'],
+    'sin guardar · reintentando': ['not saved · retrying', 'não salvo · tentando de novo'], 'Nota agregada': ['Note added', 'Nota adicionada'],
+    'Tarea agregada': ['Task added', 'Tarefa adicionada'],
+    // ajustes, control, pin
+    'Cerrar': ['Close', 'Fechar'], 'Ciudad del clima:': ['Weather city:', 'Cidade do clima:'], 'Ej: Buenos Aires': ['e.g. London', 'Ex.: São Paulo'],
+    'Modo reloj ahora': ['Clock mode now', 'Modo relógio agora'], 'Cambiar PIN': ['Change PIN', 'Trocar PIN'],
+    'Cambiar dirección de la compu': ['Change PC address', 'Trocar endereço do PC'], 'Probar el control 🎮': ['Test controller 🎮', 'Testar controle 🎮'],
+    'Probar el control': ['Test controller', 'Testar controle'], 'Modo reloj automático: SÍ': ['Auto clock mode: ON', 'Modo relógio automático: SIM'],
+    'Modo reloj automático: NO': ['Auto clock mode: OFF', 'Modo relógio automático: NÃO'],
+    'Modo reloj automático: después de 5 minutos sin tocar la pantalla muestra un reloj grande y oscuro.': ['Auto clock mode: after 5 minutes without touching the screen it shows a big dark clock.', 'Modo relógio automático: depois de 5 minutos sem tocar na tela, mostra um relógio grande e escuro.'],
+    'Tocá cada botón y mové las palancas: se pone naranja lo que': ['Press each button and move the sticks: whatever', 'Toque cada botão e mexa os analógicos: fica laranja o que'],
+    'llega a la compu': ['reaches the PC turns orange', 'chega ao PC'], 'La compu NO recibe el control': ['The PC is NOT receiving the controller', 'O PC NÃO está recebendo o controle'],
+    'Escribí el PIN que aparece en la compu': ['Enter the PIN shown on the PC', 'Digite o PIN que aparece no PC'], 'Entrar': ['Enter', 'Entrar'],
+    'PIN incorrecto': ['Wrong PIN', 'PIN incorreto'],
+    // avisos generales
+    'No llegué a la compu': ['Couldn’t reach the PC', 'Não consegui falar com o PC'], 'No se pudo conectar': ['Couldn’t connect', 'Não foi possível conectar'],
+    'Escribí algo primero': ['Type something first', 'Digite algo primeiro'], 'Escribí o dictá algo primero': ['Type or dictate something first', 'Digite ou dite algo primeiro'],
+    'Escribí una ciudad': ['Type a city', 'Digite uma cidade'], 'El dictado funciona desde la app del celu': ['Dictation works from the phone app', 'O ditado funciona pelo app do celular'],
+    'Solo desde la app del celu': ['Only from the phone app', 'Só pelo app do celular'],
+    'Este celu no tiene reconocimiento de voz instalado': ['This phone has no speech recognition installed', 'Este celular não tem reconhecimento de voz instalado'],
+    'No pude guardar el cambio': ['Couldn’t save the change', 'Não consegui salvar a mudança'],
+    'No se guardó el cambio en la compu': ['The change wasn’t saved on the PC', 'A mudança não foi salva no PC'],
+    'No pude comunicarme con Codex': ['Couldn’t reach Codex', 'Não consegui falar com o Codex'],
+    'No puedo leer los avisos de Windows': ['Can’t read Windows notifications', 'Não consigo ler os avisos do Windows'],
+    'Conectado': ['Connected', 'Conectado'], 'Conectando…': ['Connecting…', 'Conectando…'], 'Buscando...': ['Searching...', 'Procurando...'],
+    'Nada todavía': ['Nothing yet', 'Nada ainda'], 'Ninguno': ['None', 'Nenhum'], 'recién': ['just now', 'agora'], 'sin configurar': ['not set up', 'não configurado'],
+    'Más': ['More', 'Mais'], 'afuera': ['away', 'fora'], 'Sonidos del sistema': ['System sounds', 'Sons do sistema'], 'en la compu': ['on the PC', 'no PC'],
+    // mensajes del servidor
+    'Abriendo Claude Code en la compu': ['Opening Claude Code on the PC', 'Abrindo o Claude Code no PC'],
+    'Abriendo Codex en la compu': ['Opening Codex on the PC', 'Abrindo o Codex no PC'], 'No pude abrir Codex en la compu': ['Couldn’t open Codex on the PC', 'Não consegui abrir o Codex no PC'],
+    'No encontré Codex CLI en el PATH de la compu': ['Codex CLI isn’t in the PC’s PATH', 'Não encontrei o Codex CLI no PATH do PC'],
+    'Abriendo el Panel de Codex en la compu': ['Opening the Codex panel on the PC', 'Abrindo o painel do Codex no PC'],
+    'Escribi algo primero': ['Type something first', 'Digite algo primeiro'], 'No encontre la terminal de Claude Code abierta': ['Couldn’t find an open Claude Code terminal', 'Não encontrei o terminal do Claude Code aberto'],
+    'Enviado a Claude': ['Sent to Claude', 'Enviado ao Claude'], 'Comando no permitido': ['Command not allowed', 'Comando não permitido'],
+    'Ese dispositivo ya no esta': ['That device is gone', 'Esse dispositivo não está mais'],
+    'Abriendo Spotify en la compu...': ['Opening Spotify on the PC...', 'Abrindo o Spotify no PC...'], 'Spotify al frente y sonando': ['Spotify in front and playing', 'Spotify na frente e tocando'],
+    'Cerrando Spotify': ['Closing Spotify', 'Fechando o Spotify'], 'Spotify minimizado': ['Spotify minimized', 'Spotify minimizado'], 'Spotify ya esta abierto': ['Spotify is already open', 'O Spotify já está aberto'],
+    'Atajo desconocido': ['Unknown shortcut', 'Atalho desconhecido'], 'Pantalla apagada (mueve el mouse para prenderla)': ['Screen off (move the mouse to wake it)', 'Tela desligada (mexa o mouse para ligar)'],
+    'La compu se apaga en 60 s (podes cancelar)': ['The PC shuts down in 60 s (you can cancel)', 'O PC desliga em 60 s (dá para cancelar)'],
+    'La compu se reinicia en 60 s (podes cancelar)': ['The PC restarts in 60 s (you can cancel)', 'O PC reinicia em 60 s (dá para cancelar)'],
+    'Apagado cancelado': ['Shutdown canceled', 'Desligamento cancelado'], 'Pegado en la compu': ['Pasted on the PC', 'Colado no PC'],
+    'Accion desconocida': ['Unknown action', 'Ação desconhecida'], 'Solicitud inválida': ['Invalid request', 'Solicitação inválida'],
+    'Elegi una respuesta': ['Pick an answer', 'Escolha uma resposta'], 'Elegí una respuesta': ['Pick an answer', 'Escolha uma resposta'],
+    'Ese pedido ya no esta': ['That request is gone', 'Esse pedido não existe mais'], 'No encontre esa ciudad': ['City not found', 'Cidade não encontrada'],
+    'Cargando clima...': ['Loading weather...', 'Carregando clima...'], 'Guardado': ['Saved', 'Salvo'],
+    'Configura tu ciudad en Extras > Ajustes': ['Set your city in ⚙ Settings', 'Configure sua cidade em ⚙ Ajustes'],
+    'No pude obtener el clima (sin internet?)': ['Couldn’t get the weather (no internet?)', 'Não consegui o clima (sem internet?)'],
+    'Ese Client ID no parece valido (son 32 letras y numeros)': ['That Client ID looks invalid (32 letters and numbers)', 'Esse Client ID parece inválido (32 letras e números)'],
+    'Asistente desconocido': ['Unknown assistant', 'Assistente desconhecido'], 'Acción de Codex inválida': ['Invalid Codex action', 'Ação do Codex inválida'],
+    'Codex ya terminó este pedido': ['Codex already finished this request', 'O Codex já terminou este pedido'],
+    'Esperá a que termine el pedido actual': ['Wait for the current request to finish', 'Espere o pedido atual terminar'],
+    'Elegí una sesión de Codex': ['Pick a Codex session', 'Escolha uma sessão do Codex'], 'Se desconectó Codex': ['Codex disconnected', 'O Codex desconectou'],
+    'No pude conectar con el servidor de Codex': ['Couldn’t connect to the Codex server', 'Não consegui conectar ao servidor do Codex'],
+    'Completá todas las respuestas': ['Answer every question', 'Responda todas as perguntas'],
+    'Respondé este pedido desde el Panel en la compu': ['Answer this request from the panel on the PC', 'Responda este pedido pelo painel no PC'],
+    'Revisá el plan desde el Panel en la compu': ['Review the plan from the panel on the PC', 'Revise o plano pelo painel no PC'],
+    'Ese pedido ya no está pendiente': ['That request is no longer pending', 'Esse pedido não está mais pendente'],
+    'Ese plan ya no está pendiente': ['That plan is no longer pending', 'Esse plano não está mais pendente'],
+    'Ese modelo ya no está disponible': ['That model is no longer available', 'Esse modelo não está mais disponível'],
+    'Elegí un modelo antes de usar el modo Plan': ['Pick a model before using Plan mode', 'Escolha um modelo antes de usar o modo Plano'],
+    // clima
+    'Despejado': ['Clear', 'Céu limpo'], 'Casi despejado': ['Mostly clear', 'Quase limpo'], 'Parcialmente nublado': ['Partly cloudy', 'Parcialmente nublado'],
+    'Nublado': ['Cloudy', 'Nublado'], 'Niebla': ['Fog', 'Neblina'], 'Llovizna': ['Drizzle', 'Garoa'], 'Llovizna fuerte': ['Heavy drizzle', 'Garoa forte'],
+    'Llovizna helada': ['Freezing drizzle', 'Garoa congelante'], 'Lluvia debil': ['Light rain', 'Chuva fraca'], 'Lluvia': ['Rain', 'Chuva'],
+    'Lluvia fuerte': ['Heavy rain', 'Chuva forte'], 'Lluvia helada': ['Freezing rain', 'Chuva congelante'], 'Nieve debil': ['Light snow', 'Neve fraca'],
+    'Nieve': ['Snow', 'Neve'], 'Nieve fuerte': ['Heavy snow', 'Neve forte'], 'Granizo fino': ['Snow grains', 'Granizo fino'],
+    'Chaparrones': ['Showers', 'Pancadas de chuva'], 'Chaparrones fuertes': ['Heavy showers', 'Pancadas fortes'], 'Nevadas': ['Snow showers', 'Nevascas'],
+    'Nevadas fuertes': ['Heavy snow showers', 'Nevascas fortes'], 'Tormenta': ['Thunderstorm', 'Tempestade'], 'Tormenta con granizo': ['Thunderstorm with hail', 'Tempestade com granizo']
+  };
+  // frases con números o nombres: [patrón, inglés, portugués] ($1, $2... se reemplazan)
+  var P = [
+    [/^Conectado a (.+)$/, 'Connected to $1', 'Conectado a $1'],
+    [/^Volumen (\d+)%$/, 'Volume $1%', 'Volume $1%'],
+    [/^Volumen de (.+)$/, '$1 volume', 'Volume de $1'],
+    [/^se renueva en (.+)$/, 'resets in $1', 'renova em $1'],
+    [/^hace (\d+) (min|h|d)$/, '$1 $2 ago', 'há $1 $2'],
+    [/^Si no respondés en (\d+) s, (.+)$/, null, null],
+    [/^ping (\d+) ms$/, 'ping $1 ms', 'ping $1 ms'],
+    [/^actividad (\d+)%$/, 'activity $1%', 'atividade $1%'],
+    [/^(\S+) GB libres de (\S+)$/, '$1 GB free of $2', '$1 GB livres de $2'],
+    [/^[\/] ?[-−](\d+) líneas$/, '/ -$1 lines', '/ -$1 linhas'],
+    [/^Tokens: (.+)$/, 'Tokens: $1', 'Tokens: $1'],
+    [/^Plan · (\d+) días$/, 'Plan · $1 days', 'Plano · $1 dias'],
+    [/^Plan · (\d+) horas$/, 'Plan · $1 hours', 'Plano · $1 horas'],
+    [/^Plan · (\d+) min$/, 'Plan · $1 min', 'Plano · $1 min'],
+    [/^Plan · (.*)$/, 'Plan · $1', 'Plano · $1'],
+    [/^Vence en (\d+) s$/, 'Expires in $1 s', 'Expira em $1 s'],
+    [/^Siguiente pregunta \((\d+) de (\d+)\)$/, 'Next question ($1 of $2)', 'Próxima pergunta ($1 de $2)'],
+    [/^¿Cerrar (.+)\?$/, 'Close $1?', 'Fechar $1?'],
+    [/^Control conectado a la compu: (.+)$/, 'Controller connected to the PC: $1', 'Controle conectado ao PC: $1'],
+    [/^La compu lo recibe \((.+)\)$/, 'The PC is receiving it ($1)', 'O PC está recebendo ($1)'],
+    [/^(\d+) hechos$/, '$1 done', '$1 feitos'],
+    [/^ST (-?\d+)°$/, 'Feels $1°', 'ST $1°'],
+    [/^Hum (\d+)%$/, 'Hum $1%', 'Umid $1%'],
+    [/^Herramienta (.+)$/, 'Tool $1', 'Ferramenta $1'],
+    [/^Sonido por: (.+)$/, 'Sound on: $1', 'Som em: $1'],
+    [/^Abriendo (.+)$/, 'Opening $1', 'Abrindo $1'],
+    [/^Cerrado: (.+)$/, 'Closed: $1', 'Fechado: $1'],
+    [/^Guardada en (.+)$/, 'Saved to $1', 'Salva em $1'],
+    [/^No hay un programa llamado (.+)$/, 'No app called $1', 'Não há um programa chamado $1'],
+    [/^No cierro (.+) \(es parte de Windows\)$/, 'Won’t close $1 (part of Windows)', 'Não fecho $1 (faz parte do Windows)'],
+    [/^Enviado \/(.+)$/, 'Sent /$1', 'Enviado /$1'],
+    [/^Codex tardó en responder a (.+)$/, 'Codex took too long to answer $1', 'O Codex demorou para responder $1'],
+    [/^Respondido: (.+)$/, 'Answered: $1', 'Respondido: $1']
+  ];
+  function trOne(s) {
+    var v = D[s]; if (v) return v[LI];
+    if (s.indexOf('Si no respondés en ') === 0) {
+      var m = /^Si no respondés en (\d+) s, (.+)$/.exec(s);
+      if (m) return (LI ? 'Se não responder em ' + m[1] + ' s, ' : 'If you don’t answer in ' + m[1] + ' s, ') + trOne(m[2]);
+    }
+    for (var i = 0; i < P.length; i++) {
+      var r = P[i][0].exec(s);
+      if (r && P[i][1] !== null) return P[i][1 + LI].replace(/\$(\d)/g, function (_, k) { return r[+k]; });
+    }
+    return s;
+  }
+  function tr(s) {
+    if (LANG === 'es' || !s || typeof s !== 'string') return s;
+    var m = /^(\s*)([\s\S]*?)(\s*)$/.exec(s);
+    if (!m[2] || m[2].length > 300) return s;
+    var t = trOne(m[2]);
+    return t === m[2] ? s : m[1] + t + m[3];
+  }
+  var TR_ATTRS = ['placeholder', 'title', 'aria-label'];
+  function noTr(el) {
+    for (; el && el !== document.body; el = el.parentNode) if (el.nodeType === 1 && el.hasAttribute('data-notr')) return true;
+    return false;
+  }
+  function trNode(n) {
+    if (LANG === 'es' || !n) return;
+    if (n.nodeType === 3) {
+      if (noTr(n.parentNode)) return;
+      var v = n.nodeValue, t = tr(v); if (t !== v) n.nodeValue = t;
+    } else if (n.nodeType === 1) {
+      if (n.tagName === 'SCRIPT' || n.tagName === 'STYLE' || n.tagName === 'TEXTAREA' || noTr(n)) return;
+      for (var i = 0; i < TR_ATTRS.length; i++) {
+        var a = n.getAttribute(TR_ATTRS[i]); if (a) { var ta = tr(a); if (ta !== a) n.setAttribute(TR_ATTRS[i], ta); }
+      }
+      for (var c = n.firstChild; c; c = c.nextSibling) trNode(c);
+    }
+  }
+  document.documentElement.lang = LANG === 'pt' ? 'pt-BR' : LANG;
+  (function () { var b = document.querySelectorAll('[data-a=lang]'); for (var i = 0; i < b.length; i++) b[i].classList.toggle('on', b[i].getAttribute('data-v') === LANG); })();
+  if (LANG !== 'es') {
+    trNode(document.body);
+    if (window.MutationObserver) new MutationObserver(function (recs) {
+      for (var i = 0; i < recs.length; i++) {
+        var r = recs[i];
+        if (r.type === 'characterData') trNode(r.target);
+        else if (r.type === 'attributes') trNode(r.target);
+        else for (var j = 0; j < r.addedNodes.length; j++) trNode(r.addedNodes[j]);
+      }
+    }).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: TR_ATTRS });
+  }
+
   var PIN = '';
   try { PIN = localStorage.getItem('pin') || ''; } catch (e) {}
   if (!PIN) { var mm = /[?&]k=(\d+)/.exec(location.search); if (mm) PIN = mm[1]; }
@@ -637,7 +941,7 @@ body.scrfull #main { top: 0; }
 
   function $(id) { return document.getElementById(id); }
   function setC(el, c, on) { if (el) el.classList.toggle(c, !!on); }
-  function txt(id, t) { var e = typeof id === 'string' ? $(id) : id; if (e && e.textContent !== t) e.textContent = t; }
+  function txt(id, t) { var e = typeof id === 'string' ? $(id) : id; t = tr(t); if (e && e.textContent !== t) e.textContent = t; }
   function html(id, h) { var e = $(id); if (e && e._h !== h) { e._h = h; e.innerHTML = h; } }
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
   function pad(n) { return n < 10 ? '0' + n : '' + n; }
@@ -686,7 +990,7 @@ body.scrfull #main { top: 0; }
     });
   }
   var toastT;
-  function toast(m) { var t = $('toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(toastT); toastT = setTimeout(function () { t.style.display = 'none'; }, 2800); }
+  function toast(m) { var t = $('toast'); t.textContent = tr(m); t.style.display = 'block'; clearTimeout(toastT); toastT = setTimeout(function () { t.style.display = 'none'; }, 2800); }
   function showPin(err) { $('pinscr').style.display = 'block'; txt('pinerr', err || ''); }
   function hidePin() { $('pinscr').style.display = 'none'; }
 
@@ -783,6 +1087,7 @@ body.scrfull #main { top: 0; }
   // ---------- acciones
   var killPid = null, killT = null, holding = false;
   var H = {
+    lang: function (v) { setLang(v); },
     tab: function (v) { showTab(v); },
     assistant: function (v) { selectAssistant(v); },
     assistantopen: function (v) { act('assistant_open', v); },
@@ -944,13 +1249,20 @@ body.scrfull #main { top: 0; }
   }
 
   // ---------- fecha y hora
-  var DIAS = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
-  var DC = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
-  var MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+  var DIAS = {
+    es: ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'],
+    en: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+    pt: ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'] }[LANG];
+  var DC = { es: ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'], en: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
+    pt: ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'] }[LANG];
+  var MESES = {
+    es: ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'],
+    en: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+    pt: ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'] }[LANG];
   function tick() {
     var d = new Date(), hm = pad(d.getHours()) + ':' + pad(d.getMinutes());
     txt('clock', hm); txt('tclock', hm); txt('nclock', hm);
-    var ds = DIAS[d.getDay()] + ' ' + d.getDate() + ' de ' + MESES[d.getMonth()];
+    var ds = LANG === 'en' ? DIAS[d.getDay()] + ', ' + MESES[d.getMonth()] + ' ' + d.getDate() : DIAS[d.getDay()] + (LANG === 'pt' ? ', ' : ' ') + d.getDate() + ' de ' + MESES[d.getMonth()];
     txt('date', ds); txt('ndate', ds);
     setC($('conn'), 'off', now() - lastOk > 6000);
     tickMedia(); tickTimer(); checkIdle(); tickPad(); if (S) { renderUsage(); renderOverlayTime(); }

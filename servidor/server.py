@@ -331,6 +331,35 @@ def pretty_app(aumid):
     return s
 
 
+MEDIA_Q = queue.Queue()
+PNG_MAGIC = bytes([0x89, 0x50, 0x4E, 0x47])
+BROWSERS = ('Chrome', 'Edge', 'Firefox', 'Brave', 'Opera')
+SONG_WORDS = re.compile(r'official\s*(music\s*)?(video|audio)|video\s*oficial|audio\s*oficial|videoclip|lyric|letra|'
+                        r'visuali[sz]er|\bft\.|\bfeat\.|\bprod\.|remix|\bmv\b|live session|session #?\d|'
+                        r'bzrp|\(audio\)|\[audio\]', re.I)
+NOT_SONG = re.compile(r'cap[ií]tulo|episodio|temporada|\bcap\.\s*\d|\bep\.?\s*\d|partido|noticias|resumen|'
+                      r'tutorial|clase|podcast|stream|trailer|tr[aá]iler|review|reacci[oó]n|reaccionando|'
+                      r'\bflow\b|\bolga\b|\bluzu\b|blender|vorterix|gelatina|\bbondi\b|urbana play', re.I)
+
+
+def is_song(title, artist, album):
+    """Adivina si lo que suena en el navegador es una cancion (YouTube / YouTube Music)."""
+    t, a = title.strip(), artist.strip().lower()
+    if not t or NOT_SONG.search(t) or NOT_SONG.search(artist):
+        return False
+    if album.strip():                         # YouTube Music siempre manda el disco
+        return True
+    if a.endswith('- topic') or a.endswith('vevo') or 'records' in a or 'music' in a:
+        return True
+    if SONG_WORDS.search(t):
+        return True
+    return ' - ' in t and len(t) <= 100       # formato "Artista - Cancion"
+
+
+def clean_artist(a):
+    return re.sub(r'\s*-\s*Topic$|VEVO$', '', a).strip()
+
+
 def media_thread():
     import asyncio
     try:
@@ -355,52 +384,114 @@ def media_thread():
             reader.read_bytes(out)
             return bytes(out)
 
+    async def pick(mgr):
+        """Elige que mostrar: Spotify, o una cancion de YouTube / YouTube Music en el navegador.
+        Todo lo demas (Flow, Netflix, videos comunes...) se ignora."""
+        sessions = mgr.get_sessions()
+        try:
+            items = [sessions.get_at(i) for i in range(sessions.size)]
+        except Exception:
+            items = list(sessions)
+        cands = []
+        for sess in items:
+            try:
+                app = pretty_app(sess.source_app_user_model_id)
+                if app != 'Spotify' and app not in BROWSERS:
+                    continue
+                props = await sess.try_get_media_properties_async()
+                if app != 'Spotify' and not is_song(props.title or '', props.artist or '', props.album_title or ''):
+                    continue
+                playing = int(sess.get_playback_info().playback_status) == 4
+                # primero lo que esta sonando; si empatan, Spotify antes que el navegador
+                cands.append(((0 if playing else 1, 0 if app == 'Spotify' else 1), sess, props, playing, app))
+            except Exception:
+                continue
+        if not cands:
+            return None
+        cands.sort(key=lambda c: c[0])
+        return cands[0][1:]
+
+    async def control(sess, cmd):
+        if cmd == 'playpause':
+            await sess.try_toggle_play_pause_async()
+        elif cmd == 'play':
+            await sess.try_play_async()
+        elif cmd == 'next':
+            await sess.try_skip_next_async()
+        elif cmd == 'prev':
+            await sess.try_skip_previous_async()
+
     async def main():
         mgr = await M.request_async()
+        chosen = None
+        last = 0
         while True:
-            try:
-                s = mgr.get_current_session()
-                if s is None:
-                    MEDIA.update({'title': '', 'artist': '', 'album': '', 'app': '', 'playing': False,
-                                  'pos': None, 'dur': None, 'art': None})
-                else:
-                    p = await s.try_get_media_properties_async()
-                    info = s.get_playback_info()
-                    playing = int(info.playback_status) == 4
-                    pos = dur = None
-                    try:
-                        tl = s.get_timeline_properties()
-                        dur = tl.end_time.total_seconds() - tl.start_time.total_seconds()
-                        pos = tl.position.total_seconds()
-                        if playing and tl.last_updated_time:
-                            lu = tl.last_updated_time
-                            now = datetime.datetime.now(lu.tzinfo) if lu.tzinfo else datetime.datetime.now()
-                            pos += max(0, (now - lu).total_seconds())
-                        if not dur or dur <= 0:
-                            pos = dur = None
+            # ordenes del celu: van directo a la cancion que muestra el panel (no a lo que este al frente)
+            while not MEDIA_Q.empty():
+                cmd = MEDIA_Q.get_nowait()
+                try:
+                    if cmd == 'play_spotify':
+                        found = None
+                        sessions = mgr.get_sessions()
+                        for i in range(sessions.size):
+                            ss = sessions.get_at(i)
+                            if pretty_app(ss.source_app_user_model_id) == 'Spotify':
+                                found = ss
+                        if found is not None:
+                            await found.try_play_async()
                         else:
-                            pos = min(pos, dur)
-                    except Exception:
+                            press_combo('playpause')
+                    elif chosen is not None:
+                        await control(chosen[0], cmd)
+                    else:
+                        press_combo(cmd if cmd != 'play' else 'playpause')
+                except Exception as e:
+                    log('control musica:', repr(e))
+                last = 0
+            if time.time() - last >= 1.0:
+                last = time.time()
+                try:
+                    chosen = await pick(mgr)
+                    if chosen is None:
+                        MEDIA.update({'title': '', 'artist': '', 'album': '', 'app': '', 'playing': False,
+                                      'pos': None, 'dur': None, 'art': None})
+                    else:
+                        s_, p, playing, app = chosen
                         pos = dur = None
-                    key = (p.title or '') + '|' + (p.artist or '')
-                    if key != ART['key']:
-                        ART['key'] = key
-                        ART['data'] = None
                         try:
-                            if p.thumbnail is not None:
-                                data = await read_thumb(p.thumbnail)
-                                if data:
-                                    ART['data'] = data
-                                    ART['type'] = 'image/png' if data[:4] == b'\x89PNG' else 'image/jpeg'
-                        except Exception as e:
-                            log('tapa del disco:', repr(e))
-                    MEDIA.update({'title': p.title or '', 'artist': p.artist or '', 'album': p.album_title or '',
-                                  'app': pretty_app(s.source_app_user_model_id), 'playing': playing,
-                                  'pos': pos, 'dur': dur,
-                                  'art': (str(abs(hash(ART['key'])) % 10**9) if ART['data'] else None)})
-            except Exception as e:
-                log('media:', repr(e))
-            await asyncio.sleep(1.0)
+                            tl = s_.get_timeline_properties()
+                            dur = tl.end_time.total_seconds() - tl.start_time.total_seconds()
+                            pos = tl.position.total_seconds()
+                            if playing and tl.last_updated_time:
+                                lu = tl.last_updated_time
+                                now = datetime.datetime.now(lu.tzinfo) if lu.tzinfo else datetime.datetime.now()
+                                pos += max(0, (now - lu).total_seconds())
+                            if not dur or dur <= 0:
+                                pos = dur = None
+                            else:
+                                pos = min(pos, dur)
+                        except Exception:
+                            pos = dur = None
+                        key = (p.title or '') + '|' + (p.artist or '')
+                        if key != ART['key']:
+                            ART['key'] = key
+                            ART['data'] = None
+                            try:
+                                if p.thumbnail is not None:
+                                    data = await read_thumb(p.thumbnail)
+                                    if data:
+                                        ART['data'] = data
+                                        ART['type'] = 'image/png' if data[:4] == PNG_MAGIC else 'image/jpeg'
+                            except Exception as e:
+                                log('tapa del disco:', repr(e))
+                        MEDIA.update({'title': p.title or '', 'artist': clean_artist(p.artist or ''),
+                                      'album': p.album_title or '',
+                                      'app': 'YouTube' if app in BROWSERS else app, 'playing': playing,
+                                      'pos': pos, 'dur': dur,
+                                      'art': (str(abs(hash(ART['key'])) % 10**9) if ART['data'] else None)})
+                except Exception as e:
+                    log('media:', repr(e))
+            await asyncio.sleep(0.15)
 
     while True:
         try:
@@ -897,11 +988,11 @@ def start_spotify_and_play(play=True):
                 break
         time.sleep(2.5)
         minimize_spotify()
-        if play and not MEDIA.get('playing'):
-            press_combo('playpause')
+        if play and not (MEDIA.get('playing') and MEDIA.get('app') == 'Spotify'):
+            MEDIA_Q.put('play_spotify')
             time.sleep(2)
-            if not MEDIA.get('playing'):   # a veces el primer toque no llega
-                press_combo('playpause')
+            if not (MEDIA.get('playing') and MEDIA.get('app') == 'Spotify'):   # a veces el primer intento no llega
+                MEDIA_Q.put('play_spotify')
         time.sleep(1)
         minimize_spotify()
     except Exception as e:
@@ -1154,7 +1245,9 @@ def do_action(b):
             if not SPOTIFY_STARTING[0]:
                 threading.Thread(target=start_spotify_and_play, daemon=True).start()
             return {'ok': True, 'msg': 'Abriendo Spotify en la compu...'}
-        if v in ('playpause', 'next', 'prev', 'stop'):
+        if v in ('playpause', 'next', 'prev'):
+            MEDIA_Q.put(v)          # va directo a la cancion que muestra el panel
+        elif v == 'stop':
             press_combo(v)
         return {'ok': True}
     if a == 'spotify':
@@ -1162,9 +1255,9 @@ def do_action(b):
             if not SPOTIFY_STARTING[0]:
                 threading.Thread(target=start_spotify_and_play, args=(v == 'play',), daemon=True).start()
             return {'ok': True, 'msg': 'Abriendo Spotify en la compu...'}
-        if v == 'play' and not MEDIA.get('playing'):
-            press_combo('playpause')
-            return {'ok': True, 'msg': 'Reproduciendo'}
+        if v == 'play':
+            MEDIA_Q.put('play_spotify')
+            return {'ok': True, 'msg': 'Reproduciendo en Spotify'}
         if v == 'close':
             subprocess.Popen(['taskkill', '/IM', 'Spotify.exe'], creationflags=0x08000000)
             return {'ok': True, 'msg': 'Cerrando Spotify'}

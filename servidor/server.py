@@ -1565,6 +1565,14 @@ def net_addrs():
     return ADDRS
 
 
+def ui_version():
+    """Cambia cada vez que se modifica panel.html: el celu lo usa para recargarse solo."""
+    try:
+        return str(int(os.path.getmtime(os.path.join(BASE, 'panel.html'))))
+    except OSError:
+        return ''
+
+
 class H(BaseHTTPRequestHandler):
     server_version = 'PanelCompu'
 
@@ -1799,6 +1807,7 @@ class H(BaseHTTPRequestHandler):
             'sitios': [s['nombre'] for s in CFG.get('sitios', [])],
             'ciudad': CFG.get('ciudad', ''),
             'pc': os.environ.get('COMPUTERNAME', 'PC'),
+            'ui': ui_version(),
             'addrs': {'lan': net_addrs()['lan'], 'tailscale': net_addrs()['tailscale'],
                       'port': int(CFG.get('puerto', 8770))},
         }

@@ -715,12 +715,14 @@ textarea { resize: none; }
   }
 
   // ---------- estado
-  var polling = false;
+  var polling = false, uiVer = null;   // uiVer: si el panel cambia en la compu, el celu se recarga solo
   function poll(force) {
     if ((polling && !force) || $('pinscr').style.display === 'block') return;
     polling = true;
     api('GET', '/api/state', null, function (st, d) {
       polling = false;
+      if (st === 200 && d && d.ui && uiVer && d.ui !== uiVer && !pendingList().length) { location.reload(); return; }
+      if (st === 200 && d && !uiVer) uiVer = d.ui;
       if (st === 200 && d) { lastOk = now(); recvAt = now(); S = d; hidePin(); shareAddrs(); try { render(); } catch (e) { if (window.console) console.error(e); } }
     });
   }

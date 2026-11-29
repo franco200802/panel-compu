@@ -18,7 +18,7 @@ Ganchos alternativos para probar:
 
 > ¿Para qué gastar en un Stream Deck si tenés un celu viejo en un cajón? 📱➡️🖥️
 >
-> Panel Compu convierte un Android viejo en el panel de control de tu compu con Windows: música, volumen de cada programa, pantalla en vivo, atajos, sistema… y hasta Claude Code.
+> ReDeck convierte un Android viejo en el panel de control de tu compu con Windows: música, volumen de cada programa, pantalla en vivo, atajos, sistema… y hasta Claude Code.
 >
 > La app es gratis. La skill para que tu IA te la arme a tu medida está en Agensi: link en la bio 👆
 >

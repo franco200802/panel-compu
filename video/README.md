@@ -1,6 +1,6 @@
 # Video promocional (Reels / TikTok / Shorts)
 
-Cómo se armó el reel de Panel Compu y cómo hacer otro igual. Formato vertical 1080×1920, 22 segundos, voz con IA, subtítulos animados, efectos de sonido y cierre con llamada a la acción.
+Cómo se armó el reel de ReDeck y cómo hacer otro igual. Formato vertical 1080×1920, 22 segundos, voz con IA, subtítulos animados, efectos de sonido y cierre con llamada a la acción.
 
 ![Cuadros del video](cuadros.png)
 

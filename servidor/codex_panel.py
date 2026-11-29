@@ -108,7 +108,7 @@ class AppServer:
         if not self.ready.wait(timeout=3) or self.closed:
             raise CodexError('No pude conectar con el servidor de Codex')
         self.request('initialize', {
-            'clientInfo': {'name': 'panel-compu', 'title': 'Panel Compu', 'version': '1.0'},
+            'clientInfo': {'name': 'panel-compu', 'title': 'ReDeck', 'version': '1.0'},
             'capabilities': {'experimentalApi': True},
         }, timeout=3 if self.shared else 9)
         self.write({'method': 'initialized'})
@@ -724,7 +724,7 @@ class CodexPanel:
         if not session or not (method in APPROVALS or question):
             if getattr(client, 'shared', False) and (not session or session['external']):
                 return
-            client.write({'id': rid, 'error': {'code': -32601, 'message': 'Solicitud no disponible en Panel Compu'}})
+            client.write({'id': rid, 'error': {'code': -32601, 'message': 'Solicitud no disponible en ReDeck'}})
             return
         if any(request['rid'] == rid for request in self.requests.values()):
             return

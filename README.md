@@ -1,6 +1,8 @@
 <p align="center"><img src="docs/icono.png" width="96" alt=""></p>
 
-<h1 align="center">Panel Compu</h1>
+<h1 align="center">ReDeck</h1>
+
+<p align="center"><i>(antes Panel Compu)</i></p>
 
 <p align="center">Un celular viejo convertido en panel de control para la compu: música, volumen, Claude Code, Codex, mouse, atajos, estado del sistema y más.<br>Anda en tu red de casa y, si querés, desde cualquier lado con Tailscale.</p>
 

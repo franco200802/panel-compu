@@ -1,0 +1,1220 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Panel</title>
+<style>
+:root {
+  --bg: #000; --card: #111; --line: #232323; --btn: #1b1b1b; --btn2: #2c2c2c;
+  --tx: #f2f2f2; --mut: #8a8a8a; --mut2: #b5b5b5; --ac: #ff6b3d; --ac2: #ff8a65; --acd: #3a1a10; --red: #ff3b2f;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--tx); font-family: Roboto, "Segoe UI", Arial, sans-serif; overflow: hidden; -webkit-user-select: none; user-select: none; }
+input, textarea { -webkit-user-select: text; user-select: text; font-family: inherit; }
+
+#top { position: absolute; left: 0; right: 0; top: 0; height: 44px; display: flex; align-items: stretch; background: #070707; border-bottom: 1px solid var(--line); }
+#tabs { flex: 1; display: flex; overflow-x: auto; scrollbar-width: none; }
+#tabs::-webkit-scrollbar { display: none; }
+.tab { flex: 0 0 auto; padding: 0 13px; line-height: 44px; font-size: 15px; color: #9a9a9a; border-bottom: 3px solid transparent; white-space: nowrap; position: relative; }
+.tab.on { color: #fff; border-bottom-color: var(--ac); }
+.tab .dot { display: none; position: absolute; top: 9px; right: 3px; width: 8px; height: 8px; border-radius: 4px; background: var(--red); }
+.tab .dot.on { display: block; }
+#topr { display: flex; align-items: center; gap: 10px; padding: 0 6px 0 10px; }
+#conn { width: 9px; height: 9px; border-radius: 5px; background: var(--ac); }
+#conn.off { background: #555; }
+#tclock { font-size: 18px; font-weight: 700; }
+#gear { width: 42px; height: 44px; display: flex; align-items: center; justify-content: center; }
+
+#main { position: absolute; left: 0; right: 0; top: 44px; bottom: 0; }
+.page { display: none; position: absolute; inset: 0; padding: 6px; gap: 6px; }
+.page.on { display: grid; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; min-height: 0; min-width: 0; overflow: hidden; display: flex; flex-direction: column; }
+.h { font-size: 11px; color: var(--mut); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; flex: 0 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+.h b { color: var(--ac); font-weight: 600; letter-spacing: 0; text-transform: none; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.scroll { overflow-y: auto; min-height: 0; flex: 1; }
+.grow { flex: 1; min-height: 0; }
+.row { display: flex; gap: 6px; align-items: center; }
+.col { display: flex; flex-direction: column; gap: 6px; min-height: 0; }
+.mut { color: var(--mut); } .mut2 { color: var(--mut2); } .small { font-size: 12px; } .ac { color: var(--ac); }
+.ell { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+
+.btn { background: var(--btn); border: 1px solid #2a2a2a; border-radius: 11px; color: var(--tx); font-size: 14px; display: flex; align-items: center; justify-content: center; text-align: center; padding: 0 6px; min-height: 0; min-width: 0; overflow: hidden; line-height: 1.15; }
+.btn.down { background: var(--btn2); }
+.btn.on, .btn.pri { background: var(--ac); border-color: var(--ac); color: #000; font-weight: 700; }
+.btn.red { background: #220c08; border-color: #6b2214; color: var(--ac2); }
+.btn.warn { background: var(--red) !important; border-color: var(--red) !important; color: #000 !important; }
+.btn svg { fill: currentColor; flex: 0 0 auto; }
+.g { display: grid; gap: 6px; min-height: 0; }
+
+.bar { height: 8px; border-radius: 4px; background: #262626; overflow: hidden; flex: 0 0 auto; }
+.bar > div { height: 100%; width: 0; background: var(--ac); border-radius: 4px; transition: width .4s; }
+.bar.hot > div { background: var(--red); }
+.slider { position: relative; height: 42px; border-radius: 11px; background: var(--btn); border: 1px solid #2a2a2a; overflow: hidden; flex: 0 0 auto; touch-action: none; }
+.slider .f { position: absolute; left: 0; top: 0; bottom: 0; background: var(--ac); width: 0; }
+.slider .t { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 15px; pointer-events: none; }
+.slider .t span { color: #fff; text-shadow: 0 1px 3px #000, 0 0 2px #000; }
+input[type=text], textarea { width: 100%; background: #0b0b0b; color: var(--tx); border: 1px solid #2a2a2a; border-radius: 10px; font-size: 15px; padding: 8px 10px; outline: none; }
+input[type=text]:focus, textarea:focus { border-color: var(--ac); }
+textarea { resize: none; }
+.art { background: #1a1a1a center/cover no-repeat; border-radius: 12px; flex: 0 0 auto; }
+.pill { display: inline-block; padding: 2px 9px; border-radius: 9px; font-size: 11px; background: #262626; white-space: nowrap; }
+.pill.work { background: var(--acd); color: var(--ac); } .pill.wait { background: var(--ac); color: #000; } .pill.done { border: 1px solid var(--ac); color: var(--ac); background: transparent; }
+.item { padding: 7px 0; border-bottom: 1px solid #1d1d1d; }
+.item:last-child { border-bottom: 0; }
+
+/* INICIO */
+#p-inicio { grid-template-columns: 1fr 1.2fr 1fr; grid-template-rows: 1fr 1fr; }
+#clock { font-size: 64px; font-weight: 800; line-height: 1; letter-spacing: -2px; }
+#date { font-size: 16px; color: var(--mut2); margin-top: 6px; }
+.wnow { display: flex; align-items: center; gap: 10px; }
+.wt { font-size: 36px; font-weight: 800; line-height: 1; }
+.wdays { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; margin-top: 6px; text-align: center; font-size: 12px; line-height: 1.25; }
+#q-grid { grid-template-columns: 1fr 1fr; grid-template-rows: repeat(3, 1fr); flex: 1; }
+
+/* MUSICA */
+#p-musica { grid-template-columns: auto 1.35fr 1fr; }
+#m-left { gap: 8px; max-width: 38vw; }
+#m-artwrap { flex: 1; min-height: 0; display: flex; justify-content: center; }
+#art2 { height: 100%; aspect-ratio: 1 / 1; max-width: 100%; box-shadow: 0 6px 22px rgba(0,0,0,.6); }
+#nextbox { flex: 0 0 auto; background: #0b0b0b; border: 1px solid #222; border-radius: 10px; padding: 6px; }
+#nextart { width: 42px; height: 42px; border-radius: 7px; }
+#mtitle2 { font-size: 22px; font-weight: 800; }
+#martist2 { font-size: 15px; color: var(--mut2); margin-top: 2px; }
+#m-ctrl { grid-template-columns: 1fr 1.25fr 1fr; flex: 1; max-height: 74px; }
+.mixrow { padding: 3px 0 6px; }
+.mixrow .nm { font-size: 13px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; gap: 6px; }
+.mixrow .slider { height: 30px; }
+.mixrow .slider .t { font-size: 12px; }
+.mt { font-size: 11px; padding: 3px 9px; border-radius: 8px; background: #222; color: var(--mut2); flex: 0 0 auto; }
+.mt.on { background: var(--red); color: #000; }
+.adot { display: inline-block; width: 7px; height: 7px; border-radius: 4px; background: var(--ac); margin-right: 5px; }
+
+/* CLAUDE */
+#p-claude { grid-template-columns: 1fr 1.2fr 1fr; }
+.use { margin-bottom: 10px; }
+.use .r { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px; gap: 6px; }
+.use .bar { height: 10px; }
+#cl-keys { grid-template-columns: repeat(3, 1fr); grid-auto-rows: 34px; flex: 0 0 auto; }
+#cl-models .btn, #cl-effort .btn { font-size: 13px; padding: 0 2px; }
+
+/* MOUSE */
+#p-mouse { grid-template-columns: 1fr 270px; }
+#pad { background: radial-gradient(circle at 50% 50%, #151515, #0b0b0b); border: 1px solid #262626; border-radius: 16px; touch-action: none; display: flex; align-items: center; justify-content: center; color: #3a3a3a; font-size: 14px; text-align: center; line-height: 1.6; }
+#pad.act { border-color: var(--ac); }
+#m-right { display: flex; flex-direction: column; gap: 6px; min-height: 0; }
+#scrollstrip { flex: 1; min-height: 40px; border-radius: 12px; background: repeating-linear-gradient(0deg, #141414 0 10px, #1a1a1a 10px 20px); border: 1px solid #262626; touch-action: none; display: flex; align-items: center; justify-content: center; color: #555; font-size: 12px; }
+
+/* COMPU / ATAJOS */
+#p-compu { grid-template-rows: repeat(5, 1fr); grid-template-columns: repeat(6, 1fr); }
+#p-atajos { grid-template-columns: repeat(6, 1fr); grid-template-rows: repeat(7, 1fr); }
+.k1 { border-left: 3px solid var(--ac); } .k2 { border-left: 3px solid #ffa64d; } .k3 { border-left: 3px solid #d0d0d0; } .k4 { border-left: 3px solid #8a3418; }
+
+/* SISTEMA */
+#p-sistema { grid-template-columns: repeat(3, 1fr); grid-template-rows: 1fr 1fr; }
+.big { font-size: 34px; font-weight: 800; line-height: 1; }
+.spark { flex: 1; min-height: 24px; width: 100%; margin-top: 6px; }
+
+/* PANTALLA */
+#p-pantalla { grid-template-columns: 1fr 210px; }
+#p-pantalla.full { grid-template-columns: 1fr; padding: 0; }
+#p-pantalla.full #scrctl { display: none; }
+#scrwrap { background: #050505; border: 1px solid #222; border-radius: 12px; display: flex; align-items: center; justify-content: center; overflow: hidden; position: relative; min-height: 0; touch-action: none; }
+#p-pantalla.full #scrwrap { border-radius: 0; border: 0; }
+#scrimg { max-width: 100%; max-height: 100%; display: block; touch-action: none; }
+#scrhint { position: absolute; color: #555; font-size: 14px; text-align: center; pointer-events: none; }
+#screxit { display: none; position: absolute; right: 8px; top: 8px; z-index: 5; width: 44px; height: 44px; border-radius: 22px; background: rgba(0,0,0,.6); color: #fff; border: 1px solid #444; font-size: 20px; }
+#p-pantalla.full #screxit { display: flex; }
+#scrctl { display: flex; flex-direction: column; gap: 6px; min-height: 0; }
+#scrctl .btn { height: 38px; flex: 0 0 auto; font-size: 13px; }
+
+/* NOTAS */
+#p-notas { grid-template-columns: 1.2fr 1fr 1fr; }
+#notetxt { flex: 1; min-height: 0; font-size: 15px; line-height: 1.4; }
+.todo { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid #1d1d1d; font-size: 14px; }
+.todo .ck { width: 24px; height: 24px; border-radius: 7px; border: 2px solid #444; flex: 0 0 auto; display: flex; align-items: center; justify-content: center; color: #000; font-weight: 900; }
+.todo.done .ck { background: var(--ac); border-color: var(--ac); }
+.todo.done .tx { color: var(--mut); text-decoration: line-through; }
+.todo .tx { flex: 1; min-width: 0; }
+.todo .x { color: #666; padding: 0 8px; font-size: 20px; }
+#timerbig { font-size: 52px; font-weight: 800; text-align: center; line-height: 1; margin: 2px 0; }
+#tmode { text-align: center; font-size: 13px; color: var(--ac); min-height: 16px; }
+
+/* capas */
+.ovl { display: none; position: absolute; inset: 0; z-index: 50; background: rgba(0,0,0,.94); padding: 8px; }
+.ovl.on { display: block; }
+#ovbox { height: 100%; border: 2px solid var(--ac); border-radius: 16px; background: #0d0d0d; padding: 12px; display: grid; grid-template-columns: 1.25fr 1fr; gap: 12px; animation: fl 1.2s infinite; }
+@keyframes fl { 50% { border-color: #5a2412; } }
+#ovleft { display: flex; flex-direction: column; min-height: 0; }
+#ovtitle { font-size: 22px; font-weight: 800; margin: 2px 0 8px; }
+#ovdetail { flex: 1; min-height: 0; overflow-y: auto; background: #050505; border: 1px solid #1f1f1f; border-radius: 10px; padding: 10px; white-space: pre-wrap; word-break: break-word; font-family: Consolas, "Roboto Mono", monospace; font-size: 13px; line-height: 1.4; }
+#ovright { display: flex; flex-direction: column; gap: 7px; min-height: 0; }
+#ovright .btn { min-height: 42px; flex: 0 0 auto; }
+#ovright .btn.bigb { min-height: 62px; font-size: 19px; }
+#ovright input { flex: 0 0 auto; }
+.opt { display: block !important; text-align: left !important; padding: 8px 10px !important; }
+.opt small { display: block; color: var(--mut); font-weight: 400; margin-top: 2px; font-size: 11px; }
+.opt.on small { color: #3a1a10; }
+#ovopts { overflow-y: auto; display: flex; flex-direction: column; gap: 6px; flex: 1; min-height: 0; }
+
+#done { display: none; position: absolute; left: 50%; transform: translateX(-50%); top: 50px; width: min(560px, 94%); background: #120703; border: 2px solid var(--ac); border-radius: 14px; padding: 10px 14px; z-index: 40; font-size: 15px; }
+#npop { display: none; position: absolute; right: 8px; top: 50px; width: min(380px, 70%); background: #141414; border: 1px solid #333; border-left: 4px solid var(--ac); border-radius: 12px; padding: 10px 12px; z-index: 45; box-shadow: 0 6px 24px #000; }
+#toast { display: none; position: absolute; left: 50%; transform: translateX(-50%); bottom: 14px; max-width: 80%; background: #222; color: #fff; padding: 10px 16px; border-radius: 10px; font-size: 14px; z-index: 80; text-align: center; }
+#night { display: none; position: absolute; inset: 0; background: #000; z-index: 60; text-align: center; color: #8a3418; }
+#nclock { font-size: 150px; font-weight: 800; margin-top: 34px; line-height: 1; }
+#ndate { font-size: 22px; margin-top: 8px; }
+#nextra { font-size: 18px; margin-top: 14px; color: #5c2412; }
+#alarm { display: none; position: absolute; inset: 0; background: var(--ac); z-index: 90; color: #000; font-size: 64px; font-weight: 800; text-align: center; padding-top: 80px; }
+#pinscr { display: none; position: absolute; inset: 0; background: #000; z-index: 100; padding: 30px 20px; text-align: center; }
+#pinscr .box { width: 340px; max-width: 100%; margin: 0 auto; }
+.sheet { max-width: 640px; margin: 0 auto; height: 100%; background: #0d0d0d; border: 1px solid #2a2a2a; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 8px; overflow-y: auto; }
+
+@media (max-width: 700px) {
+  .page.on { display: flex; flex-direction: column; overflow-y: auto; }
+  .page > * { flex: 0 0 auto; }
+  .card { min-height: 170px; }
+  #ovbox { grid-template-columns: 1fr; overflow-y: auto; }
+  #p-compu.on, #p-atajos.on { display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-rows: 54px; overflow-y: auto; }
+}
+@media (min-height: 600px) {
+  #clock { font-size: 90px; } .btn { font-size: 16px; } #mtitle2 { font-size: 28px; }
+}
+</style>
+</head>
+<body>
+
+<div id="top">
+  <div id="tabs">
+    <div class="tab on" data-a="tab" data-v="inicio">Inicio</div>
+    <div class="tab" data-a="tab" data-v="musica">M&uacute;sica</div>
+    <div class="tab" data-a="tab" data-v="claude">Claude<span class="dot" id="cdot"></span></div>
+    <div class="tab" data-a="tab" data-v="pantalla">Pantalla</div>
+    <div class="tab" data-a="tab" data-v="mouse">Mouse</div>
+    <div class="tab" data-a="tab" data-v="compu">Compu</div>
+    <div class="tab" data-a="tab" data-v="atajos">Atajos</div>
+    <div class="tab" data-a="tab" data-v="sistema">Sistema</div>
+    <div class="tab" data-a="tab" data-v="notas">Notas</div>
+  </div>
+  <div id="topr"><span id="conn" class="off"></span><span id="tclock">--:--</span></div>
+  <div id="gear" data-a="settings"><svg width="22" height="22" viewBox="0 0 24 24" fill="#9a9a9a"><path d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.5 7.5 0 0 0-1.7-1L15 3h-4l-.4 2.9a7.5 7.5 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.5 7.5 0 0 0 1.7 1L11 21h4l.4-2.9a7.5 7.5 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg></div>
+</div>
+
+<div id="main">
+
+<!-- ================= INICIO ================= -->
+<div class="page on" id="p-inicio">
+  <div class="card">
+    <div id="clock">--:--</div>
+    <div id="date"></div>
+    <div class="mut small" style="margin-top:auto" id="pcname"></div>
+  </div>
+  <div class="card">
+    <div class="h">Sonando <b id="mapp"></b></div>
+    <div class="row grow" style="align-items:stretch">
+      <div class="art" id="art" style="width:92px;height:92px"></div>
+      <div class="col grow" style="min-width:0;justify-content:space-between">
+        <div><div class="ell" style="font-size:17px;font-weight:800" id="mtitle">Nada sonando</div><div class="ell mut small" id="martist"></div></div>
+        <div class="g" style="grid-template-columns:repeat(3,1fr);height:42px">
+          <div class="btn" data-a="media" data-v="prev" id="i-prev"></div>
+          <div class="btn" data-a="media" data-v="playpause" id="i-play"></div>
+          <div class="btn" data-a="media" data-v="next" id="i-next"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="h">R&aacute;pido</div>
+    <div class="g" id="q-grid">
+      <div class="btn" data-a="mic" id="bmic">Micr&oacute;fono</div>
+      <div class="btn" data-a="mute" id="bmute">Silenciar</div>
+      <div class="btn" data-a="act" data-v="screenshot">Captura</div>
+      <div class="btn" data-a="act" data-v="lock">Bloquear</div>
+      <div class="btn" data-a="night">Modo reloj</div>
+      <div class="btn" data-a="act" data-v="monitoroff">Apagar pantalla</div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="h">Clima <b id="wcity"></b></div>
+    <div id="wnow" class="mut small grow">Cargando...</div>
+  </div>
+  <div class="card">
+    <div class="h">Claude Code <b id="homeuse"></b></div>
+    <div id="homeclaude" class="scroll mut small">Sin sesiones activas</div>
+  </div>
+  <div class="card">
+    <div class="h">Avisos de la compu</div>
+    <div id="homenotifs" class="scroll small mut">Sin avisos nuevos</div>
+  </div>
+</div>
+
+<!-- ================= MUSICA ================= -->
+<div class="page" id="p-musica">
+  <div class="card" id="m-left">
+    <div id="m-artwrap"><div class="art" id="art2"></div></div>
+    <div id="nextbox" class="row" data-a="nextinfo">
+      <div class="art" id="nextart"></div>
+      <div style="min-width:0;flex:1"><div class="small ac">Siguiente</div><div class="ell" id="nexttitle" style="font-weight:700;font-size:13px">-</div><div class="ell small mut" id="nextartist"></div></div>
+    </div>
+  </div>
+  <div class="card" style="gap:8px">
+    <div class="h">Reproduciendo <b id="mapp2"></b></div>
+    <div style="min-width:0"><div class="ell" id="mtitle2">Nada sonando</div><div class="ell" id="martist2">Toc&aacute; &#9654; y abro Spotify en la compu</div></div>
+    <div><div class="bar"><div id="mprog"></div></div><div class="row small mut" style="justify-content:space-between;margin-top:3px"><span id="mpos"></span><span id="mdur"></span></div></div>
+    <div class="g" id="m-ctrl">
+      <div class="btn" data-a="media" data-v="prev" id="i-prev2"></div>
+      <div class="btn pri" data-a="media" data-v="playpause" id="i-play2"></div>
+      <div class="btn" data-a="media" data-v="next" id="i-next2"></div>
+    </div>
+    <div class="row">
+      <div class="slider" style="flex:1 1 auto" data-slider="master" id="vmaster"><div class="f"></div><div class="t"><span>-</span></div></div>
+      <div class="btn" style="width:72px;height:42px;flex:0 0 auto" data-a="mute" id="bmute2">Mute</div>
+    </div>
+    <div class="g" style="grid-template-columns:repeat(3,1fr);height:38px;flex:0 0 auto">
+      <div class="btn" data-a="spotify" data-v="play">Poner Spotify</div>
+      <div class="btn" data-a="spotify" data-v="minimize">Ocultar Spotify</div>
+      <div class="btn red" data-a="spotify" data-v="close" data-confirm="1">Cerrar Spotify</div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="h">Volumen por programa</div>
+    <div class="scroll" id="mixer"><span class="mut small">Cuando un programa haga sonido aparece ac&aacute;</span></div>
+    <div class="h" style="margin-top:8px">Salida de sonido</div>
+    <div class="btn" style="height:42px;flex:0 0 auto;justify-content:space-between;gap:8px" data-a="devlist"><span class="ell" id="curdev">-</span><span class="ac" style="flex:0 0 auto">Cambiar</span></div>
+  </div>
+</div>
+
+<!-- ================= CLAUDE ================= -->
+<div class="page" id="p-claude">
+  <div class="card">
+    <div class="h">Tu Claude</div>
+    <div id="usage" class="grow"></div>
+  </div>
+  <div class="card">
+    <div class="h">Sesiones</div>
+    <div id="clsess" class="scroll mut small">Todav&iacute;a no hay sesiones. Abr&iacute; Claude Code en la compu.</div>
+    <div class="h" style="margin-top:6px">&Uacute;ltimas respuestas</div>
+    <div id="clhist" class="scroll mut small">Nada todav&iacute;a</div>
+  </div>
+  <div class="card" style="gap:6px">
+    <div class="btn" style="height:38px;flex:0 0 auto" data-a="aprobar" id="baprobar">-</div>
+    <div class="h" style="margin:2px 0 0">Modelo</div>
+    <div class="g" id="cl-models" style="grid-template-columns:repeat(4,1fr);height:36px;flex:0 0 auto">
+      <div class="btn" data-a="claudecmd" data-v="model claude-opus-5-5" data-m="opus">Opus</div>
+      <div class="btn" data-a="claudecmd" data-v="model claude-sonnet-5-5" data-m="sonnet">Sonnet</div>
+      <div class="btn" data-a="claudecmd" data-v="model claude-haiku-5-5" data-m="haiku">Haiku</div>
+      <div class="btn" data-a="claudecmd" data-v="model claude-fable-5-2" data-m="fable">Fable</div>
+    </div>
+    <div class="h" style="margin:2px 0 0">Esfuerzo</div>
+    <div class="g" id="cl-effort" style="grid-template-columns:repeat(5,1fr);height:36px;flex:0 0 auto">
+      <div class="btn" data-a="claudecmd" data-v="effort low" data-e="low">Bajo</div>
+      <div class="btn" data-a="claudecmd" data-v="effort medium" data-e="medium">Medio</div>
+      <div class="btn" data-a="claudecmd" data-v="effort high" data-e="high">Alto</div>
+      <div class="btn" data-a="claudecmd" data-v="effort xhigh" data-e="xhigh">Muy alto</div>
+      <div class="btn" data-a="claudecmd" data-v="effort max" data-e="max">M&aacute;x</div>
+    </div>
+    <div class="g" id="cl-keys">
+      <div class="btn" data-a="key" data-v="claude_si">Enter</div>
+      <div class="btn" data-a="key" data-v="claude_esc">Esc</div>
+      <div class="btn" data-a="key" data-v="claude_modo">Modo</div>
+      <div class="btn" data-a="key" data-v="arriba">&uarr;</div>
+      <div class="btn" data-a="key" data-v="abajo">&darr;</div>
+      <div class="btn" data-a="appn" data-v="Claude Code">Nuevo</div>
+    </div>
+    <div class="btn pri" style="height:38px;flex:0 0 auto" data-a="claudecmd" data-v="remote-control">/remote-control</div>
+  </div>
+</div>
+
+<!-- ================= PANTALLA ================= -->
+<div class="page" id="p-pantalla">
+  <div id="scrwrap"><img id="scrimg" alt=""><div id="scrhint">Conectando con la pantalla...</div><div class="btn" id="screxit" data-a="scrfull">&times;</div></div>
+  <div id="scrctl">
+    <div class="small mut" style="line-height:1.35">Funciona como pantalla t&aacute;ctil:<br>Toc&aacute; = clic &middot; Manten&eacute; = clic der.<br>Arrastr&aacute; = arrastrar &middot; 2 dedos = scroll</div>
+    <div class="g" style="grid-template-columns:1fr 1fr">
+      <div class="btn" data-a="scrmode" data-v="right" id="scr-right">Clic derecho</div>
+      <div class="btn" data-a="scrmode" data-v="double" id="scr-double">Doble clic</div>
+    </div>
+    <div class="g" style="grid-template-columns:repeat(3,1fr)">
+      <div class="btn" data-a="scrq" data-v="0" id="scrq0">Baja</div>
+      <div class="btn" data-a="scrq" data-v="1" id="scrq1">Media</div>
+      <div class="btn" data-a="scrq" data-v="2" id="scrq2">Alta</div>
+    </div>
+    <div class="row" style="flex:0 0 auto"><input type="text" id="scrtype" placeholder="Escribir en la compu"><div class="btn pri" style="width:52px;height:38px;flex:0 0 auto" data-a="scrsend">OK</div></div>
+    <div class="g" style="grid-template-columns:repeat(3,1fr)">
+      <div class="btn" data-a="key" data-v="enter">Enter</div>
+      <div class="btn" data-a="key" data-v="borrar">Borrar</div>
+      <div class="btn" data-a="key" data-v="esc">Esc</div>
+    </div>
+    <div class="btn pri" style="margin-top:auto" data-a="scrfull">Pantalla completa</div>
+  </div>
+</div>
+
+<!-- ================= MOUSE ================= -->
+<div class="page" id="p-mouse">
+  <div id="pad">Desliz&aacute; un dedo para mover el mouse<br>Toc&aacute; = clic &middot; Toque con dos dedos = clic derecho<br>Dos dedos arrastrando = scroll</div>
+  <div id="m-right">
+    <div class="g" style="grid-template-columns:1fr 1fr;height:52px;flex:0 0 auto">
+      <div class="btn" data-a="click" data-v="left">Clic</div>
+      <div class="btn" data-a="click" data-v="right">Clic derecho</div>
+    </div>
+    <div class="g" style="grid-template-columns:1fr 1fr;height:40px;flex:0 0 auto">
+      <div class="btn" data-a="hold" id="bhold">Mantener clic</div>
+      <div class="btn" data-a="click" data-v="double">Doble clic</div>
+    </div>
+    <div id="scrollstrip">&uarr; Arrastr&aacute; ac&aacute; para scrollear &darr;</div>
+    <div class="row" style="flex:0 0 auto">
+      <span class="small mut">Velocidad</span>
+      <div class="btn" style="width:40px;height:32px" data-a="sens" data-v="-1">-</div>
+      <b id="senstxt" style="width:24px;text-align:center">5</b>
+      <div class="btn" style="width:40px;height:32px" data-a="sens" data-v="1">+</div>
+    </div>
+    <div class="row" style="flex:0 0 auto"><input type="text" id="typein" placeholder="Escrib&iacute; y toc&aacute; Enviar"><div class="btn voice" style="width:46px;height:38px;flex:0 0 auto;font-size:20px" data-a="voice" data-v="type">&#127908;</div></div>
+    <div class="g" style="grid-template-columns:1.4fr 1fr 1fr;height:40px;flex:0 0 auto">
+      <div class="btn pri" data-a="typesend">Enviar</div>
+      <div class="btn" data-a="key" data-v="enter">Enter</div>
+      <div class="btn" data-a="key" data-v="borrar">Borrar</div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= COMPU ================= -->
+<div class="page" id="p-compu">
+  <div class="btn k1" data-a="app" data-v="0">-</div><div class="btn k1" data-a="app" data-v="1">-</div><div class="btn k1" data-a="app" data-v="2">-</div><div class="btn k1" data-a="app" data-v="3">-</div><div class="btn k1" data-a="app" data-v="4">-</div><div class="btn k1" data-a="app" data-v="5">-</div>
+  <div class="btn k1" data-a="app" data-v="6">-</div><div class="btn k1" data-a="app" data-v="7">-</div><div class="btn k1" data-a="app" data-v="8">-</div><div class="btn k1" data-a="app" data-v="9">-</div><div class="btn k1" data-a="app" data-v="10">-</div><div class="btn k1" data-a="app" data-v="11">-</div>
+  <div class="btn k2" data-a="site" data-v="0">-</div><div class="btn k2" data-a="site" data-v="1">-</div><div class="btn k2" data-a="site" data-v="2">-</div><div class="btn k2" data-a="site" data-v="3">-</div><div class="btn k2" data-a="site" data-v="4">-</div><div class="btn k2" data-a="site" data-v="5">-</div>
+  <div class="btn red" data-a="fginfo" id="bkill">Cerrar trabado</div>
+  <div class="btn k3" data-a="key" data-v="cerrarventana">Cerrar ventana</div>
+  <div class="btn k3" data-a="key" data-v="admintareas">Admin. tareas</div>
+  <div class="btn k3" data-a="act" data-v="screenshot">Captura</div>
+  <div class="btn k3" data-a="act" data-v="openshots">Ver capturas</div>
+  <div class="btn k3" data-a="key" data-v="escritorio">Escritorio</div>
+  <div class="btn k4" data-a="act" data-v="lock">Bloquear</div>
+  <div class="btn k4" data-a="act" data-v="monitoroff">Apagar pantalla</div>
+  <div class="btn k4" data-a="act" data-v="sleep" data-confirm="1">Suspender</div>
+  <div class="btn k4" data-a="act" data-v="restart" data-confirm="1">Reiniciar</div>
+  <div class="btn red" data-a="act" data-v="shutdown" data-confirm="1">Apagar</div>
+  <div class="btn k4" data-a="act" data-v="cancelshutdown">Cancelar apagado</div>
+</div>
+
+<!-- ================= ATAJOS ================= -->
+<div class="page" id="p-atajos">
+  <div class="btn k1" data-a="key" data-v="copiar">Copiar</div><div class="btn k1" data-a="key" data-v="pegar">Pegar</div><div class="btn k1" data-a="key" data-v="cortar">Cortar</div><div class="btn k1" data-a="key" data-v="deshacer">Deshacer</div><div class="btn k1" data-a="key" data-v="rehacer">Rehacer</div><div class="btn k1" data-a="key" data-v="todo">Selec. todo</div>
+  <div class="btn k1" data-a="key" data-v="guardar">Guardar</div><div class="btn k1" data-a="key" data-v="buscar">Buscar</div><div class="btn k1" data-a="key" data-v="enter">Enter</div><div class="btn k1" data-a="key" data-v="esc">Esc</div><div class="btn k1" data-a="key" data-v="borrar">Borrar</div><div class="btn k1" data-a="key" data-v="emojis">Emojis</div>
+  <div class="btn k2" data-a="key" data-v="alttab">Alt+Tab</div><div class="btn k2" data-a="key" data-v="vistatareas">Ver ventanas</div><div class="btn k2" data-a="key" data-v="escritorio">Escritorio</div><div class="btn k2" data-a="key" data-v="minimizar">Minimizar</div><div class="btn k2" data-a="key" data-v="maximizar">Maximizar</div><div class="btn k2" data-a="key" data-v="explorador">Archivos</div>
+  <div class="btn k2" data-a="key" data-v="pantallaizq">&larr; Mitad</div><div class="btn k2" data-a="key" data-v="pantallader">Mitad &rarr;</div><div class="btn k2" data-a="key" data-v="recorte">Recortar</div><div class="btn k3" data-a="key" data-v="nuevapestana">Nueva pesta&ntilde;a</div><div class="btn k3" data-a="key" data-v="cerrarpestana">Cerrar pesta&ntilde;a</div><div class="btn k3" data-a="key" data-v="reabrir">Reabrir pesta&ntilde;a</div>
+  <div class="btn k3" data-a="key" data-v="antpestana">&larr; Pesta&ntilde;a</div><div class="btn k3" data-a="key" data-v="sigpestana">Pesta&ntilde;a &rarr;</div><div class="btn k3" data-a="key" data-v="recargar">Recargar</div><div class="btn k3" data-a="key" data-v="zoommenos">Zoom -</div><div class="btn k3" data-a="key" data-v="zoommas">Zoom +</div><div class="btn k3" data-a="key" data-v="pantallacompleta">Pantalla compl.</div>
+  <div class="btn k4" data-a="key" data-v="izq">&larr;</div><div class="btn k4" data-a="key" data-v="arriba">&uarr;</div><div class="btn k4" data-a="key" data-v="abajo">&darr;</div><div class="btn k4" data-a="key" data-v="der">&rarr;</div><div class="btn k4" data-a="key" data-v="espacio">Espacio</div><div class="btn k4" data-a="key" data-v="pgdn">P&aacute;g. abajo</div>
+  <div class="btn k4" data-a="key" data-v="pgup">P&aacute;g. arriba</div><div class="btn k4" data-a="media" data-v="prev">&#9664;&#9664; Anterior</div><div class="btn k4" data-a="media" data-v="playpause">Play / Pausa</div><div class="btn k4" data-a="media" data-v="next">Siguiente &#9654;&#9654;</div><div class="btn k4" data-a="vol" data-v="-0.05">Vol -</div><div class="btn k4" data-a="vol" data-v="0.05">Vol +</div>
+</div>
+
+<!-- ================= SISTEMA ================= -->
+<div class="page" id="p-sistema">
+  <div class="card"><div class="h">Procesador <b id="s-cpuname"></b></div><div class="big" id="s-cpu">-</div><svg class="spark" id="sp-cpu" preserveAspectRatio="none" viewBox="0 0 59 100"></svg></div>
+  <div class="card"><div class="h">Memoria <b id="s-ramtxt"></b></div><div class="big" id="s-ram">-</div><svg class="spark" id="sp-ram" preserveAspectRatio="none" viewBox="0 0 59 100"></svg></div>
+  <div class="card"><div class="h">Placa de video <b id="s-gpuname"></b></div><div class="row" style="align-items:baseline;gap:14px"><span class="big" id="s-gpu">-</span><span id="s-gputemp" style="font-size:22px;font-weight:800" class="ac"></span><span class="small mut" id="s-vram"></span></div><svg class="spark" id="sp-gpu" preserveAspectRatio="none" viewBox="0 0 59 100"></svg></div>
+  <div class="card"><div class="h">Internet <b id="s-ping"></b></div><div class="row small" style="gap:14px"><span>&darr; <b id="s-down" style="font-size:20px">-</b></span><span>&uarr; <b id="s-up" style="font-size:20px">-</b></span></div><svg class="spark" id="sp-net" preserveAspectRatio="none" viewBox="0 0 59 100"></svg></div>
+  <div class="card"><div class="h">Discos <b id="s-diskact"></b></div><div id="s-disks" class="scroll small"></div></div>
+  <div class="card"><div class="h">La compu</div><div class="small" style="line-height:1.8" id="s-info"></div></div>
+</div>
+
+<!-- ================= NOTAS ================= -->
+<div class="page" id="p-notas">
+  <div class="card" style="gap:6px"><div class="h" style="margin-bottom:0">Notas <b id="notesaved"></b></div><textarea id="notetxt" placeholder="Escrib&iacute; o dict&aacute; lo que quieras. Se guarda solo en la compu."></textarea><div class="btn pri voice" style="height:44px;flex:0 0 auto;font-size:16px" data-a="voice" data-v="note">&#127908; Dictar nota con la voz</div></div>
+  <div class="card">
+    <div class="h">Tareas <b data-a="cleardone" style="padding:2px 4px">Borrar hechas</b></div>
+    <div class="row" style="flex:0 0 auto"><input type="text" id="todoin" placeholder="Nueva tarea"><div class="btn voice" style="width:46px;height:38px;flex:0 0 auto;font-size:20px" data-a="voice" data-v="todo">&#127908;</div><div class="btn pri" style="width:46px;height:38px;flex:0 0 auto;font-size:22px" data-a="todoadd">+</div></div>
+    <div class="scroll" id="todos" style="margin-top:6px"></div>
+  </div>
+  <div class="card" style="gap:6px">
+    <div class="h">Pomodoro y temporizador <b id="pomocount"></b></div>
+    <div id="tmode"></div>
+    <div id="timerbig">00:00</div>
+    <div class="g" style="grid-template-columns:repeat(3,1fr);grid-auto-rows:1fr;flex:1">
+      <div class="btn pri" data-a="timer" data-v="pomo">Pomodoro</div>
+      <div class="btn" data-a="timer" data-v="300">5 min</div>
+      <div class="btn" data-a="timer" data-v="600">10 min</div>
+      <div class="btn" data-a="timer" data-v="sw">Cron&oacute;metro</div>
+      <div class="btn" data-a="timer" data-v="pause" id="btpause">Pausa</div>
+      <div class="btn" data-a="timer" data-v="reset">Reiniciar</div>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<div id="ov" class="ovl">
+  <div id="ovbox">
+    <div id="ovleft">
+      <div class="row small mut" style="justify-content:space-between"><span id="ovproj">Claude Code</span><span id="ovcount"></span></div>
+      <div id="ovtitle">Claude pide permiso</div>
+      <div id="ovdetail"></div>
+      <div class="small mut" style="margin-top:6px" id="ovleftt"></div>
+    </div>
+    <div id="ovright"></div>
+  </div>
+</div>
+
+<div id="settings" class="ovl">
+  <div class="sheet">
+    <div class="row" style="justify-content:space-between"><b style="font-size:20px">Ajustes</b><div class="btn" style="width:90px;height:38px" data-a="closeovl">Cerrar</div></div>
+    <div class="small mut">Ciudad del clima: <b class="ac" id="curcity">-</b></div>
+    <div class="row"><input type="text" id="cityin" placeholder="Ej: Buenos Aires"><div class="btn pri" style="width:110px;height:38px;flex:0 0 auto" data-a="city">Guardar</div></div>
+    <div class="g" style="grid-template-columns:1fr 1fr;grid-auto-rows:44px">
+      <div class="btn" data-a="autonight" id="bautonight">Modo reloj autom&aacute;tico</div>
+      <div class="btn" data-a="night">Modo reloj ahora</div>
+      <div class="btn" data-a="logout">Cambiar PIN</div>
+      <div class="btn" data-a="appsetup" id="bappsetup">Cambiar direcci&oacute;n de la compu</div>
+    </div>
+    <div class="small mut">Modo reloj autom&aacute;tico: despu&eacute;s de 5 minutos sin tocar la pantalla muestra un reloj grande y oscuro.</div>
+  </div>
+</div>
+
+<div id="devs" class="ovl">
+  <div class="sheet">
+    <div class="row" style="justify-content:space-between"><b style="font-size:20px">&iquest;Por d&oacute;nde sale el sonido?</b><div class="btn" style="width:90px;height:38px" data-a="closeovl">Cerrar</div></div>
+    <div id="devlist" class="col"></div>
+  </div>
+</div>
+
+<div id="done" data-a="donedismiss"></div>
+<div id="npop" data-a="npopclose"></div>
+<div id="night" data-a="nightoff"><div id="nclock">--:--</div><div id="ndate"></div><div id="nextra"></div></div>
+<div id="alarm" data-a="alarmoff"><span id="alarmtxt">&iexcl;Tiempo!</span><div style="font-size:22px;margin-top:20px">Toc&aacute; para cerrar</div></div>
+<div id="pinscr">
+  <div class="box">
+    <div style="font-size:28px;font-weight:800;margin-bottom:8px">Panel de la compu</div>
+    <div class="mut" style="margin-bottom:18px">Escrib&iacute; el PIN que aparece en la compu</div>
+    <input id="pinin" type="tel" maxlength="6" style="width:100%;font-size:34px;text-align:center;letter-spacing:8px;background:#0b0b0b;color:#fff;border:1px solid #333;border-radius:12px;padding:10px">
+    <div class="btn pri" style="margin-top:12px;height:56px;font-size:18px" data-a="pin">Entrar</div>
+    <div id="pinerr" style="color:#ff8a65;margin-top:12px"></div>
+  </div>
+</div>
+<div id="toast"></div>
+
+<script>
+(function () {
+  'use strict';
+  var PIN = '';
+  try { PIN = localStorage.getItem('pin') || ''; } catch (e) {}
+  if (!PIN) { var mm = /[?&]k=(\d+)/.exec(location.search); if (mm) PIN = mm[1]; }
+  var S = null, lastOk = 0, recvAt = 0, answered = {}, seenDone = {}, prefs = {}, firstRender = true;
+  try { prefs = JSON.parse(localStorage.getItem('prefs') || '{}') || {}; } catch (e) { prefs = {}; }
+  function savePrefs() { try { localStorage.setItem('prefs', JSON.stringify(prefs)); } catch (e) {} }
+
+  function $(id) { return document.getElementById(id); }
+  function setC(el, c, on) { if (el) el.classList.toggle(c, !!on); }
+  function txt(id, t) { var e = typeof id === 'string' ? $(id) : id; if (e && e.textContent !== t) e.textContent = t; }
+  function html(id, h) { var e = $(id); if (e && e._h !== h) { e._h = h; e.innerHTML = h; } }
+  function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function pad(n) { return n < 10 ? '0' + n : '' + n; }
+  function now() { return Date.now(); }
+  function vib(ms) { try { if (window.App) window.App.vibrate(ms || 300); } catch (e) {} }
+
+  // ---------- iconos
+  function svg(p, s) { return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24">' + p + '</svg>'; }
+  var IC = { prev: '<path d="M6 5h2v14H6zM20 5v14L9 12z"/>', next: '<path d="M16 5h2v14h-2zM4 5v14l11-7z"/>',
+    play: '<path d="M7 4v16l13-8z"/>', pause: '<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>' };
+  $('i-prev').innerHTML = svg(IC.prev, 22); $('i-next').innerHTML = svg(IC.next, 22);
+  $('i-prev2').innerHTML = svg(IC.prev, 34); $('i-next2').innerHTML = svg(IC.next, 34);
+  var lastPlay = null;
+  function setPlayIcon(p) { if (lastPlay === p) return; lastPlay = p; $('i-play').innerHTML = svg(p ? IC.pause : IC.play, 22); $('i-play2').innerHTML = svg(p ? IC.pause : IC.play, 38); }
+  function wIcon(kind, s) {
+    var sun = '<circle cx="12" cy="12" r="5" fill="#ffa64d"/><g stroke="#ffa64d" stroke-width="2"><path d="M12 1v3M12 20v3M1 12h3M20 12h3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></g>';
+    var cloud = '<path fill="#d0d0d0" d="M7 19h10a4 4 0 0 0 .6-8A6 6 0 0 0 6.1 12 3.5 3.5 0 0 0 7 19z"/>';
+    var c2 = '<path fill="#d0d0d0" d="M7 15h10a4 4 0 0 0 .6-8A6 6 0 0 0 6.1 8 3.5 3.5 0 0 0 7 15z"/>';
+    var p = { sol: sun, solnube: '<g transform="translate(-4,-4) scale(.8)">' + sun + '</g>' + cloud, nube: cloud,
+      lluvia: c2 + '<g stroke="#ff8a65" stroke-width="2"><path d="M8 17l-1 4M12 17l-1 4M16 17l-1 4"/></g>',
+      tormenta: c2 + '<path fill="#ffa64d" d="M12 15l-3 5h3l-1 4 4-6h-3l1-3z"/>',
+      nieve: c2 + '<g fill="#fff"><circle cx="8" cy="19" r="1.3"/><circle cx="12" cy="21" r="1.3"/><circle cx="16" cy="19" r="1.3"/></g>' }[kind] || cloud;
+    return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24">' + p + '</svg>';
+  }
+
+  // ---------- red
+  function api(method, path, body, cb) {
+    var x = new XMLHttpRequest();
+    x.open(method, path, true);
+    x.setRequestHeader('X-Pin', PIN);
+    if (body) x.setRequestHeader('Content-Type', 'application/json');
+    x.timeout = 8000;
+    x.onreadystatechange = function () {
+      if (x.readyState !== 4) return;
+      var d = null; try { d = JSON.parse(x.responseText); } catch (e) {}
+      if (x.status === 401) showPin('PIN incorrecto');
+      if (cb) cb(x.status, d);
+    };
+    x.send(body ? JSON.stringify(body) : null);
+  }
+  function act(a, v, extra, cb) {
+    var b = { a: a, v: v }; if (extra) for (var k in extra) b[k] = extra[k];
+    api('POST', '/api/action', b, function (st, d) {
+      if (d && d.msg) toast(d.msg); else if (st !== 200) toast('No llegué a la compu');
+      if (cb) cb(st, d); poll(true);
+    });
+  }
+  var toastT;
+  function toast(m) { var t = $('toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(toastT); toastT = setTimeout(function () { t.style.display = 'none'; }, 2800); }
+  function showPin(err) { $('pinscr').style.display = 'block'; txt('pinerr', err || ''); }
+  function hidePin() { $('pinscr').style.display = 'none'; }
+
+  // ---------- toques rapidos
+  var tS = null, lastTouch = 0;
+  function findBtn(el) { while (el && el !== document) { if (el.getAttribute && el.getAttribute('data-a')) return el; el = el.parentNode; } return null; }
+  document.addEventListener('touchstart', function (e) {
+    activity(); var b = findBtn(e.target); if (!b) return;
+    var t = e.touches[0]; tS = { b: b, x: t.clientX, y: t.clientY }; b.classList.add('down');
+  }, { passive: true });
+  document.addEventListener('touchmove', function (e) {
+    if (!tS) return; var t = e.touches[0];
+    if (Math.abs(t.clientX - tS.x) > 12 || Math.abs(t.clientY - tS.y) > 12) { tS.b.classList.remove('down'); tS = null; }
+  }, { passive: true });
+  document.addEventListener('touchend', function (e) {
+    if (!tS) return; var b = tS.b; b.classList.remove('down'); tS = null; lastTouch = now();
+    e.preventDefault(); fire(b, e.changedTouches[0]);
+  }, { passive: false });
+  document.addEventListener('click', function (e) { activity(); if (now() - lastTouch < 700) return; var b = findBtn(e.target); if (b) fire(b, e); });
+
+  var confirmT = {};
+  function fire(b, pt) {
+    var a = b.getAttribute('data-a'), v = b.getAttribute('data-v');
+    if (b.getAttribute('data-confirm')) {
+      if (!b.getAttribute('data-armed')) {
+        b.setAttribute('data-armed', '1'); b.setAttribute('data-label', b.innerHTML);
+        b.innerHTML = '¿Seguro? Tocá otra vez'; b.classList.add('warn');
+        confirmT[v] = setTimeout(function () { disarm(b); }, 3500); return;
+      }
+      clearTimeout(confirmT[v]); disarm(b);
+    }
+    var h = H[a]; if (h) h(v, b, pt);
+  }
+  function disarm(b) { if (!b.getAttribute('data-armed')) return; b.removeAttribute('data-armed'); b.innerHTML = b.getAttribute('data-label'); b.classList.remove('warn'); }
+
+  // ---------- barras deslizables (volumen general y por programa)
+  var slideSend = {}, dragging = null;
+  function sliderVal(el, x) { var r = el.getBoundingClientRect(); return Math.max(0, Math.min(100, Math.round((x - r.left) / r.width * 100))); }
+  function sliderShow(el, v, label) { el.querySelector('.f').style.width = v + '%'; el.querySelector('.t span').textContent = label != null ? label : v + '%'; }
+  function sliderSend(el, v, final) {
+    var key = el.getAttribute('data-slider') + (el.getAttribute('data-app') || '');
+    var s = slideSend[key] || (slideSend[key] = { t: 0, tm: null });
+    var go = function () {
+      s.t = now();
+      if (el.getAttribute('data-slider') === 'master') api('POST', '/api/action', { a: 'setvol', v: v });
+      else api('POST', '/api/action', { a: 'appvol', app: el.getAttribute('data-app'), v: v });
+    };
+    clearTimeout(s.tm);
+    if (final || now() - s.t > 120) go(); else s.tm = setTimeout(go, 120);
+  }
+  function busyUntil(el) { el._busy = now() + 1500; }
+  function isBusy(el) { return el && el._busy && el._busy > now(); }
+  document.addEventListener('touchstart', function (e) {
+    var el = e.target.closest ? e.target.closest('[data-slider]') : null; if (!el) return;
+    dragging = el; el._busy = now() + 60000; var v = sliderVal(el, e.touches[0].clientX); sliderShow(el, v); sliderSend(el, v);
+  }, { passive: true });
+  document.addEventListener('touchmove', function (e) {
+    if (!dragging) return; var v = sliderVal(dragging, e.touches[0].clientX); sliderShow(dragging, v); sliderSend(dragging, v);
+  }, { passive: true });
+  document.addEventListener('touchend', function (e) {
+    if (!dragging) return; var el = dragging; dragging = null;
+    var v = sliderVal(el, e.changedTouches[0].clientX); sliderShow(el, v); sliderSend(el, v, true); busyUntil(el);
+  });
+  document.addEventListener('mousedown', function (e) {
+    var el = e.target.closest ? e.target.closest('[data-slider]') : null; if (!el) return;
+    var v = sliderVal(el, e.clientX); sliderShow(el, v); sliderSend(el, v, true); busyUntil(el);
+  });
+
+  // ---------- acciones
+  var killPid = null, killT = null, holding = false;
+  var H = {
+    tab: function (v) { showTab(v); },
+    media: function (v) { act('media', v); },
+    vol: function (v) { act('vol', v); },
+    mute: function () { act('mute'); },
+    mic: function () { act('mic'); },
+    key: function (v) { act('key', v); },
+    app: function (v) { act('app', v); },
+    appn: function (v) { act('app_name', v); },
+    site: function (v) { act('site', v); },
+    spotify: function (v) { act('spotify', v); },
+    nextinfo: function () { var sp = (S && S.spotify) || {}; if (!sp.connected) toast('Para ver la siguiente canción hay que conectar tu cuenta de Spotify (te explico en el chat)'); },
+    claudecmd: function (v) { act('claude_cmd', v); },
+    act: function (v) { act(v); },
+    appmute: function (v, b) { act('appmute', b.getAttribute('data-on') === '1' ? 0 : 1, { app: v }); },
+    devlist: function () { renderDevs(); $('devs').classList.add('on'); },
+    setdev: function (v) { $('devs').classList.remove('on'); act('setdev', v); },
+    closeovl: function () { $('devs').classList.remove('on'); $('settings').classList.remove('on'); },
+    settings: function () { $('settings').classList.add('on'); },
+    fginfo: function (v, b) {
+      if (killPid) { var pid = killPid; killPid = null; clearTimeout(killT); b.innerHTML = 'Cerrar trabado'; b.classList.remove('warn'); act('kill', pid); return; }
+      act('fginfo', null, null, function (st, d) {
+        if (!d || !d.ok) return; killPid = d.pid;
+        b.innerHTML = '¿Cerrar ' + esc(d.name || 'programa') + '?'; b.classList.add('warn');
+        killT = setTimeout(function () { killPid = null; b.innerHTML = 'Cerrar trabado'; b.classList.remove('warn'); }, 5000);
+      });
+    },
+    aprobar: function () { if (S) api('POST', '/api/config', { aprobar: !S.claude.aprobar }, function () { poll(true); }); },
+    donedismiss: function () { $('done').style.display = 'none'; var id = $('done').getAttribute('data-id'); if (id) api('POST', '/api/claude/dismiss', { id: id }); },
+    npopclose: function () { $('npop').style.display = 'none'; },
+    night: function () { $('settings').classList.remove('on'); $('night').style.display = 'block'; },
+    nightoff: function () { $('night').style.display = 'none'; activity(); },
+    autonight: function () { prefs.autonight = !prefs.autonight; savePrefs(); renderAutoNight(); },
+    city: function () {
+      var c = $('cityin').value; if (!c) { toast('Escribí una ciudad'); return; }
+      toast('Buscando...');
+      api('POST', '/api/config', { ciudad: c }, function (st, d) { toast(d && d.msg ? d.msg : 'No llegué a la compu'); poll(true); });
+    },
+    logout: function () { try { localStorage.removeItem('pin'); } catch (e) {} PIN = ''; $('settings').classList.remove('on'); showPin(''); },
+    appsetup: function () { try { window.App.setup(); } catch (e) { toast('Solo desde la app del celu'); } },
+    pin: function () {
+      PIN = $('pinin').value.replace(/\D/g, '');
+      api('GET', '/api/check', null, function (st) {
+        if (st === 200) { try { localStorage.setItem('pin', PIN); } catch (e) {} hidePin(); poll(true); }
+        else showPin(st === 401 ? 'PIN incorrecto' : 'No llegué a la compu');
+      });
+    },
+    timer: function (v) { timerCmd(v); },
+    alarmoff: function () { $('alarm').style.display = 'none'; if (tm.pomo) timerCmd('pomonext'); },
+    click: function (v) { mouse({ btn: v === 'double' ? 'left' : v, act: v === 'double' ? 'double' : 'click' }); },
+    hold: function (v, b) { holding = !holding; b.classList.toggle('on', holding); mouse({ btn: 'left', act: holding ? 'down' : 'up' }); },
+    sens: function (v) { prefs.sens = Math.max(1, Math.min(10, (prefs.sens || 5) + parseInt(v, 10))); savePrefs(); txt('senstxt', '' + prefs.sens); },
+    typesend: function () { var t = $('typein').value; if (!t) { toast('Escribí algo primero'); return; } act('type', t); $('typein').value = ''; },
+    todoadd: function () { var t = $('todoin').value.trim(); if (!t) return; $('todoin').value = ''; notesPost({ add: t }); },
+    todotoggle: function (v) { notesPost({ toggle: parseInt(v, 10) }); },
+    tododel: function (v) { notesPost({ remove: parseInt(v, 10) }); },
+    cleardone: function () { notesPost({ clear_done: true }); },
+    cl: function (v) { claudeAnswer(v); },
+    opt: function (v) { pickOption(parseInt(v, 10)); },
+    qnext: function () { questionNext(); },
+    scrmode: function (v) { scrMode = scrMode === v ? '' : v; setC($('scr-right'), 'on', scrMode === 'right'); setC($('scr-double'), 'on', scrMode === 'double'); },
+    scrq: function (v) { prefs.scrq = parseInt(v, 10); savePrefs(); scrStart(); },
+    scrsend: function () { var t = $('scrtype').value; if (!t) return; act('type', t); $('scrtype').value = ''; },
+    scrfull: function () { $('p-pantalla').classList.toggle('full'); },
+    voice: function (v) {
+      if (!window.App || !window.App.listen) { toast('El dictado funciona desde la app del celu'); return; }
+      // si hay musica sonando la pauso mientras dictas (si no, el microfono escucha la cancion)
+      voicePaused = !!(S && S.media && S.media.playing);
+      if (voicePaused) act('media', 'playpause');
+      setTimeout(function () { window.App.listen(v); }, voicePaused ? 400 : 0);
+    }
+  };
+
+  function showTab(v) {
+    if (v === 'pantalla') setTimeout(scrStart, 50); else scrStop();
+    var tabs = $('tabs').children;
+    for (var i = 0; i < tabs.length; i++) setC(tabs[i], 'on', tabs[i].getAttribute('data-v') === v);
+    var pages = document.querySelectorAll('.page');
+    for (var j = 0; j < pages.length; j++) setC(pages[j], 'on', pages[j].id === 'p-' + v);
+    prefs.tab = v; savePrefs();
+    if (v === 'notas') loadNotes(true);
+  }
+
+  // ---------- fecha y hora
+  var DIAS = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+  var DC = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
+  var MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+  function tick() {
+    var d = new Date(), hm = pad(d.getHours()) + ':' + pad(d.getMinutes());
+    txt('clock', hm); txt('tclock', hm); txt('nclock', hm);
+    var ds = DIAS[d.getDay()] + ' ' + d.getDate() + ' de ' + MESES[d.getMonth()];
+    txt('date', ds); txt('ndate', ds);
+    setC($('conn'), 'off', now() - lastOk > 6000);
+    tickMedia(); tickTimer(); checkIdle(); if (S) { renderUsage(); renderOverlayTime(); }
+  }
+
+  // ---------- estado
+  var polling = false;
+  function poll(force) {
+    if ((polling && !force) || $('pinscr').style.display === 'block') return;
+    polling = true;
+    api('GET', '/api/state', null, function (st, d) {
+      polling = false;
+      if (st === 200 && d) { lastOk = now(); recvAt = now(); S = d; hidePin(); try { render(); } catch (e) { if (window.console) console.error(e); } }
+    });
+  }
+  function fmtT(s) { if (s == null) return ''; s = Math.floor(s); return Math.floor(s / 60) + ':' + pad(s % 60); }
+  function fmtB(b) { if (b > 1048576) return (b / 1048576).toFixed(1) + ' MB/s'; return Math.round(b / 1024) + ' KB/s'; }
+
+  var lastArt = null, lastNotes = -1;
+  function render() {
+    var m = S.media, a = S.audio, st = S.stats;
+    txt('pcname', 'Conectado a ' + S.pc);
+    var t = m.title || 'Nada sonando';
+    txt('mtitle', t); txt('mtitle2', t);
+    txt('martist', m.artist || ''); txt('martist2', m.artist || (m.title ? '' : 'Tocá ▶ y abro Spotify en la compu'));
+    txt('mapp', m.app || ''); txt('mapp2', m.app ? 'en ' + m.app : '');
+    txt('martist2', (m.artist || (m.title ? '' : 'Tocá ▶ y abro Spotify en la compu')) + (m.album ? ' · ' + m.album : ''));
+    renderNext(m, S.spotify || {});
+    setPlayIcon(!!m.playing);
+    if (m.art !== lastArt) {
+      lastArt = m.art;
+      var bg = m.art ? 'url(/api/art?k=' + PIN + '&t=' + m.art + ')' : 'none';
+      $('art').style.backgroundImage = bg; $('art2').style.backgroundImage = bg;
+    }
+    if (a.vol != null && !isBusy($('vmaster'))) sliderShow($('vmaster'), a.vol, a.muted ? 'Silenciado' : 'Volumen ' + a.vol + '%');
+    setC($('bmute'), 'on', a.muted); setC($('bmute2'), 'on', a.muted);
+    txt('bmute', a.muted ? 'Sin sonido' : 'Silenciar');
+    if (a.mic_muted == null) txt('bmic', 'Sin micrófono'); else { setC($('bmic'), 'on', a.mic_muted); txt('bmic', a.mic_muted ? 'Mic apagado' : 'Micrófono'); }
+    renderMixer(a);
+    renderWeather();
+    var ap = S.apps || [], si = S.sitios || [], i, el;
+    for (i = 0; i < 12; i++) { el = document.querySelector('[data-a=app][data-v="' + i + '"]'); if (el) { txt(el, ap[i] || ''); el.style.visibility = ap[i] ? 'visible' : 'hidden'; } }
+    for (i = 0; i < 6; i++) { el = document.querySelector('[data-a=site][data-v="' + i + '"]'); if (el) { txt(el, si[i] || ''); el.style.visibility = si[i] ? 'visible' : 'hidden'; } }
+    renderSystem(st);
+    renderClaude();
+    renderNotifs();
+    txt('curcity', S.ciudad || 'sin configurar');
+    if (S.notes_rev !== lastNotes) loadNotes(false);
+    firstRender = false;
+  }
+
+  var lastNextImg = null;
+  function renderNext(m, sp) {
+    var n = m.next, t, a = '', img = null;
+    if (n && n.title) { t = n.title; a = n.artist || ''; img = n.img || null; }
+    else if (!sp.configured) { t = 'Conectá Spotify'; a = 'para ver la que sigue'; }
+    else if (!sp.connected) { t = 'Falta autorizar Spotify'; a = 'en la compu'; }
+    else if (m.app !== 'Spotify') { t = 'Solo con Spotify'; a = ''; }
+    else { t = 'Nada en la fila'; a = ''; }
+    txt('nexttitle', t); txt('nextartist', a);
+    if (img !== lastNextImg) { lastNextImg = img; $('nextart').style.backgroundImage = img ? 'url(' + img + ')' : 'none'; }
+  }
+  function renderMixer(a) {
+    if (dragging && dragging.getAttribute('data-slider') === 'app') return;
+    var sl = document.querySelectorAll('#mixer [data-slider]');
+    for (var k = 0; k < sl.length; k++) if (isBusy(sl[k])) return;
+    var apps = a.apps || [], h = '';
+    for (var i = 0; i < apps.length; i++) {
+      var p = apps[i];
+      h += '<div class="mixrow"><div class="nm"><span class="ell">' + (p.active ? '<span class="adot"></span>' : '') + esc(p.name) + '</span>' +
+        '<span class="mt' + (p.muted ? ' on' : '') + '" data-a="appmute" data-v="' + esc(p.name) + '" data-on="' + (p.muted ? 1 : 0) + '">' + (p.muted ? 'Muteado' : 'Mute') + '</span></div>' +
+        '<div class="slider" data-slider="app" data-app="' + esc(p.name) + '"><div class="f" style="width:' + p.vol + '%"></div><div class="t"><span>' + p.vol + '%</span></div></div></div>';
+    }
+    html('mixer', h || '<span class="mut small">Cuando un programa haga sonido aparece acá</span>');
+    var cur = '-';
+    (a.devices || []).forEach(function (d) { if (d.id === a.device) cur = d.name; });
+    txt('curdev', cur);
+  }
+  function renderDevs() {
+    var a = S ? S.audio : { devices: [] }, h = '';
+    (a.devices || []).forEach(function (d) {
+      h += '<div class="btn' + (d.id === a.device ? ' on' : '') + '" style="height:52px;justify-content:flex-start;padding:0 14px" data-a="setdev" data-v="' + esc(d.id) + '">' + esc(d.name) + '</div>';
+    });
+    html('devlist', h || '<span class="mut">No encontré salidas de sonido</span>');
+  }
+
+  function renderWeather() {
+    var w = S.weather;
+    if (!w.ok) { html('wnow', '<div class="mut">' + esc(w.msg) + '</div>'); txt('wcity', ''); return; }
+    txt('wcity', (w.city || '').split(',')[0]);
+    var h = '<div class="wnow">' + wIcon(w.kind, 50) + '<div><div class="wt">' + w.temp + '&deg;</div><div class="small mut2">' + esc(w.txt) + '</div></div>' +
+      '<div class="small mut" style="margin-left:auto;text-align:right;line-height:1.45">ST ' + w.feels + '&deg;<br>Hum ' + w.hum + '%<br>' + w.wind + ' km/h</div></div><div class="wdays">';
+    for (var i = 1; i < w.days.length && i < 5; i++) {
+      var d = w.days[i], dt = new Date(d.date + 'T12:00:00');
+      h += '<div>' + DC[dt.getDay()] + '<br>' + wIcon(d.kind, 22) + '<br><b>' + d.max + '&deg;</b> <span class="mut">' + d.min + '&deg;</span>' + (d.rain ? '<br><span class="ac">' + d.rain + '%</span>' : '') + '</div>';
+    }
+    html('wnow', h + '</div>');
+    txt('nextra', w.temp + '° ' + w.txt);
+  }
+
+  function spark(id, arr, max) {
+    var el = $(id); if (!el || !arr || !arr.length) return;
+    var mx = max || Math.max.apply(null, arr.concat([1])), pts = [];
+    for (var i = 0; i < arr.length; i++) pts.push((59 - (arr.length - 1 - i)) + ',' + (100 - Math.min(100, arr[i] / mx * 96)).toFixed(1));
+    var first = pts[0].split(',')[0];
+    el.innerHTML = '<polygon fill="rgba(255,107,61,.15)" points="' + first + ',100 ' + pts.join(' ') + ' 59,100"/>' +
+      '<polyline fill="none" stroke="#ff6b3d" stroke-width="1.6" vector-effect="non-scaling-stroke" points="' + pts.join(' ') + '"/>';
+  }
+  function renderSystem(st) {
+    if (st.cpu == null) return;
+    txt('s-cpu', st.cpu + '%'); txt('s-ram', st.ram + '%'); txt('s-ramtxt', st.ram_txt);
+    txt('s-cpuname', (st.cpu_name || '').replace(/ with Radeon.*$/i, '').replace(/^AMD |Intel\(R\) |Core\(TM\) /g, ''));
+    txt('s-gpuname', (st.gpu_name || '').replace(/ Series$/, ''));
+    txt('s-gpu', st.gpu != null ? st.gpu + '%' : 'N/D'); txt('s-gputemp', st.gpu_temp != null ? st.gpu_temp + '°C' : '');
+    txt('s-vram', st.vram != null ? 'VRAM ' + st.vram + ' GB' : '');
+    txt('s-down', fmtB(st.down)); txt('s-up', fmtB(st.up)); txt('s-ping', st.ping != null ? 'ping ' + st.ping + ' ms' : 'sin ping');
+    txt('s-diskact', st.disk_act != null ? 'actividad ' + st.disk_act + '%' : '');
+    var h = ''; (st.disks || []).forEach(function (d) {
+      h += '<div style="margin-bottom:8px"><div class="row" style="justify-content:space-between"><b>' + esc(d.name) + '</b><span class="mut">' + d.free + ' GB libres de ' + d.total + '</span></div><div class="bar' + (d.pct > 90 ? ' hot' : '') + '" style="margin-top:4px"><div style="width:' + d.pct + '%"></div></div></div>';
+    });
+    html('s-disks', h);
+    html('s-info', 'Prendida hace <b>' + esc(st.uptime) + '</b><br>Nombre: <b>' + esc(S.pc) + '</b><br>Temperatura de la placa de video: <b class="ac">' + (st.gpu_temp != null ? st.gpu_temp + '°C' : 'N/D') + '</b><br><span class="mut">La del procesador Windows no la muestra sin programas extra.</span>');
+    var hs = st.hist || {};
+    spark('sp-cpu', hs.cpu, 100); spark('sp-ram', hs.ram, 100); spark('sp-gpu', hs.gpu, 100); spark('sp-net', hs.down);
+  }
+
+  // ---------- Claude
+  function pillCls(s) { if (s.indexOf('Trabajando') === 0) return 'work'; if (s.indexOf('Esperando') === 0) return 'wait'; if (s.indexOf('Termin') === 0) return 'done'; return ''; }
+  function left(ts) {
+    if (!ts) return ''; var d = ts - Math.floor(now() / 1000);
+    if (d <= 0) return 'renovándose'; var dd = Math.floor(d / 86400), h = Math.floor(d % 86400 / 3600), mi = Math.floor(d % 3600 / 60);
+    return 'se renueva en ' + (dd ? dd + 'd ' + h + 'h' : h ? h + 'h ' + mi + 'm' : mi + 'm');
+  }
+  function useBlock(lbl, u) {
+    if (!u) return '<div class="use"><div class="r"><span>' + lbl + '</span><span class="mut">sin datos</span></div><div class="bar"><div></div></div></div>';
+    return '<div class="use"><div class="r"><span>' + lbl + ' <b class="ac">' + u.pct + '%</b></span><span class="mut">' + left(u.resets) + '</span></div><div class="bar' + (u.pct >= 80 ? ' hot' : '') + '"><div style="width:' + u.pct + '%"></div></div></div>';
+  }
+  function renderUsage() {
+    var u = S.claude.usage || {}, s = (S.claude.sessions || []).filter(function (x) { return x.ctx != null || x.model; })[0];
+    var EF = { low: 'bajo', medium: 'medio', high: 'alto', xhigh: 'muy alto', max: 'máximo', ultracode: 'ultracode' };
+    var h = '';
+    if (s && s.model) {
+      h += '<div class="row" style="justify-content:space-between;margin-bottom:10px;align-items:flex-end"><div><div class="small mut">Modelo</div><div style="font-size:22px;font-weight:800;line-height:1.1">' + esc(s.model) + '</div></div>' +
+        (s.effort ? '<div style="text-align:right"><div class="small mut">Esfuerzo</div><span class="pill wait" style="font-size:14px;padding:3px 12px">' + esc(EF[s.effort] || s.effort) + '</span></div>' : '') + '</div>';
+    }
+    h += useBlock('Plan · 5 horas', u.five) + useBlock('Plan · 7 días', u.seven);
+    if (s) {
+      h += '<div class="use"><div class="r"><span>Contexto <b class="ac">' + (s.ctx != null ? s.ctx + '%' : '-') + '</b></span><span class="mut ell">' + esc(s.project) + '</span></div><div class="bar' + (s.ctx >= 80 ? ' hot' : '') + '"><div style="width:' + (s.ctx || 0) + '%"></div></div></div>' +
+        '<div class="small mut">' + (s.cost != null ? 'Costo estimado: <b style="color:#f2f2f2">US$ ' + Number(s.cost).toFixed(2) + '</b> &middot; ' : '') + (s.lines ? '<span class="ac">+' + s.lines[0] + '</span> / -' + s.lines[1] + ' líneas' : '') + '</div>';
+    }
+    if (!u.five && !u.seven && !s) h += '<div class="small mut" style="margin-top:6px">Aparece cuando Claude Code responda algo en la compu.</div>';
+    html('usage', h);
+    var curM = s && s.model ? s.model.toLowerCase() : '', curE = s ? s.effort : '';
+    Array.prototype.forEach.call(document.querySelectorAll('#cl-models .btn'), function (b) { setC(b, 'on', curM && curM.indexOf(b.getAttribute('data-m')) >= 0); });
+    Array.prototype.forEach.call(document.querySelectorAll('#cl-effort .btn'), function (b) { setC(b, 'on', curE === b.getAttribute('data-e')); });
+    txt('homeuse', u.five ? '5h ' + u.five.pct + '%' + (u.seven ? ' · 7d ' + u.seven.pct + '%' : '') : '');
+  }
+  function renderClaude() {
+    var c = S.claude, ap = $('baprobar');
+    setC(ap, 'on', c.aprobar); txt(ap, c.aprobar ? 'Aprobar desde el celu: SÍ' : 'Aprobar desde el celu: NO');
+    var h = '', hh = '';
+    c.sessions.forEach(function (s, i) {
+      var st = s.status === 'Termino' ? 'Terminó' : s.status;
+      var line = '<div class="item"><div class="row" style="justify-content:space-between"><b class="ell" style="color:#f2f2f2">' + esc(s.project || 'Claude') + '</b><span class="pill ' + pillCls(st) + '">' + esc(st) + '</span></div>' +
+        (s.msg ? '<div class="small mut" style="margin-top:4px;max-height:48px;overflow:hidden">' + esc(s.msg) + '</div>' : '') + '</div>';
+      h += line; if (i < 3) hh += line;
+    });
+    html('clsess', h || 'Todavía no hay sesiones. Abrí Claude Code en la compu.');
+    html('homeclaude', hh || 'Sin sesiones activas');
+    var hs = '';
+    c.history.forEach(function (e) {
+      hs += '<div class="item"><div class="row" style="justify-content:space-between"><b class="ell" style="color:#f2f2f2">' + esc(e.title) + '</b><span class="small">' + esc(e.t) + '</span></div><div class="small ac ell">' + esc(e.result) + '</div></div>';
+    });
+    html('clhist', hs || 'Nada todavía');
+    c.sessions.forEach(function (s) {
+      if (s.done && seenDone[s.id] !== s.n) {
+        seenDone[s.id] = s.n;
+        var dn = $('done'); dn.setAttribute('data-id', s.id);
+        dn.innerHTML = '<b class="ac">Claude terminó</b> en ' + esc(s.project) + (s.msg ? '<div class="small" style="margin-top:4px;max-height:40px;overflow:hidden">' + esc(s.msg) + '</div>' : '') + '<div class="small mut" style="margin-top:4px">Tocá para cerrar</div>';
+        dn.style.display = 'block'; if (!firstRender) { wake(); vib(250); }
+      }
+    });
+    setC($('cdot'), 'on', pendingList().length > 0);
+    renderUsage(); renderOverlay();
+  }
+
+  // ---------- avisos de Windows
+  var lastNotif = null;
+  function agoS(t) { var d = Math.floor(now() / 1000) - t; if (d < 60) return 'recién'; if (d < 3600) return 'hace ' + Math.floor(d / 60) + ' min'; if (d < 86400) return 'hace ' + Math.floor(d / 3600) + ' h'; return 'hace ' + Math.floor(d / 86400) + ' d'; }
+  function renderNotifs() {
+    var ns = S.notifs || [], h = '';
+    ns.slice(0, 6).forEach(function (n) {
+      h += '<div class="item"><div class="row" style="justify-content:space-between"><b class="ac">' + esc(n.app) + '</b><span class="mut">' + agoS(n.t) + '</span></div><div class="ell" style="color:#f2f2f2">' + esc(n.title) + '</div>' + (n.body ? '<div class="ell mut">' + esc(n.body) + '</div>' : '') + '</div>';
+    });
+    html('homenotifs', h || (S.notifs_ok === false ? 'No puedo leer los avisos de Windows' : 'Sin avisos nuevos'));
+    var top = ns[0];
+    if (lastNotif === null) { lastNotif = top ? top.id : 0; return; }
+    if (top && top.id > lastNotif) {
+      lastNotif = top.id;
+      if (!top.old) {
+        var p = $('npop');
+        p.innerHTML = '<div class="row" style="justify-content:space-between"><b class="ac">' + esc(top.app) + '</b><span class="small mut">Tocá para cerrar</span></div><div style="font-weight:700;margin-top:3px">' + esc(top.title) + '</div>' + (top.body ? '<div class="small mut2" style="margin-top:2px;max-height:54px;overflow:hidden">' + esc(top.body) + '</div>' : '');
+        p.style.display = 'block'; vib(120); clearTimeout(p._t); p._t = setTimeout(function () { p.style.display = 'none'; }, 7000);
+      }
+    }
+  }
+
+  // ---------- pedidos de Claude: permisos, preguntas y planes
+  function pendingList() { if (!S) return []; return S.claude.pending.filter(function (p) { return !answered[p.id]; }); }
+  var cur = null;
+  function renderOverlay() {
+    var l = pendingList(), ov = $('ov');
+    if (!l.length) { ov.classList.remove('on'); cur = null; return; }
+    var p = l[0];
+    txt('ovcount', l.length > 1 ? '1 de ' + l.length : '');
+    if (cur && cur.id === p.id) { cur.p.left = p.left; return; }
+    cur = { id: p.id, p: p, qi: 0, sel: {}, answers: {} };
+    txt('ovproj', 'Claude Code · ' + (p.project || ''));
+    txt('ovtitle', p.title);
+    ov.classList.add('on'); wake(); vib(400);
+    if (p.kind === 'question' && p.questions && p.questions.length) renderQuestion();
+    else {
+      $('ovdetail').style.cssText = '';
+      $('ovdetail').textContent = p.detail || p.tool;
+      var r;
+      if (p.kind === 'plan') {
+        r = '<div class="btn pri bigb" data-a="cl" data-v="allow">APROBAR PLAN</div>' +
+          '<input type="text" id="ovmsg" placeholder="Qué querés que cambie">' +
+          '<div class="btn red" data-a="cl" data-v="deny">Pedir cambios</div>' +
+          '<div class="btn" data-a="cl" data-v="pc">Responder en la compu</div>';
+      } else {
+        r = '<div class="btn pri bigb" data-a="cl" data-v="allow">PERMITIR</div>' +
+          '<div class="btn red bigb" data-a="cl" data-v="deny">RECHAZAR</div>' +
+          (p.can_always ? '<div class="btn" data-a="cl" data-v="always">Permitir siempre (esto mismo)</div>' : '') +
+          '<input type="text" id="ovmsg" placeholder="Si rechazás, decile por qué (opcional)">' +
+          '<div class="btn" data-a="cl" data-v="pc">Responder en la compu</div>';
+      }
+      $('ovright').innerHTML = r;
+    }
+    renderOverlayTime();
+  }
+  function renderOverlayTime() {
+    if (!cur) return; var lft = Math.max(0, cur.p.left - Math.floor((now() - recvAt) / 1000));
+    txt('ovleftt', 'Si no respondés en ' + lft + ' s, pregunta en la compu');
+  }
+  function renderQuestion() {
+    var q = cur.p.questions[cur.qi]; if (!q) return;
+    var n = cur.p.questions.length;
+    $('ovdetail').style.cssText = 'font-family:inherit;font-size:19px;line-height:1.45';
+    $('ovdetail').textContent = (q.header ? q.header + '\n\n' : '') + q.question + (q.multi ? '\n\n(Podés elegir varias)' : '');
+    var r = '<div id="ovopts">';
+    q.options.forEach(function (o, i) { r += '<div class="btn opt' + (cur.sel[i] ? ' on' : '') + '" data-a="opt" data-v="' + i + '"><b>' + esc(o.label) + '</b>' + (o.description ? '<small>' + esc(o.description) + '</small>' : '') + '</div>'; });
+    r += '</div><input type="text" id="ovother" placeholder="Otra respuesta (escribí acá)">' +
+      '<div class="btn pri" data-a="qnext">' + (cur.qi < n - 1 ? 'Siguiente pregunta (' + (cur.qi + 1) + ' de ' + n + ')' : 'Enviar respuesta') + '</div>' +
+      '<div class="btn" data-a="cl" data-v="pc">Responder en la compu</div>';
+    $('ovright').innerHTML = r;
+  }
+  function pickOption(i) {
+    var q = cur.p.questions[cur.qi];
+    if (!q.multi) cur.sel = {};
+    cur.sel[i] = !cur.sel[i];
+    var opts = $('ovopts').children; for (var k = 0; k < opts.length; k++) setC(opts[k], 'on', !!cur.sel[k]);
+  }
+  function questionNext() {
+    var q = cur.p.questions[cur.qi], other = ($('ovother') || {}).value || '', labels = [];
+    q.options.forEach(function (o, i) { if (cur.sel[i]) labels.push(o.label); });
+    if (other.trim()) labels.push(other.trim());
+    if (!labels.length) { toast('Elegí una opción o escribí una respuesta'); return; }
+    cur.answers[q.question] = labels.join(', ');
+    if (cur.qi < cur.p.questions.length - 1) { cur.qi++; cur.sel = {}; renderQuestion(); return; }
+    send({ id: cur.id, d: 'answer', answers: cur.answers }, 'Respuesta enviada');
+  }
+  function claudeAnswer(v) {
+    if (!cur) return;
+    var msg = ($('ovmsg') || {}).value || '', kind = cur.p.kind;
+    var body = { id: cur.id, d: v }; if (msg.trim()) body.msg = msg.trim();
+    send(body, v === 'deny' ? (kind === 'plan' ? 'Le pediste cambios' : 'Rechazado') : v === 'pc' ? 'Preguntando en la compu' : (kind === 'plan' ? 'Plan aprobado' : 'Permitido'));
+  }
+  function send(body, okMsg) {
+    answered[body.id] = 1; cur = null; renderOverlay();
+    api('POST', '/api/claude', body, function (st, d) { toast(d && d.ok ? okMsg : (d && d.msg) || 'No llegué a la compu'); poll(true); });
+  }
+
+  // ---------- progreso de la cancion
+  function tickMedia() {
+    if (!S) return; var m = S.media;
+    if (m.dur) { var pos = Math.min(m.dur, m.pos + (m.playing ? (now() - recvAt) / 1000 : 0)); $('mprog').style.width = (pos / m.dur * 100) + '%'; txt('mpos', fmtT(pos)); txt('mdur', fmtT(m.dur)); }
+    else { $('mprog').style.width = '0'; txt('mpos', ''); txt('mdur', ''); }
+  }
+
+  // ---------- touchpad
+  var acc = { dx: 0, dy: 0, wheel: 0 }, inflight = false;
+  function mouse(b) { api('POST', '/api/mouse', b); }
+  function flush() {
+    if (inflight) return;
+    var dx = Math.round(acc.dx), dy = Math.round(acc.dy), w = Math.round(acc.wheel);
+    if (!dx && !dy && !w) return;
+    acc.dx -= dx; acc.dy -= dy; acc.wheel -= w; inflight = true;
+    var x = new XMLHttpRequest(); x.open('POST', '/api/mouse', true); x.setRequestHeader('X-Pin', PIN); x.setRequestHeader('Content-Type', 'application/json');
+    x.onreadystatechange = function () { if (x.readyState === 4) { inflight = false; flush(); } };
+    x.send(JSON.stringify({ dx: dx, dy: dy, wheel: w }));
+  }
+  setInterval(flush, 25);
+  (function () {
+    var padEl = $('pad'), last = null, start = 0, moved = 0, maxT = 0, two = null;
+    function gain(d) { var s = (prefs.sens || 5) / 5, a = Math.abs(d); return d * s * (a > 6 ? 2.2 : a > 3 ? 1.5 : 1.0); }
+    padEl.addEventListener('touchstart', function (e) {
+      e.preventDefault(); padEl.classList.add('act');
+      if (e.touches.length === 1 && !last) { start = now(); moved = 0; maxT = 1; }
+      maxT = Math.max(maxT, e.touches.length);
+      last = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+      if (e.touches.length === 2) two = (e.touches[0].clientY + e.touches[1].clientY) / 2;
+    }, { passive: false });
+    padEl.addEventListener('touchmove', function (e) {
+      e.preventDefault();
+      if (e.touches.length >= 2) {
+        var y = (e.touches[0].clientY + e.touches[1].clientY) / 2;
+        if (two != null) { acc.wheel += (two - y) * -4; moved += Math.abs(y - two); }
+        two = y; return;
+      }
+      var t = e.touches[0]; if (!last) { last = { x: t.clientX, y: t.clientY }; return; }
+      var dx = t.clientX - last.x, dy = t.clientY - last.y; moved += Math.abs(dx) + Math.abs(dy);
+      acc.dx += gain(dx); acc.dy += gain(dy); last = { x: t.clientX, y: t.clientY };
+    }, { passive: false });
+    padEl.addEventListener('touchend', function (e) {
+      e.preventDefault();
+      if (e.touches.length === 0) {
+        padEl.classList.remove('act');
+        if (now() - start < 260 && moved < 10) mouse({ btn: maxT >= 2 ? 'right' : 'left', act: 'click' });
+        last = null; two = null; maxT = 0;
+      } else { last = { x: e.touches[0].clientX, y: e.touches[0].clientY }; two = null; }
+    }, { passive: false });
+    var ss = $('scrollstrip'), sy = null;
+    ss.addEventListener('touchstart', function (e) { e.preventDefault(); sy = e.touches[0].clientY; }, { passive: false });
+    ss.addEventListener('touchmove', function (e) { e.preventDefault(); var y = e.touches[0].clientY; acc.wheel += (y - sy) * 5; sy = y; }, { passive: false });
+  })();
+  txt('senstxt', '' + (prefs.sens || 5));
+
+  // ---------- notas
+  var noteTimer = null, noteDirty = false;
+  function loadNotes(force) {
+    if (noteDirty && !force) return;
+    api('GET', '/api/notes', null, function (st, d) {
+      if (st !== 200 || !d) return; lastNotes = d.rev;
+      if (!noteDirty && document.activeElement !== $('notetxt')) $('notetxt').value = d.text || '';
+      renderTodos(d.todos || []);
+    });
+  }
+  function notesPost(b) { api('POST', '/api/notes', b, function (st, d) { if (d && d.rev) lastNotes = d.rev; loadNotes(true); }); }
+  function renderTodos(todos) {
+    var h = '';
+    todos.forEach(function (t) {
+      h += '<div class="todo' + (t.done ? ' done' : '') + '"><div class="ck" data-a="todotoggle" data-v="' + t.id + '">' + (t.done ? '&#10003;' : '') + '</div><div class="tx" data-a="todotoggle" data-v="' + t.id + '">' + esc(t.text) + '</div><div class="x" data-a="tododel" data-v="' + t.id + '">&times;</div></div>';
+    });
+    html('todos', h || '<div class="small mut">Sin tareas. Agregá una arriba.</div>');
+  }
+  $('notetxt').addEventListener('input', function () {
+    noteDirty = true; txt('notesaved', 'escribiendo...'); clearTimeout(noteTimer);
+    noteTimer = setTimeout(function () {
+      api('POST', '/api/notes', { text: $('notetxt').value }, function (st, d) { noteDirty = false; if (d && d.rev) lastNotes = d.rev; txt('notesaved', st === 200 ? 'guardado' : 'no se guardó'); });
+    }, 700);
+  });
+  $('todoin').addEventListener('keydown', function (e) { if (e.key === 'Enter') H.todoadd(); });
+  $('typein').addEventListener('keydown', function (e) { if (e.key === 'Enter') H.typesend(); });
+
+  // ---------- temporizador y pomodoro
+  var tm = { mode: null, end: 0, start: 0, paused: false, left: 0, acc: 0, pomo: false, phase: 'trabajo', n: prefs.pomo || 0 };
+  function timerCmd(v) {
+    if (v === 'reset') { tm.mode = null; tm.pomo = false; tm.paused = false; txt('btpause', 'Pausa'); txt('timerbig', '00:00'); txt('tmode', ''); return; }
+    if (v === 'pause') {
+      if (!tm.mode) return;
+      if (!tm.paused) { tm.paused = true; if (tm.mode === 'cd') tm.left = tm.end - now(); else tm.acc += now() - tm.start; txt('btpause', 'Seguir'); }
+      else { tm.paused = false; if (tm.mode === 'cd') tm.end = now() + tm.left; else tm.start = now(); txt('btpause', 'Pausa'); }
+      return;
+    }
+    if (v === 'sw') { tm.mode = 'sw'; tm.pomo = false; tm.start = now(); tm.acc = 0; tm.paused = false; txt('btpause', 'Pausa'); txt('tmode', 'Cronómetro'); return; }
+    if (v === 'pomo') { tm.pomo = true; tm.phase = 'trabajo'; startCd(25 * 60); txt('tmode', 'Pomodoro: 25 min de concentración'); return; }
+    if (v === 'pomonext') {
+      if (tm.phase === 'trabajo') { tm.n++; prefs.pomo = tm.n; savePrefs(); tm.phase = 'descanso'; var lng = tm.n % 4 === 0; startCd(lng ? 15 * 60 : 5 * 60); txt('tmode', lng ? 'Descanso largo (15 min)' : 'Descanso (5 min)'); }
+      else { tm.phase = 'trabajo'; startCd(25 * 60); txt('tmode', 'Pomodoro: 25 min de concentración'); }
+      return;
+    }
+    tm.pomo = false; startCd(parseInt(v, 10)); txt('tmode', 'Temporizador');
+  }
+  function startCd(s) { tm.mode = 'cd'; tm.end = now() + s * 1000; tm.paused = false; txt('btpause', 'Pausa'); }
+  function fmtMs(ms) { var s = Math.max(0, Math.round(ms / 1000)), h = Math.floor(s / 3600); return (h ? h + ':' : '') + pad(Math.floor(s % 3600 / 60)) + ':' + pad(s % 60); }
+  function tickTimer() {
+    txt('pomocount', tm.n ? tm.n + ' hechos' : '');
+    if (!tm.mode || tm.paused) return;
+    if (tm.mode === 'sw') { txt('timerbig', fmtMs(tm.acc + now() - tm.start)); return; }
+    var l = tm.end - now(); txt('timerbig', fmtMs(l));
+    if (l <= 0) {
+      tm.mode = null; txt('timerbig', '00:00');
+      txt('alarmtxt', tm.pomo ? (tm.phase === 'trabajo' ? '¡A descansar!' : '¡A concentrarse!') : '¡Tiempo!');
+      $('alarm').style.display = 'block'; wake(); vib(1200);
+    }
+  }
+
+  // ---------- modo reloj
+  var lastAct = now();
+  function activity() { lastAct = now(); }
+  function wake() { $('night').style.display = 'none'; activity(); }
+  function renderAutoNight() { txt('bautonight', 'Modo reloj automático: ' + (prefs.autonight ? 'SÍ' : 'NO')); setC($('bautonight'), 'on', !!prefs.autonight); }
+  function checkIdle() { if (prefs.autonight && now() - lastAct > 300000 && $('night').style.display !== 'block' && !pendingList().length) $('night').style.display = 'block'; }
+
+  // ---------- dictado por voz (lo hace la app del celu y devuelve el texto aca)
+  var voicePaused = false;
+  window.onVoice = function (text, target, err) {
+    if (voicePaused) { voicePaused = false; act('media', 'playpause'); }
+    if (err === 'no-app') { toast('Este celu no tiene reconocimiento de voz instalado'); return; }
+    if (!text) return;
+    if (target === 'note') {
+      var ta = $('notetxt'), cur = ta.value.replace(/\s+$/, '');
+      ta.value = (cur ? cur + '\n' : '') + text.charAt(0).toUpperCase() + text.slice(1);
+      ta.dispatchEvent(new Event('input')); toast('Nota agregada');
+    } else if (target === 'todo') {
+      notesPost({ add: text.charAt(0).toUpperCase() + text.slice(1) }); toast('Tarea agregada');
+    } else if (target === 'type') {
+      $('typein').value = ($('typein').value ? $('typein').value + ' ' : '') + text;
+    }
+  };
+
+  // ---------- pantalla de la compu en vivo
+  var scrMode = '', SCRQ = [{ w: 640, fps: 6, q: 45 }, { w: 960, fps: 8, q: 55 }, { w: 1280, fps: 10, q: 65 }];
+  function scrStart() {
+    var qi = prefs.scrq != null ? prefs.scrq : 1, c = SCRQ[qi];
+    for (var i = 0; i < 3; i++) setC($('scrq' + i), 'on', i === qi);
+    $('scrhint').style.display = 'block';
+    $('scrimg').src = '/api/screen?k=' + PIN + '&w=' + c.w + '&fps=' + c.fps + '&q=' + c.q + '&t=' + now();
+  }
+  function scrStop() { var im = $('scrimg'); if (im.getAttribute('src')) { im.removeAttribute('src'); im.src = ''; } }
+  $('scrimg').addEventListener('load', function () { $('scrhint').style.display = 'none'; });
+  $('scrimg').addEventListener('error', function () { $('scrhint').style.display = 'block'; $('scrhint').textContent = 'No pude ver la pantalla. Tocá la pestaña de nuevo.'; });
+  document.addEventListener('visibilitychange', function () { if (document.hidden) scrStop(); else if ($('p-pantalla').classList.contains('on')) scrStart(); });
+  (function () {
+    // la imagen de la pantalla funciona como una pantalla tactil:
+    // tocar = clic, mantener = clic derecho, arrastrar = clic sostenido (mover ventanas, seleccionar), dos dedos = scroll
+    var im = $('scrimg'), st = null, two = null, dragging = false, holdT = null, used = false, lastMove = 0, lastP = null;
+    var q = [], busy = false;
+    function send(b) { q.push(b); pump(); }
+    function pump() {   // de a uno y en orden, para que "soltar" nunca llegue antes que "apretar"
+      if (busy || !q.length) return; busy = true;
+      var x = new XMLHttpRequest(); x.open('POST', '/api/mouse', true); x.setRequestHeader('X-Pin', PIN); x.setRequestHeader('Content-Type', 'application/json');
+      x.onreadystatechange = function () { if (x.readyState === 4) { busy = false; pump(); } };
+      x.send(JSON.stringify(q.shift()));
+    }
+    function frac(t) { var r = im.getBoundingClientRect(); return [Math.max(0, Math.min(1, (t.clientX - r.left) / r.width)), Math.max(0, Math.min(1, (t.clientY - r.top) / r.height))]; }
+    function dist(a, b) { var r = im.getBoundingClientRect(); return Math.abs(a[0] - b[0]) * r.width + Math.abs(a[1] - b[1]) * r.height; }
+    im.addEventListener('touchstart', function (e) {
+      e.preventDefault();
+      if (e.touches.length === 1) {
+        st = { t: now(), p: frac(e.touches[0]) }; lastP = st.p; dragging = false; used = false; two = null;
+        send({ abs: st.p });
+        clearTimeout(holdT);
+        holdT = setTimeout(function () { if (st && !dragging) { used = true; send({ abs: st.p, btn: 'right', act: 'click' }); vib(40); } }, 600);
+      }
+      if (e.touches.length === 2) {
+        clearTimeout(holdT);
+        if (dragging) { send({ abs: lastP, btn: 'left', act: 'up' }); dragging = false; }
+        st = null; two = (e.touches[0].clientY + e.touches[1].clientY) / 2;
+      }
+    }, { passive: false });
+    im.addEventListener('touchmove', function (e) {
+      e.preventDefault();
+      if (e.touches.length >= 2) { var y = (e.touches[0].clientY + e.touches[1].clientY) / 2; if (two != null) acc.wheel += (y - two) * 5; two = y; return; }
+      if (!st || used) return;
+      var p = frac(e.touches[0]); lastP = p;
+      if (!dragging && dist(p, st.p) > 10) { dragging = true; clearTimeout(holdT); send({ abs: st.p, btn: 'left', act: 'down' }); }
+      if (dragging && now() - lastMove > 40) { lastMove = now(); send({ abs: p }); }
+    }, { passive: false });
+    im.addEventListener('touchend', function (e) {
+      e.preventDefault();
+      if (e.touches.length > 0) return;
+      clearTimeout(holdT);
+      if (st) {
+        if (dragging) send({ abs: lastP, btn: 'left', act: 'up' });
+        else if (!used) {
+          send({ abs: st.p, btn: scrMode === 'right' ? 'right' : 'left', act: scrMode === 'double' ? 'double' : 'click' });
+          if (scrMode) H.scrmode(scrMode);
+        }
+      }
+      st = null; two = null; dragging = false;
+    }, { passive: false });
+    im.addEventListener('click', function (e) {   // para probar desde la compu con el mouse
+      if (now() - lastTouch < 700) return;
+      var r = im.getBoundingClientRect(); send({ abs: [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height], btn: 'left', act: 'click' });
+    });
+  })();
+  $('scrtype').addEventListener('keydown', function (e) { if (e.key === 'Enter') H.scrsend(); });
+
+  // ---------- arranque
+  if (!window.App) $('bappsetup').style.display = 'none';
+  var hasVoice = false; try { hasVoice = !!(window.App && window.App.version && window.App.version() >= 3); } catch (e) {}
+  if (!hasVoice) Array.prototype.forEach.call(document.querySelectorAll('.voice'), function (b) { b.style.display = 'none'; });
+  setPlayIcon(false); renderAutoNight();
+  var qt = /[?&]tab=(\w+)/.exec(location.search);
+  if (qt && $('p-' + qt[1])) showTab(qt[1]); else if (prefs.tab && $('p-' + prefs.tab)) showTab(prefs.tab);
+  if (!PIN) showPin('');
+  tick(); poll(true);
+  setInterval(tick, 1000);
+  setInterval(function () { poll(false); }, 1000);
+})();
+</script>
+</body>
+</html>

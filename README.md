@@ -1,0 +1,151 @@
+<p align="center"><img src="docs/icono.png" width="96" alt=""></p>
+
+<h1 align="center">Panel Compu</h1>
+
+<p align="center">Un celular viejo convertido en panel de control para la compu: música, volumen, Claude Code, mouse, atajos, estado del sistema y más.<br>Todo en tu red de casa, sin cuentas ni servicios en la nube.</p>
+
+![Pestaña de Claude](docs/claude.png)
+
+## Qué es
+
+Es un proyecto personal. Vi en un reel una herramienta para usar un Android viejo como panel de la compu. La quise probar con una tablet de 2013 que tenía guardada, pero era demasiado vieja. Entonces armé mi propia versión y terminé usándola en un Samsung Galaxy A31, acostado al lado del teclado.
+
+Tiene dos partes:
+
+- **Un servidor en Python** que corre en la compu con Windows. Es el que sube el volumen, lee qué canción suena, mueve el mouse, etc.
+- **Una app de Android** muy liviana (25 KB) que muestra el panel a pantalla completa. También se puede abrir desde cualquier navegador.
+
+El celu y la compu se hablan por el Wi-Fi de tu casa. Nada sale a internet, salvo el clima y, si lo activás, Spotify.
+
+## Qué tiene
+
+| Pestaña | Qué hace |
+|---|---|
+| **Inicio** | Reloj, clima, lo que está sonando, accesos rápidos y los últimos avisos de Windows |
+| **Música** | Tapa del disco, **siguiente canción de la fila**, controles, volumen general, **volumen por programa** y **cambiar la salida de sonido** (auriculares, parlantes, HDMI) |
+| **Claude** | Uso del plan (5 horas y 7 días), modelo y esfuerzo actuales, botones para cambiarlos, sesiones abiertas, `/remote-control` y **aprobar o rechazar permisos, contestar preguntas y aprobar planes desde el celu** |
+| **Pantalla** | Tu pantalla en vivo, que **funciona como pantalla táctil**: tocar = clic, mantener = clic derecho, arrastrar = arrastrar, dos dedos = scroll |
+| **Mouse** | Touchpad, clic derecho, scroll y una caja para escribir texto en la compu, con dictado por voz |
+| **Compu** | Abrir programas y páginas, cerrar un programa trabado, capturas, bloquear, suspender, apagar |
+| **Atajos** | 42 atajos de teclado: copiar, pegar, Alt+Tab, pestañas, flechas, etc. |
+| **Sistema** | Procesador, memoria, placa de video (con temperatura si es AMD), internet, ping y discos, con gráficos |
+| **Notas** | Notas y tareas que se guardan en la compu, **dictado por voz** y pomodoro |
+
+Además vibra cuando Claude te necesita o termina, y muestra en el celu las notificaciones de Windows (WhatsApp, Discord, etc.). También tiene un modo reloj nocturno.
+
+| | |
+|---|---|
+| ![Sistema](docs/sistema.png) | ![Compu](docs/compu.png) |
+| ![Notas](docs/notas.png) | ![Atajos](docs/atajos.png) |
+
+## Qué necesitás
+
+- Una compu con **Windows 10 u 11**
+- **Python 3.10 o más nuevo** ([python.org](https://www.python.org/downloads/)). Al instalarlo marcá *"Add python.exe to PATH"*.
+- Un **Android 5.0 o más nuevo** conectado al mismo Wi-Fi que la compu. La compu puede estar por cable al mismo router.
+
+## Instalación
+
+### 1. En la compu
+
+```bash
+git clone https://github.com/franco200802/panel-compu.git
+cd panel-compu/servidor
+pip install -r requirements.txt
+```
+
+Después hacé **doble clic en `servidor/iniciar_panel.vbs`**. El servidor arranca sin abrir ninguna ventana.
+
+> La primera vez Windows puede preguntar si dejás que Python use la red. Decile que **sí**.
+
+Para ver la dirección y el PIN, abrí en la compu **http://127.0.0.1:8770/info**.
+
+**Para que arranque solo con Windows:** apretá `Win + R`, escribí `shell:startup` y pegá ahí un acceso directo a `iniciar_panel.vbs`.
+
+### 2. En el celular
+
+1. Descargá **`Panel.apk`** desde [Releases](https://github.com/franco200802/panel-compu/releases) y abrilo. Android te va a pedir permiso para instalar apps de fuera de la tienda.
+2. Abrí la app **Panel** y escribí la dirección que te mostró la compu (por ejemplo `192.168.0.10`).
+3. Poné el PIN. Lo pide una sola vez.
+
+¿No querés instalar nada? Abrí la dirección en el navegador del celu y anda igual, solo que con la barra del navegador arriba.
+
+## Claude Code (opcional)
+
+Si usás [Claude Code](https://code.claude.com), el panel puede mostrar el uso del plan y dejarte responderle desde el celu.
+
+1. Abrí `servidor/claude-settings-ejemplo.json`.
+2. Copiá la parte de `"hooks"` en tu `~/.claude/settings.json` y cambiá `RUTA/A/panel-compu` por la carpeta donde lo bajaste.
+3. Para el uso del plan, el modelo y el esfuerzo, usá `servidor/statusline-panel.sh` como barra de estado. Si ya tenés tu propia barra, copiá solo la línea del `curl` en tu script.
+4. Abrí una sesión nueva de Claude Code.
+
+**Cómo funciona:**
+
+- Cuando Claude pide permiso y el panel está abierto en el celu, el pedido aparece en una ventana grande con **Permitir / Rechazar / Permitir siempre**.
+- Si no contestás en 90 segundos (5 minutos para preguntas y planes), Claude pregunta en la terminal como siempre.
+- Si lo contestás en la compu, desaparece del celu.
+- Si el panel está cerrado, todo funciona exactamente igual que sin él.
+
+## Spotify: la siguiente canción (opcional)
+
+Windows solo informa la canción actual. Para ver la que sigue en la fila, el panel se conecta a tu cuenta de Spotify. Usa el método PKCE, así que no hace falta guardar ninguna clave secreta.
+
+1. Entrá a [developer.spotify.com/dashboard](https://developer.spotify.com/dashboard) y creá una app.
+2. En *Redirect URIs* poné exactamente `http://127.0.0.1:8770/spotify/callback` y marcá *Web API*.
+3. Copiá el **Client ID** y pegalo en `servidor/config.json`, en `"spotify_client_id"`. Después reiniciá el panel.
+4. En la compu abrí **http://127.0.0.1:8770/spotify/login** y aceptá.
+
+El panel solo pide permiso para **leer** lo que estás escuchando. No puede cambiar nada de tu cuenta.
+
+## Configuración
+
+`servidor/config.json` se crea solo la primera vez:
+
+| Campo | Para qué sirve |
+|---|---|
+| `pin` | El PIN que pide el celu (se genera al azar) |
+| `puerto` | Por defecto `8770` |
+| `apps` | Los 12 programas de la pestaña Compu (`nombre`, `abrir` y, si hace falta, `args`) |
+| `sitios` | Las 6 páginas de la pestaña Compu |
+| `claude_espera_segundos` | Cuánto espera un permiso de Claude antes de preguntar en la compu |
+| `spotify_client_id` | Ver la sección de Spotify |
+
+La ciudad del clima se cambia desde el panel, en el engranaje ⚙.
+
+## Seguridad
+
+- Está pensado para **tu red de casa**. **No abras el puerto 8770 a internet.**
+- Todo lo que viene del celu pide el PIN, y después de 10 intentos fallidos bloquea ese aparato por 5 minutos.
+- Lo que viene de Claude Code (los pedidos de permiso) solo se acepta desde la propia compu (`127.0.0.1`).
+- **Cuidá el PIN:** con él se puede mover el mouse y escribir en la compu, igual que con un teclado remoto. Si lo querés cambiar, borralo de `config.json` y se genera uno nuevo.
+- La conexión es HTTP común, sin cifrar, igual que la mayoría de estos paneles caseros. Usalo en una red de confianza.
+
+## Fabricar la app vos mismo
+
+No hace falta Android Studio. Con [Git Bash](https://git-scm.com/downloads):
+
+```bash
+cd android
+./preparar-herramientas.sh   # una sola vez: baja Java y las herramientas de Android (~600 MB) a ./herramientas
+./build.sh                   # deja Panel.apk en la carpeta android
+```
+
+## Si algo no anda
+
+- **El celu no conecta:**
+  - Revisá que esté en el mismo Wi-Fi, no en datos móviles y no en la red de invitados.
+  - Revisá que el panel esté prendido. Abrí `127.0.0.1:8770/info` en la compu para confirmarlo.
+  - Revisá que el firewall de Windows deje pasar a Python.
+- **No aparece la canción:** el panel lee lo que Windows muestra en los controles multimedia. Spotify, Chrome (YouTube) y la mayoría de los reproductores lo informan.
+- **No hay temperatura del procesador:** Windows no la da sin programas extra. La de la placa de video sí aparece en placas AMD.
+- **Errores:** quedan anotados en `servidor/panel.log` y `servidor/crash.log`. Si el servidor se cae, se vuelve a levantar solo.
+
+## Créditos
+
+- Idea inspirada en [PhoneBox](https://github.com/ersinkoc/phonebox). Yo no lo pude usar: mi tablet era demasiado vieja y Windows bloquea su programa porque todavía no está firmado. Por eso armé esto.
+- Hecho con la ayuda de [Claude Code](https://code.claude.com).
+- Clima de [Open-Meteo](https://open-meteo.com) (gratis, sin cuenta).
+
+## Licencia
+
+[MIT](LICENSE): usalo, cambialo y compartilo como quieras.

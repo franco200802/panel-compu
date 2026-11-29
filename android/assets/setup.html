@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<style>
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+body { margin: 0; background: #000; color: #f2f2f2; font-family: Roboto, Arial, sans-serif; padding: 40px 22px; }
+h1 { font-size: 30px; margin: 0 0 6px; color: #ff6b3d; }
+p { color: #9a9a9a; font-size: 16px; line-height: 1.45; }
+.err { background: #160904; border: 1px solid #ff6b3d; color: #ff8a65; border-radius: 12px; padding: 12px 14px; margin: 18px 0; font-size: 16px; }
+label { display: block; color: #8a8a8a; font-size: 13px; text-transform: uppercase; letter-spacing: 1px; margin: 22px 0 8px; }
+input { width: 100%; background: #111; color: #f2f2f2; border: 1px solid #2a2a2a; border-radius: 12px; font-size: 20px; padding: 14px; }
+input:focus { outline: none; border-color: #ff6b3d; }
+.btn { display: block; width: 100%; border: 0; border-radius: 12px; font-size: 18px; padding: 18px; margin-top: 14px; font-weight: bold; }
+.main { background: #ff6b3d; color: #000; }
+.sec { background: #1a1a1a; color: #f2f2f2; border: 1px solid #2a2a2a; font-weight: normal; }
+ol { color: #b5b5b5; padding-left: 20px; line-height: 1.6; font-size: 15px; }
+#auto { text-align: center; color: #8a8a8a; font-size: 14px; margin-top: 14px; }
+</style>
+</head>
+<body>
+<h1>Panel</h1>
+<p>Conexi&oacute;n con la compu</p>
+<div class="err" id="err" style="display:none"></div>
+
+<label>Direcci&oacute;n de la compu</label>
+<input id="url" type="text" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false">
+<button class="btn main" id="save">Conectar</button>
+<button class="btn sec" id="retry">Reintentar</button>
+<div id="auto"></div>
+
+<label>Si no conecta, revis&aacute;</label>
+<ol>
+  <li>Que el celu est&eacute; en el <b>Wi-Fi de tu casa</b> (no en datos m&oacute;viles).</li>
+  <li>Que el panel est&eacute; prendido en la compu (doble clic en <b>iniciar_panel.vbs</b>).</li>
+  <li>Que la direcci&oacute;n sea la de la compu. En la compu abr&iacute; <b>http://127.0.0.1:8770/info</b> y ah&iacute; la ves.</li>
+</ol>
+
+<script>
+var m = /[?&]e=([^&]*)/.exec(location.search);
+var msg = m ? decodeURIComponent(m[1].replace(/\+/g, ' ')) : '';
+if (msg) { var e = document.getElementById('err'); e.textContent = msg; e.style.display = 'block'; }
+var inp = document.getElementById('url');
+try { inp.value = App.getUrl().replace(/^http:\/\//, '').replace(/\/$/, ''); } catch (x) {}
+document.getElementById('save').onclick = function () { App.save(inp.value); };
+document.getElementById('retry').onclick = function () { App.retry(); };
+// si no se pudo conectar, reintenta solo cada 10 segundos (por si la compu estaba prendiendo)
+if (msg) {
+  var n = 10, a = document.getElementById('auto');
+  setInterval(function () {
+    if (document.activeElement === inp) { a.textContent = ''; return; }
+    n--; a.textContent = 'Reintento automático en ' + n + ' s';
+    if (n <= 0) App.retry();
+  }, 1000);
+}
+</script>
+</body>
+</html>

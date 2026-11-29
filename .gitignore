@@ -1,0 +1,14 @@
+# datos personales del servidor (se crean solos al usarlo)
+servidor/config.json
+servidor/spotify_token.json
+servidor/notas.json
+servidor/*.log
+servidor/*.tmp
+servidor/__pycache__/
+# herramientas y salida de la app
+android/herramientas/
+android/out/
+android/firma/
+android/*.apk
+*.jks
+*.pass

@@ -1682,6 +1682,7 @@ class GamepadBridge(threading.Thread):
             self.seq = seq
             self.last = time.time()
             self.name = str(d.get('n', ''))[:40]
+            self.vals = dict((k, d.get(k, 0)) for k in ('b', 'lx', 'ly', 'rx', 'ry', 'lt', 'rt'))
             try:
                 self.apply(d)
             except Exception as e:
@@ -1689,7 +1690,8 @@ class GamepadBridge(threading.Thread):
                 log('control:', repr(e))
 
     def state(self):
-        return {'active': self.pad is not None and time.time() - self.last < 3, 'name': self.name, 'err': self.err}
+        return {'active': self.pad is not None and time.time() - self.last < 3, 'name': self.name, 'err': self.err,
+                'vals': getattr(self, 'vals', {})}
 
 
 GAMEPAD = GamepadBridge()

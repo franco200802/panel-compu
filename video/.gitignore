@@ -4,3 +4,9 @@ tmp*/
 *.mp4
 *.wav
 *.mp3
+# proyectos de HyperFrames: lo que se genera solo
+reel-*/.hyperframes/
+reel-*/renders/
+reel-*/node_modules/
+reel-*/.thumbnails/
+reel-*/.waveform-cache/

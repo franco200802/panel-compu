@@ -1,0 +1,56 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; }
+    /* Ventana de la cámara: lo que se agranda queda recortado acá, nunca tapa los títulos. */
+    #d-stage { position: absolute; left: 0; top: 630px; width: 1080px; height: 520px; overflow: hidden; }
+    #d-cam { position: absolute; inset: 0; transform-origin: 540px 260px; }
+    /* El celu en horizontal; la pantalla es la captura real del panel (2400×1079). */
+    #d-phone { position: absolute; left: 39px; top: 23px; width: 1002px; height: 474px; border-radius: 46px;
+      background: #0b0b0b; border: 3px solid #2c2c2c; box-shadow: 0 30px 90px rgba(255, 107, 61, 0.16), inset 0 0 0 2px #151515; }
+    #d-screen { position: absolute; left: 18px; top: 18px; width: 960px; height: 432px; border-radius: 24px; overflow: hidden; background: #000; }
+    #d-screen img { position: absolute; left: 0; top: 0; width: 960px; height: 432px; }
+    #d-img1, #d-img2, #d-img3 { opacity: 0; }
+    /* El toque del dedo (como "mostrar toques" de Android) */
+    #d-tap { position: absolute; left: -36px; top: -36px; width: 72px; height: 72px; border-radius: 50%;
+      background: rgba(255, 255, 255, 0.32); border: 3px solid rgba(255, 255, 255, 0.85); opacity: 0; }
+  </style>
+  <div id="root" data-composition-id="demo" data-width="1080" data-height="1920" data-motion-blur="on">
+    <div id="d-stage" data-layout-allow-overflow>
+      <div id="d-cam">
+        <div id="d-phone">
+          <div id="d-screen">
+            <img id="d-img0" src="assets/capturas/tablero.png" alt="Captura del panel" />
+            <img id="d-img1" src="assets/capturas/editor.png" alt="Captura del panel" />
+            <img id="d-img2" src="assets/capturas/procs.png" alt="Captura del panel" />
+            <img id="d-img3" src="assets/capturas/armed.png" alt="Captura del panel" />
+          </div>
+        </div>
+      </div>
+      <div id="d-tap"></div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const cam = "#d-cam";
+    function tap(t, x, y) {
+      tl.fromTo("#d-tap", { x, y, scale: 0.6, opacity: 0 }, { x, y, scale: 1, opacity: 1, duration: 0.1, ease: "power2.out", immediateRender: false }, t);
+      tl.to("#d-tap", { opacity: 0, scale: 1.15, duration: 0.22, ease: "power2.in" }, t + 0.3);
+    }
+    tl.fromTo(cam, { scale: 1.8, x: -0.0, y: 129.6 }, { ...{ scale: 1.8, x: -0.0, y: 129.6 }, duration: 0.01 }, 0);
+    tl.fromTo(cam, { scale: 1.8, x: -0.0, y: 129.6 }, { ...{ scale: 1, x: 0, y: 0 }, duration: 1.0, ease: "power2.inOut", immediateRender: false }, 0.940);
+    tl.fromTo("#d-img1", { opacity: 1, clipPath: "circle(0px at 908px 403px)" }, { opacity: 1, clipPath: "circle(1100px at 908px 403px)", duration: 0.3, ease: "power3.in", immediateRender: false }, 2.480);
+    tl.fromTo("#d-img0", { opacity: 1 }, { opacity: 0, duration: 0.01, immediateRender: false }, 2.790);
+    tl.fromTo("#d-img2", { opacity: 0 }, { opacity: 1, duration: 0.01, immediateRender: false }, 4.320);
+    tl.fromTo("#d-img1", { opacity: 1 }, { opacity: 0, duration: 0.01, immediateRender: false }, 4.330);
+    tl.fromTo(cam, { scale: 1, x: 0, y: 0 }, { ...{ scale: 1.974, x: 449.2, y: -208.0 }, duration: 0.5, ease: "power2.inOut", immediateRender: false }, 5.000);
+    tl.fromTo("#d-img3", { opacity: 0 }, { opacity: 1, duration: 0.01, immediateRender: false }, 7.920);
+    tl.fromTo("#d-img2", { opacity: 1 }, { opacity: 0, duration: 0.01, immediateRender: false }, 7.930);
+    tl.fromTo(cam, { scale: 1.974, x: 449.2, y: -208.0 }, { ...{ scale: 2.271, x: -270.7, y: -267.0 }, duration: 0.5, ease: "power2.inOut", immediateRender: false }, 9.080);
+    tl.fromTo(cam, { scale: 2.271, x: -270.7, y: -267.0 }, { ...{ scale: 2.271, x: -597.6, y: 163.5 }, duration: 0.5, ease: "power2.inOut", immediateRender: false }, 11.240);
+    tap(2.360, 967.8, 447.0);
+    tap(4.200, 948.4, 88.0);
+    tap(7.800, 883.4, 217.0);
+    tl.fromTo("#d-stage", { opacity: 1, filter: "blur(0px)" }, { opacity: 0, filter: "blur(10px)", duration: 0.3, ease: "power2.in", immediateRender: false }, 13.740);
+    window.__timelines["demo"] = tl;
+  </script>
+</template>

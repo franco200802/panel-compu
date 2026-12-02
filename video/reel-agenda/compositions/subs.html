@@ -1,0 +1,86 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; }
+    /* Subtítulos de la voz, debajo del celu (zona segura: arriba de 1330 px) */
+    .sub { position: absolute; left: 0; top: 1176px; width: 1080px; display: flex; justify-content: center; }
+    .sp { display: inline-block; padding: 10px 26px 14px; border-radius: 22px; background: rgba(12, 12, 12, 0.92);
+      border: 2px solid #262626; font-family: "Inter", sans-serif; font-weight: 900; font-size: 50px; color: #f4f4f4; white-space: nowrap; }
+    .sw { display: inline-block; }
+  </style>
+  <div id="root" data-composition-id="subs" data-width="1080" data-height="1920">
+    <div id="s0" class="sub clip" data-start="0.000" data-duration="0.800"><span class="sp"><span class="sw" id="s0-0">¿Se</span> <span class="sw" id="s0-1">te</span> <span class="sw" id="s0-2">pasan</span></span></div>
+    <div id="s1" class="sub clip" data-start="0.800" data-duration="0.960"><span class="sp"><span class="sw" id="s1-0">las</span> <span class="sw" id="s1-1">reuniones?</span></span></div>
+    <div id="s2" class="sub clip" data-start="1.760" data-duration="0.800"><span class="sp"><span class="sw" id="s2-0">Pegás</span> <span class="sw" id="s2-1">el</span> <span class="sw" id="s2-2">link</span></span></div>
+    <div id="s3" class="sub clip" data-start="2.560" data-duration="0.720"><span class="sp"><span class="sw" id="s3-0">de</span> <span class="sw" id="s3-1">tu</span> <span class="sw" id="s3-2">calendario</span></span></div>
+    <div id="s4" class="sub clip" data-start="3.280" data-duration="0.800"><span class="sp"><span class="sw" id="s4-0">en</span> <span class="sw" id="s4-1">el</span> <span class="sw" id="s4-2">panel...</span></span></div>
+    <div id="s5" class="sub clip" data-start="4.080" data-duration="0.720"><span class="sp"><span class="sw" id="s5-0">y</span> <span class="sw" id="s5-1">tu</span> <span class="sw" id="s5-2">agenda</span></span></div>
+    <div id="s6" class="sub clip" data-start="4.800" data-duration="0.800"><span class="sp"><span class="sw" id="s6-0">queda</span> <span class="sw" id="s6-1">al</span> <span class="sw" id="s6-2">lado</span></span></div>
+    <div id="s7" class="sub clip" data-start="5.600" data-duration="0.880"><span class="sp"><span class="sw" id="s7-0">del</span> <span class="sw" id="s7-1">teclado.</span></span></div>
+    <div id="s8" class="sub clip" data-start="6.480" data-duration="0.960"><span class="sp"><span class="sw" id="s8-0">Te</span> <span class="sw" id="s8-1">dice</span> <span class="sw" id="s8-2">cuánto</span></span></div>
+    <div id="s9" class="sub clip" data-start="7.440" data-duration="0.640"><span class="sp"><span class="sw" id="s9-0">falta</span> <span class="sw" id="s9-1">para</span> <span class="sw" id="s9-2">lo</span></span></div>
+    <div id="s10" class="sub clip" data-start="8.080" data-duration="0.640"><span class="sp"><span class="sw" id="s10-0">próximo.</span></span></div>
+    <div id="s11" class="sub clip" data-start="8.720" data-duration="1.120"><span class="sp"><span class="sw" id="s11-0">Anda</span> <span class="sw" id="s11-1">con</span> <span class="sw" id="s11-2">Google,</span></span></div>
+    <div id="s12" class="sub clip" data-start="9.840" data-duration="1.160"><span class="sp"><span class="sw" id="s12-0">Outlook</span> <span class="sw" id="s12-1">o</span> <span class="sw" id="s12-2">iCloud.</span></span></div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#s0-0", { color: "#f4f4f4" }, { color: "#ff6b3d", duration: 0.04, immediateRender: false }, 0.000);
+    tl.fromTo("#s0-0", { color: "#ff6b3d" }, { color: "#f4f4f4", duration: 0.04, immediateRender: false }, 0.240);
+    tl.fromTo("#s0-1", { color: "#f4f4f4" }, { color: "#ff6b3d", duration: 0.04, immediateRender: false }, 0.240);
+    tl.fromTo("#s0-1", { color: "#ff6b3d" }, { color: "#f4f4f4", duration: 0.04, immediateRender: false }, 0.400);
+    tl.fromTo("#s0-2", { color: "#f4f4f4" }, { color: "#ff6b3d", duration: 0.04, immediateRender: false }, 0.400);
+    tl.fromTo("#s1-0", { color: "#f4f4f4" }, { color: "#ff6b3d", duration: 0.04, immediateRender: false }, 0.800);
+    tl.fromTo("#s1-0", { color: "#ff6b3d" }, { color: "#f4f4f4", duration: 0.04, immediateRender: false }, 0.960);
+    tl.fromTo("#s1-1", { color: "#f4f4f4" }, { color: "#ff6b3d", duration: 0.04, immediateRender: false }, 0.960);
+    tl.fromTo("#s2-0", { color: "#f4f4f4" }, { color: "#ff6b3d", duration: 0.04, immediateRender: false }, 1.760);
+    tl.fromTo("#s2-0", { color: "#ff6b3d" }, { color: "#f4f4f4", duration: 0.04, immediateRender: false }, 2.240);
+    tl.fromTo("#s2-1", { color: "#f4f4f4" }, { color: "#ff6b3d", duration: 0.04, immediateRender: false }, 2.240);
+    tl.fromTo("#s2-1", { color: "#ff6b3d" }, { color: "#f4f4f4", duration: 0.04, immediateRender: false }, 2.320);
+    tl.fromTo("#s2-2", { color: "#f4f4f4" }, { color: "#ff6b3d", duration: 0.04, immediateRender: false }, 2.320);
+    tl.fromTo("#s3-0", { color: "#f4f4f4" }, { color: "#ff6b3d", duration: 0.04, immediateRender: false }, 2.560);
+    tl.fromTo("#s3-0", { color: "#ff6b3d" }, { color: "#f4f4f4", duration: 0.04, immediateRender: false }, 2.720);
+    tl.fromTo("#s3-1", { color: "#f4f4f4" }, { color: "#ff6b3d", duration: 0.04, immediateRender: false }, 2.720);
+    tl.fromTo("#s3-1", { color: "#ff6b3d" }, { color: "#f4f4f4", duration: 0.04, immediateRender: false }, 2.800);
+    tl.fromTo("#s3-2", { color: "#f4f4f4" }, { color: "#ff6b3d", duration: 0.04, immediateRender: false }, 2.800);
+    tl.fromTo("#s4-0", { color: "#f4f4f4" }, { color: "#ff6b3d", duration: 0.04, immediateRender: false }, 3.280);
+    tl.fromTo("#s4-0", { color: "#ff6b3d" }, { color: "#f4f4f4", duration: 0.04, immediateRender: false }, 3.440);
+    tl.fromTo("#s4-1", { color: "#f4f4f4" }, { color: "#ff6b3d", duration: 0.04, immediateRender: false }, 3.440);
+    tl.fromTo("#s4-1", { color: "#ff6b3d" }, { color: "#f4f4f4", duration: 0.04, immediateRender: false }, 3.520);
+    tl.fromTo("#s4-2", { color: "#f4f4f4" }, { color: "#ff6b3d", duration: 0.04, immediateRender: false }, 3.520);
+    tl.fromTo("#s5-0", { color: "#f4f4f4" }, { color: "#ff6b3d", duration: 0.04, immediateRender: false }, 4.080);
+    tl.fromTo("#s5-0", { color: "#ff6b3d" }, { color: "#f4f4f4", duration: 0.04, immediateRender: false }, 4.240);
+    tl.fromTo("#s5-1", { color: "#f4f4f4" }, { color: "#ff6b3d", duration: 0.04, immediateRender: false }, 4.240);
+    tl.fromTo("#s5-1", { color: "#ff6b3d" }, { color: "#f4f4f4", duration: 0.04, immediateRender: false }, 4.400);
+    tl.fromTo("#s5-2", { color: "#f4f4f4" }, { color: "#ff6b3d", duration: 0.04, immediateRender: false }, 4.400);
+    tl.fromTo("#s6-0", { color: "#f4f4f4" }, { color: "#ff6b3d", duration: 0.04, immediateRender: false }, 4.800);
+    tl.fromTo("#s6-0", { color: "#ff6b3d" }, { color: "#f4f4f4", duration: 0.04, immediateRender: false }, 5.200);
+    tl.fromTo("#s6-1", { color: "#f4f4f4" }, { color: "#ff6b3d", duration: 0.04, immediateRender: false }, 5.200);
+    tl.fromTo("#s6-1", { color: "#ff6b3d" }, { color: "#f4f4f4", duration: 0.04, immediateRender: false }, 5.360);
+    tl.fromTo("#s6-2", { color: "#f4f4f4" }, { color: "#ff6b3d", duration: 0.04, immediateRender: false }, 5.360);
+    tl.fromTo("#s7-0", { color: "#f4f4f4" }, { color: "#ff6b3d", duration: 0.04, immediateRender: false }, 5.600);
+    tl.fromTo("#s7-0", { color: "#ff6b3d" }, { color: "#f4f4f4", duration: 0.04, immediateRender: false }, 5.760);
+    tl.fromTo("#s7-1", { color: "#f4f4f4" }, { color: "#ff6b3d", duration: 0.04, immediateRender: false }, 5.760);
+    tl.fromTo("#s8-0", { color: "#f4f4f4" }, { color: "#ff6b3d", duration: 0.04, immediateRender: false }, 6.480);
+    tl.fromTo("#s8-0", { color: "#ff6b3d" }, { color: "#f4f4f4", duration: 0.04, immediateRender: false }, 6.720);
+    tl.fromTo("#s8-1", { color: "#f4f4f4" }, { color: "#ff6b3d", duration: 0.04, immediateRender: false }, 6.720);
+    tl.fromTo("#s8-1", { color: "#ff6b3d" }, { color: "#f4f4f4", duration: 0.04, immediateRender: false }, 7.040);
+    tl.fromTo("#s8-2", { color: "#f4f4f4" }, { color: "#ff6b3d", duration: 0.04, immediateRender: false }, 7.040);
+    tl.fromTo("#s9-0", { color: "#f4f4f4" }, { color: "#ff6b3d", duration: 0.04, immediateRender: false }, 7.440);
+    tl.fromTo("#s9-0", { color: "#ff6b3d" }, { color: "#f4f4f4", duration: 0.04, immediateRender: false }, 7.760);
+    tl.fromTo("#s9-1", { color: "#f4f4f4" }, { color: "#ff6b3d", duration: 0.04, immediateRender: false }, 7.760);
+    tl.fromTo("#s9-1", { color: "#ff6b3d" }, { color: "#f4f4f4", duration: 0.04, immediateRender: false }, 7.920);
+    tl.fromTo("#s9-2", { color: "#f4f4f4" }, { color: "#ff6b3d", duration: 0.04, immediateRender: false }, 7.920);
+    tl.fromTo("#s10-0", { color: "#f4f4f4" }, { color: "#ff6b3d", duration: 0.04, immediateRender: false }, 8.080);
+    tl.fromTo("#s11-0", { color: "#f4f4f4" }, { color: "#ff6b3d", duration: 0.04, immediateRender: false }, 8.720);
+    tl.fromTo("#s11-0", { color: "#ff6b3d" }, { color: "#f4f4f4", duration: 0.04, immediateRender: false }, 9.120);
+    tl.fromTo("#s11-1", { color: "#f4f4f4" }, { color: "#ff6b3d", duration: 0.04, immediateRender: false }, 9.120);
+    tl.fromTo("#s11-1", { color: "#ff6b3d" }, { color: "#f4f4f4", duration: 0.04, immediateRender: false }, 9.280);
+    tl.fromTo("#s11-2", { color: "#f4f4f4" }, { color: "#ff6b3d", duration: 0.04, immediateRender: false }, 9.280);
+    tl.fromTo("#s12-0", { color: "#f4f4f4" }, { color: "#ff6b3d", duration: 0.04, immediateRender: false }, 9.840);
+    tl.fromTo("#s12-0", { color: "#ff6b3d" }, { color: "#f4f4f4", duration: 0.04, immediateRender: false }, 10.320);
+    tl.fromTo("#s12-1", { color: "#f4f4f4" }, { color: "#ff6b3d", duration: 0.04, immediateRender: false }, 10.320);
+    tl.fromTo("#s12-1", { color: "#ff6b3d" }, { color: "#f4f4f4", duration: 0.04, immediateRender: false }, 10.480);
+    tl.fromTo("#s12-2", { color: "#f4f4f4" }, { color: "#ff6b3d", duration: 0.04, immediateRender: false }, 10.480);
+    window.__timelines["subs"] = tl;
+  </script>
+</template>

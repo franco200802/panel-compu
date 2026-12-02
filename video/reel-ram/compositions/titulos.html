@@ -1,0 +1,33 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; }
+    /* Títulos arriba del celu (zona segura: debajo de 245 px) */
+    .tt { position: absolute; left: 0; top: 245px; width: 1080px; height: 370px; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; text-align: center; font-family: "Archivo Black", sans-serif;
+      color: #f4f4f4; line-height: 1.04; letter-spacing: -0.01em; }
+    .tt .l { display: block; white-space: nowrap; }
+    .tt .w { display: inline-block; }
+    .tt .ac { color: var(--accent, #ff6b3d); }
+  </style>
+  <div id="root" data-composition-id="titulos" data-width="1080" data-height="1920">
+    <div id="t0" class="tt clip" data-start="0.000" data-duration="1.720"><div id="t0-in"><span class="l" style="font-size:89px"><span class="w">¿QUÉ</span> <span class="w">TE</span> <span class="w">ESTÁ</span></span><span class="l" style="font-size:89px"><span class="w">COMIENDO</span></span><span class="l" style="font-size:89px"><span class="w">LA</span> <span class="w ac">RAM?</span></span></div></div>
+    <div id="t1" class="tt clip" data-start="1.720" data-duration="2.560"><div id="t1-in"><span class="l" style="font-size:89px"><span class="w">ORDENADO</span> <span class="w">POR</span></span><span class="l" style="font-size:89px"><span class="w ac">MEMORIA</span></span></div></div>
+    <div id="t2" class="tt clip" data-start="4.280" data-duration="1.440"><div id="t2-in"><span class="l" style="font-size:89px"><span class="w">¡AHÍ</span> <span class="w">ESTÁ</span> <span class="w">EL</span></span><span class="l" style="font-size:89px"><span class="w ac">CULPABLE!</span></span></div></div>
+    <div id="t3" class="tt clip" data-start="5.720" data-duration="2.720"><div id="t3-in"><span class="l" style="font-size:97px"><span class="w">UN</span> <span class="w">TOQUE</span></span><span class="l" style="font-size:97px"><span class="w">Y</span> <span class="w ac">CONFIRMÁS</span></span></div></div>
+    <div id="t4" class="tt clip" data-start="8.440" data-duration="3.100"><div id="t4-in"><span class="l" style="font-size:76px"><span class="w">LO</span> <span class="w">DE</span> <span class="w">WINDOWS,</span></span><span class="l" style="font-size:76px"><span class="w ac">PROTEGIDO</span></span></div></div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.set("#t0-in", { opacity: 1, filter: "blur(0px)" }, 0);
+    tl.fromTo("#t0-in", { opacity: 1, filter: "blur(0px)" }, { opacity: 0, filter: "blur(8px)", duration: 0.16, ease: "power2.in", immediateRender: false }, 1.540);
+    tl.fromTo("#t1 .w", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.14, stagger: 0.08, ease: "power2.out" }, 1.740);
+    tl.fromTo("#t1-in", { opacity: 1, filter: "blur(0px)" }, { opacity: 0, filter: "blur(8px)", duration: 0.16, ease: "power2.in", immediateRender: false }, 4.100);
+    tl.fromTo("#t2 .w", { opacity: 0.18 }, { opacity: 1, duration: 0.1, stagger: 0.09, ease: "none" }, 4.300);
+    tl.fromTo("#t2-in", { opacity: 1, filter: "blur(0px)" }, { opacity: 0, filter: "blur(8px)", duration: 0.16, ease: "power2.in", immediateRender: false }, 5.540);
+    tl.fromTo("#t3-in", { opacity: 0, filter: "blur(10px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.2, ease: "power2.out" }, 5.760);
+    tl.fromTo("#t3-in", { opacity: 1, filter: "blur(0px)" }, { opacity: 0, filter: "blur(8px)", duration: 0.16, ease: "power2.in", immediateRender: false }, 8.260);
+    tl.fromTo("#t4 .w", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.14, stagger: 0.08, ease: "power2.out" }, 8.460);
+    tl.fromTo("#t4-in", { opacity: 1, filter: "blur(0px)" }, { opacity: 0, filter: "blur(8px)", duration: 0.16, ease: "power2.in", immediateRender: false }, 11.360);
+    window.__timelines["titulos"] = tl;
+  </script>
+</template>

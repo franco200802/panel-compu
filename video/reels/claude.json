@@ -1,0 +1,71 @@
+{
+ "id": "reel-claude",
+ "voz": "voz/D-claude.mp3",
+ "transcripcion": "voz/tx-D-claude/transcript.json",
+ "capturas": "capturas/D",
+ "frases": [
+  "¿Usás Claude Code? Mirá esto.",
+  "Ves cuánto te queda del plan, en vivo.",
+  "Le escribís o le dictás desde el celu.",
+  "Si te pide permiso, lo aprobás desde acá.",
+  "Y te avisa cuando termina.",
+  "Es gratis. ¡Link en la bio!"
+ ],
+ "beats": [
+  {
+   "titulo": [
+    "¿USÁS",
+    "*CLAUDE CODE*?"
+   ],
+   "pantalla": "board.png",
+   "cam_inicio": "r_claude",
+   "zoom": 2.2,
+   "cam": "full",
+   "cam_en": 3
+  },
+  {
+   "titulo": [
+    "CUÁNTO TE QUEDA,",
+    "*EN VIVO*"
+   ],
+   "pantalla": "board.png",
+   "cam": "r_claude",
+   "zoom": 2.4
+  },
+  {
+   "titulo": [
+    "LE ESCRIBÍS",
+    "O LE *DICTÁS*"
+   ],
+   "pantalla": "ia.png",
+   "cam": "r_prow",
+   "zoom": 2.2
+  },
+  {
+   "titulo": [
+    "LO APROBÁS",
+    "*DESDE EL CELU*"
+   ],
+   "pantalla": "perm.png",
+   "cam": "full",
+   "toques": [
+    {
+     "en": 5,
+     "rect": "r_allow"
+    }
+   ]
+  },
+  {
+   "titulo": [
+    "Y TE AVISA",
+    "CUANDO *TERMINA*"
+   ],
+   "pantalla": "done.png",
+   "cam": "r_done",
+   "zoom": 2.2
+  }
+ ],
+ "cierre": {
+  "tag": "Claude Code, en tu celu viejo"
+ }
+}

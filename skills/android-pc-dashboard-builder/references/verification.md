@@ -20,6 +20,9 @@ Use the smallest environment that can prove each behavior. Test network reachabi
 - Exercise a read and an actual requested action. Compare displayed state with the corresponding Windows state after a refresh and reconnect.
 - Verify that an unpaired browser cannot read private state, open a stream, or change anything. Pair a test device and confirm access is scoped to that credential.
 - Interrupt one slow operation or disconnect a provider. Check that the rest of the panel stays responsive and that stale state is clearly marked.
+- For a widget board, add, remove and reorder widgets on the phone, reload the panel and confirm the layout came back from the host. Mix wide and narrow widgets and check for gaps.
+- For process control, start a harmless process of your own (for example a long `ping`), close it from the phone, and confirm the host refuses a Windows component such as `explorer.exe`.
+- For a calendar, serve a test `.ics` locally with a weekly recurring event, a skipped date, a moved instance, an all-day event and a UTC time. Check each one on the phone, then remove the link.
 - For assistant controls, open two sessions and prove isolation. Test a streamed response and the approval path using a harmless operation or a simulated provider event. Identify the kind of test in the handoff.
 
 ## Worked scenario

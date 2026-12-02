@@ -1,0 +1,68 @@
+{
+ "id": "reel-widgets",
+ "voz": "voz/E-widgets.mp3",
+ "transcripcion": "voz/tx-E-widgets/transcript.json",
+ "capturas": "capturas/E",
+ "frases": [
+  "Veinte widgets para tu celu viejo.",
+  "Si programás: Claude, Codex y lo que más consume.",
+  "Si estudiás: pomodoro, tareas y agenda.",
+  "Si jugás: placa de video, internet y volumen.",
+  "¿Cuál armás vos? ¡Link en la bio!"
+ ],
+ "beats": [
+  {
+   "titulo": [
+    "*20 WIDGETS*",
+    "PARA TU CELU"
+   ],
+   "pantalla": "editor.png",
+   "cam_inicio": "r_off",
+   "zoom": 1.6,
+   "cam": "full",
+   "cam_en": 2
+  },
+  {
+   "titulo": [
+    "SI",
+    "*PROGRAMÁS*"
+   ],
+   "pantalla": "dev.png",
+   "cam": "full",
+   "cam2": {
+    "en": 2,
+    "a": "r_claude",
+    "zoom": 2.2
+   }
+  },
+  {
+   "titulo": [
+    "SI",
+    "*ESTUDIÁS*"
+   ],
+   "pantalla": "study.png",
+   "cam": "full",
+   "cam2": {
+    "en": 2,
+    "a": "r_pomo",
+    "zoom": 2.2
+   }
+  },
+  {
+   "titulo": [
+    "SI",
+    "*JUGÁS*"
+   ],
+   "pantalla": "gamer.png",
+   "cam": "full",
+   "cam2": {
+    "en": 2,
+    "a": "r_gpu",
+    "zoom": 2.2
+   }
+  }
+ ],
+ "cierre": {
+  "tag": "¿Cuál armás vos?"
+ }
+}

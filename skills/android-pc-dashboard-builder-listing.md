@@ -10,6 +10,7 @@ Android PC Dashboard Builder gives your coding agent a practical workflow for bu
 
 - Build a usable first screen for volume and media, then expand it with the controls you need.
 - Add device pairing, same-origin actions, and reconnect behavior.
+- Add a board the user arranges from the phone, a list of what is slowing the PC with a safe close action, and the user's calendar from an iCal link.
 - Adapt the UI to the phone's orientation and WebView.
 - Add optional assistant sessions, streamed activity, and approvals through the installed provider's local interface.
 - Use a verification playbook to distinguish network reachability, pairing, Windows state, and Android rendering problems.
@@ -36,4 +37,4 @@ Mobile Development, APIs & Backend, Agents & Orchestration
 
 ## Tags
 
-Android, Windows, dashboard, local network, media controls, Claude Code, Codex
+Android, Windows, dashboard, widgets, local network, media controls, calendar, Claude Code, Codex

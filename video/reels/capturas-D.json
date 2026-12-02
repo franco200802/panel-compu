@@ -1,0 +1,129 @@
+[
+ {
+  "url": "?tab=tablero",
+  "pasos": [
+   [
+    "post",
+    "/hook/event",
+    {
+     "mode": "end",
+     "session_id": "demo"
+    }
+   ],
+   [
+    "post",
+    "/api/config",
+    {
+     "tablero": [
+      "claude",
+      "reloj",
+      "rendimiento",
+      "procesos",
+      "agenda",
+      "clima"
+     ]
+    }
+   ],
+   [
+    "wait",
+    4500
+   ],
+   [
+    "rect",
+    "r_claude",
+    "[data-w=claude]"
+   ],
+   [
+    "shot",
+    "board.png"
+   ]
+  ]
+ },
+ {
+  "url": "?tab=ia&assistant=claude",
+  "pasos": [
+   [
+    "wait",
+    3500
+   ],
+   [
+    "js",
+    "var p=document.getElementById('clprompt');p.value='Sumá un widget de agenda al tablero';p.closest('.row').id='prow'"
+   ],
+   [
+    "rect",
+    "r_prow",
+    "#prow"
+   ],
+   [
+    "shot",
+    "ia.png"
+   ],
+   [
+    "post",
+    "/hook/permission",
+    {
+     "session_id": "demo",
+     "cwd": "C:/Users/franc/redeck",
+     "tool_name": "Bash",
+     "tool_input": {
+      "command": "npm test",
+      "description": "Correr los tests"
+     }
+    }
+   ],
+   [
+    "wait",
+    2500
+   ],
+   [
+    "rect",
+    "r_allow",
+    "#ovright .btn"
+   ],
+   [
+    "shot",
+    "perm.png"
+   ],
+   [
+    "click",
+    "#ovright .btn"
+   ],
+   [
+    "wait",
+    800
+   ],
+   [
+    "post",
+    "/hook/event",
+    {
+     "mode": "stop",
+     "session_id": "demo",
+     "cwd": "C:/Users/franc/redeck",
+     "last_assistant_message": "Listo: sumé el widget de agenda al tablero. Los tests pasan."
+    }
+   ],
+   [
+    "wait",
+    2500
+   ],
+   [
+    "rect",
+    "r_done",
+    "#done"
+   ],
+   [
+    "shot",
+    "done.png"
+   ],
+   [
+    "post",
+    "/hook/event",
+    {
+     "mode": "end",
+     "session_id": "demo"
+    }
+   ]
+  ]
+ }
+]

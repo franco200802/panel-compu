@@ -1,0 +1,78 @@
+{
+ "id": "reel-ram",
+ "voz": "voz/B-ram.mp3",
+ "transcripcion": "voz/tx-B-ram/transcript.json",
+ "capturas": "capturas/B",
+ "frases": [
+  "¿Qué te está comiendo la RAM?",
+  "Lo ves desde el celu, ordenado por memoria.",
+  "¡Ahí está el culpable!",
+  "Lo cerrás con un toque, y otro para confirmar.",
+  "Y lo que es de Windows, ni te deja tocarlo.",
+  "Es gratis. ¡Link en la bio!"
+ ],
+ "beats": [
+  {
+   "titulo": [
+    "¿QUÉ TE ESTÁ",
+    "COMIENDO",
+    "LA *RAM*?"
+   ],
+   "pantalla": "cpu.png",
+   "cam": "r_ram",
+   "zoom": 2.0
+  },
+  {
+   "titulo": [
+    "ORDENADO POR",
+    "*MEMORIA*"
+   ],
+   "pantalla": "cpu.png",
+   "cam": "r_card",
+   "toques": [
+    {
+     "en": 5,
+     "rect": "r_sort",
+     "pantalla": "mem.png"
+    }
+   ]
+  },
+  {
+   "titulo": [
+    "¡AHÍ ESTÁ EL",
+    "*CULPABLE*!"
+   ],
+   "pantalla": "mem.png",
+   "cam": "r_culpable",
+   "zoom": 2.4
+  },
+  {
+   "titulo": [
+    "UN TOQUE",
+    "Y *CONFIRMÁS*"
+   ],
+   "pantalla": "mem.png",
+   "cam": "r_culpable",
+   "zoom": 2.4,
+   "toques": [
+    {
+     "en": 1,
+     "rect": "r_kill",
+     "pantalla": "armed.png"
+    }
+   ]
+  },
+  {
+   "titulo": [
+    "LO DE WINDOWS,",
+    "*PROTEGIDO*"
+   ],
+   "pantalla": "armed.png",
+   "cam": "r_win",
+   "zoom": 2.4
+  }
+ ],
+ "cierre": {
+  "tag": "Tu celu viejo, panel de tu compu"
+ }
+}

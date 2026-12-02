@@ -1,0 +1,123 @@
+[
+ {
+  "url": "?tab=tablero",
+  "pasos": [
+   [
+    "post",
+    "/hook/event",
+    {
+     "mode": "end",
+     "session_id": "demo"
+    }
+   ],
+   [
+    "post",
+    "/api/config",
+    {
+     "tablero": [
+      "reloj",
+      "agenda",
+      "clima",
+      "pomodoro",
+      "rendimiento",
+      "tareas",
+      "volumen"
+     ]
+    }
+   ],
+   [
+    "post",
+    "/api/config",
+    {
+     "calendario": ""
+    }
+   ],
+   [
+    "wait",
+    3000
+   ],
+   [
+    "click",
+    "#gear"
+   ],
+   [
+    "wait",
+    400
+   ],
+   [
+    "js",
+    "var c=document.getElementById('calin');c.value='https://calendar.google.com/calendar/ical/tu-calendario/private/basic.ics';c.closest('.row').id='calrow'"
+   ],
+   [
+    "rect",
+    "r_calrow",
+    "#calrow"
+   ],
+   [
+    "rect",
+    "r_save",
+    "#calrow [data-a=calsave]"
+   ],
+   [
+    "shot",
+    "ajustes.png"
+   ],
+   [
+    "post",
+    "/api/config",
+    {
+     "calendario": "http://127.0.0.1:8899/prueba.ics"
+    }
+   ],
+   [
+    "click",
+    "[data-a=closeovl]"
+   ],
+   [
+    "wait",
+    5000
+   ],
+   [
+    "rect",
+    "r_next",
+    "#w-next"
+   ],
+   [
+    "rect",
+    "r_reloj",
+    "[data-w=reloj]"
+   ],
+   [
+    "rect",
+    "r_agenda",
+    "[data-w=agenda]"
+   ],
+   [
+    "shot",
+    "board.png"
+   ]
+  ]
+ },
+ {
+  "url": "?tab=notas",
+  "pasos": [
+   [
+    "wait",
+    3500
+   ],
+   [
+    "js",
+    "document.getElementById('n-agenda').closest('.card').id='nagcard'"
+   ],
+   [
+    "rect",
+    "r_nag",
+    "#nagcard"
+   ],
+   [
+    "shot",
+    "notas.png"
+   ]
+  ]
+ }
+]

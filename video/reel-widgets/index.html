@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="es" data-resolution="portrait"
+  data-composition-variables='[{"id":"cta","type":"string","label":"Llamada a la acción","default":"LINK EN LA BIO"},{"id":"accent","type":"color","label":"Color de acento","default":"#ff6b3d"}]'>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      :root { --ground: #050505; --accent: #ff6b3d; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: var(--ground); }
+      #root { width: 100%; height: 100%; position: relative; font-family: "Inter", sans-serif; }
+      #bg { position: absolute; inset: 0; background:
+        radial-gradient(ellipse 70% 30% at 50% 47%, rgba(255, 107, 61, 0.16), transparent 70%),
+        radial-gradient(ellipse 90% 60% at 50% 105%, rgba(255, 107, 61, 0.08), transparent 70%), var(--ground); }
+    </style>
+  </head>
+  <body>
+    <!-- Hecho con video/scripts/generar_reel.py. La voz es el reloj: cada momento arranca con su frase. -->
+    <div id="root" data-composition-id="main" data-start="0" data-duration="16.88" data-width="1080" data-height="1920">
+      <div id="bg"></div>
+      <div id="demo" data-composition-id="demo" data-composition-src="compositions/demo.html" data-start="0" data-duration="13.12"
+        data-track-index="1" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index: 2"></div>
+      <div id="titulos" data-composition-id="titulos" data-composition-src="compositions/titulos.html" data-start="0" data-duration="13.12"
+        data-track-index="2" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index: 3"></div>
+      <div id="subs" data-composition-id="subs" data-composition-src="compositions/subs.html" data-start="0" data-duration="13.12"
+        data-track-index="3" data-track-kind="captions" data-width="1080" data-height="1920" style="z-index: 4"></div>
+      <div id="cierre" data-composition-id="cierre" data-composition-src="compositions/cierre.html" data-start="12.520" data-duration="4.36"
+        data-track-index="4" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index: 5"></div>
+      <!-- Voz (ElevenLabs) y efectos con causa en pantalla. La música en tendencia se suma en la app. -->
+      <audio id="voz" class="clip" src="assets/voz.mp3" data-start="0" data-duration="15.180" data-volume="1" data-track-index="9"></audio>
+      <audio id="sfx0" class="clip" src="assets/sfx/whoosh-short.mp3" data-start="2.390" data-duration="0.6" data-volume="0.4" data-track-index="10"></audio>
+      <audio id="sfx1" class="clip" src="assets/sfx/whoosh.mp3" data-start="3.450" data-duration="0.6" data-volume="0.5" data-track-index="11"></audio>
+      <audio id="sfx2" class="clip" src="assets/sfx/whoosh-short.mp3" data-start="6.150" data-duration="0.6" data-volume="0.5" data-track-index="12"></audio>
+      <audio id="sfx3" class="clip" src="assets/sfx/whoosh-cinematic.mp3" data-start="7.050" data-duration="1.0" data-volume="0.4" data-track-index="13"></audio>
+      <audio id="sfx4" class="clip" src="assets/sfx/whoosh.mp3" data-start="9.270" data-duration="0.6" data-volume="0.5" data-track-index="10"></audio>
+      <audio id="sfx5" class="clip" src="assets/sfx/whoosh-short.mp3" data-start="10.170" data-duration="0.6" data-volume="0.5" data-track-index="11"></audio>
+      <audio id="sfx6" class="clip" src="assets/sfx/impact-bass-1.mp3" data-start="12.680" data-duration="2.1" data-volume="0.8" data-track-index="12"></audio>
+      <audio id="sfx7" class="clip" src="assets/sfx/pop.mp3" data-start="14.200" data-duration="0.7" data-volume="0.55" data-track-index="13"></audio>
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = gsap.timeline({ paused: true });
+    </script>
+  </body>
+</html>

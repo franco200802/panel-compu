@@ -5,4 +5,10 @@ Anotá cada reel a las 48 horas. Lo que más importa para que Instagram lo muest
 | Fecha | Reel | Gancho | Duración | Visitas | % hasta el final | Envíos | Guardados | Comentarios | Qué aprendimos |
 |---|---|---|---|---|---|---|---|---|---|
 | | Reel 1 (Stream Deck, con voz) | ¡No compres un Stream Deck! | 22 s | | | | | | |
-| | `reel-tablero` | Tu celu viejo ahora es un tablero | 21 s | | | | | | |
+| 2026-12-02 | `reel-tablero` (Instagram @redeckapp) | ¡Tu celu viejo ahora es un tablero! | 17,6 s | | | | | | |
+| 2026-12-02 | `reel-ram` (Instagram @redeckapp) | ¿Qué te está comiendo la RAM? | 15 s | | | | | | |
+| 2026-12-02 | `reel-claude` (Instagram @redeckapp) | ¿Usás Claude Code? Mirá esto. | 15 s | | | | | | |
+| 2026-12-02 | `reel-agenda` (Instagram @redeckapp) | ¿Se te pasan las reuniones? | 15 s | | | | | | |
+| 2026-12-02 | `reel-widgets` (Instagram @redeckapp) | Veinte widgets para tu celu viejo. | 16,9 s | | | | | | |
+
+Los cinco se publicaron el mismo día, seguidos, con la etiqueta "Contenido de IA" (la voz es de ElevenLabs). Para la próxima tanda conviene espaciarlos: uno por día.

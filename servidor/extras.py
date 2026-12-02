@@ -332,3 +332,94 @@ class Notes(object):
                 self.data['todos'] = [t for t in todos if not t['done']]
             self._save()
             return self.data['rev']
+
+
+# ----------------------------------------------------------------- procesos que mas consumen
+# Los que no se pueden cerrar desde el panel: son parte de Windows o el propio panel.
+SISTEMA = set(['system', 'system idle process', 'registry', 'memory compression', 'secure system', 'smss.exe',
+               'csrss.exe', 'wininit.exe', 'winlogon.exe', 'services.exe', 'lsass.exe', 'lsaiso.exe', 'svchost.exe',
+               'dwm.exe', 'explorer.exe', 'fontdrvhost.exe', 'sihost.exe', 'ctfmon.exe', 'audiodg.exe',
+               'searchhost.exe', 'startmenuexperiencehost.exe', 'shellexperiencehost.exe', 'textinputhost.exe',
+               'runtimebroker.exe', 'msmpeng.exe', 'nissrv.exe', 'securityhealthservice.exe', 'spoolsv.exe',
+               'wudfhost.exe', 'dllhost.exe', 'conhost.exe', 'taskhostw.exe', 'lockapp.exe', 'python.exe',
+               'pythonw.exe', 'mpdefendercoreservice.exe', 'smartscreen.exe', 'applicationframehost.exe',
+               'wmiprvse.exe', 'searchindexer.exe', 'msedgewebview2.exe'])
+OCULTOS = set(['system idle process', 'idle'])
+
+
+class Procesos:
+    """Junta los procesos por nombre (Chrome abre 30, se muestra uno) y suma procesador y memoria.
+    psutil guarda los objetos entre llamadas, asi que cpu_percent(None) da el uso desde la vez anterior."""
+
+    def __init__(self, psutil):
+        self.ps = psutil
+        self.ncpu = psutil.cpu_count() or 1
+        for p in psutil.process_iter():
+            try:
+                p.cpu_percent(None)
+            except Exception:
+                pass
+
+    def leer(self, cuantos=10):
+        grupos = {}
+        for p in self.ps.process_iter(['name', 'memory_info']):
+            try:
+                nombre = p.info['name'] or ''
+                if not nombre or nombre.lower() in OCULTOS or p.pid in (0, 4):
+                    continue
+                cpu = p.cpu_percent(None) / self.ncpu
+                mem = p.info['memory_info'].rss if p.info['memory_info'] else 0
+            except Exception:
+                continue
+            g = grupos.get(nombre.lower())
+            if g is None:
+                g = grupos[nombre.lower()] = {'name': nombre, 'cpu': 0.0, 'mem': 0, 'n': 0}
+            g['cpu'] += cpu
+            g['mem'] += mem
+            g['n'] += 1
+        lista = list(grupos.values())
+        por_cpu = sorted(lista, key=lambda g: -g['cpu'])[:cuantos]
+        por_mem = sorted(lista, key=lambda g: -g['mem'])[:cuantos]
+        out, vistos = [], set()
+        for g in por_cpu + por_mem:
+            if g['name'] in vistos:
+                continue
+            vistos.add(g['name'])
+            out.append({'name': g['name'], 'label': nombre_lindo(g['name']), 'cpu': round(g['cpu'], 1),
+                        'mem': int(g['mem'] / 1048576), 'n': g['n'], 'sys': g['name'].lower() in SISTEMA})
+        return out
+
+
+NOMBRES = {'msmpeng.exe': 'Antivirus de Windows', 'svchost.exe': 'Servicios de Windows', 'explorer.exe': 'Explorador',
+           'msedgewebview2.exe': 'Edge WebView', 'msedge.exe': 'Edge', 'code.exe': 'VS Code', 'dwm.exe': 'Ventanas de Windows',
+           'searchhost.exe': 'Búsqueda de Windows', 'memory compression': 'Memoria comprimida', 'python.exe': 'Python',
+           'wmiprvse.exe': 'WMI de Windows', 'windowsterminal.exe': 'Terminal', 'steamwebhelper.exe': 'Steam',
+           'discord.exe': 'Discord', 'spotify.exe': 'Spotify', 'obs64.exe': 'OBS', 'csrss.exe': 'Sistema de Windows',
+           'lsass.exe': 'Seguridad de Windows', 'audiodg.exe': 'Audio de Windows', 'node.exe': 'Node.js'}
+
+
+def nombre_lindo(n):
+    """'chrome.exe' -> 'Chrome', 'Code.exe' -> 'Code'"""
+    if n.lower() in NOMBRES:
+        return NOMBRES[n.lower()]
+    base = n[:-4] if n.lower().endswith('.exe') else n
+    return base[:1].upper() + base[1:] if base.islower() else base
+
+
+def cerrar_por_nombre(psutil, nombre, propio_pid):
+    nombre = (nombre or '').strip()
+    if not nombre:
+        return {'ok': False, 'msg': 'Falta el programa'}
+    if nombre.lower() in SISTEMA:
+        return {'ok': False, 'msg': 'No cierro %s (es parte de Windows)' % nombre}
+    n = 0
+    for p in psutil.process_iter(['name']):
+        try:
+            if (p.info['name'] or '').lower() == nombre.lower() and p.pid != propio_pid:
+                p.kill()
+                n += 1
+        except Exception:
+            pass
+    if not n:
+        return {'ok': False, 'msg': 'No encontré %s abierto' % nombre}
+    return {'ok': True, 'msg': 'Cerrado: ' + nombre_lindo(nombre)}

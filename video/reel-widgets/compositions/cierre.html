@@ -1,0 +1,39 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; }
+    #c-ground { position: absolute; inset: 0; background: radial-gradient(ellipse 70% 35% at 50% 36%, rgba(255, 107, 61, 0.22), transparent 70%), #050505; }
+    #c-icon { position: absolute; left: 420px; top: 400px; width: 240px; height: 240px; border-radius: 54px; }
+    #c-word { position: absolute; left: 0; top: 680px; width: 1080px; text-align: center; font-family: "Archivo Black", sans-serif;
+      font-size: 128px; line-height: 1; color: #f4f4f4; letter-spacing: -0.02em; }
+    #c-word .k { display: inline-block; }
+    #c-word .ac { color: var(--accent, #ff6b3d); }
+    #c-tag { position: absolute; left: 0; top: 870px; width: 1080px; text-align: center; font-family: "Inter", sans-serif;
+      font-weight: 700; font-size: 40px; color: #d8d8d8; }
+    #c-facts { position: absolute; left: 0; top: 960px; width: 1080px; display: flex; justify-content: center; gap: 16px; }
+    .f { font-family: "Inter", sans-serif; font-weight: 800; font-size: 36px; padding: 10px 24px 12px; border-radius: 30px;
+      border: 2px solid #333; color: #f4f4f4; background: #121212; }
+    .f.hot { background: var(--accent, #ff6b3d); border-color: var(--accent, #ff6b3d); color: #000; }
+    #c-cta { position: absolute; left: 240px; top: 1100px; width: 600px; height: 130px; border-radius: 65px; background: var(--accent, #ff6b3d);
+      display: flex; align-items: center; justify-content: center; font-family: "Archivo Black", sans-serif; font-size: 52px; color: #000;
+      box-shadow: 0 20px 60px rgba(255, 107, 61, 0.35); }
+  </style>
+  <div id="root" data-composition-id="cierre" data-width="1080" data-height="1920">
+    <div id="c-ground"></div>
+    <img id="c-icon" src="assets/icono.png" alt="Ícono de ReDeck" />
+    <div id="c-word"><span class="k">R</span><span class="k">e</span><span class="k ac">D</span><span class="k ac">e</span><span class="k ac">c</span><span class="k ac">k</span></div>
+    <div id="c-tag">¿Cuál armás vos?</div>
+    <div id="c-facts"><span class="f hot">GRATIS</span><span class="f">Android 5+</span><span class="f">Código abierto</span></div>
+    <div id="c-cta" data-var-text="cta">LINK EN LA BIO</div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#c-ground", { opacity: 0 }, { opacity: 1, duration: 0.22, ease: "power2.out" }, 0);
+    tl.fromTo("#c-icon", { opacity: 0, scale: 1.9, filter: "blur(12px)" }, { opacity: 1, scale: 1, filter: "blur(0px)", duration: 0.2, ease: "power3.in" }, 0);
+    tl.to("#c-icon", { keyframes: [{ scale: 0.94, duration: 0.07 }, { scale: 1, duration: 0.25, ease: "back.out(2)" }] }, 0.2);
+    tl.fromTo("#c-word .k", { opacity: 0.25, filter: "blur(4px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.12, stagger: 0.07, ease: "power2.out" }, 0.38);
+    tl.fromTo("#c-tag", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.2, ease: "power2.out" }, 0.95);
+    tl.fromTo("#c-facts .f", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.25, stagger: 0.07, ease: "expo.out" }, 1.2);
+    tl.fromTo("#c-cta", { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.35, ease: "back.out(1.5)" }, 1.7);
+    window.__timelines["cierre"] = tl;
+  </script>
+</template>

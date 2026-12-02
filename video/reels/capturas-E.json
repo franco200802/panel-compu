@@ -1,0 +1,159 @@
+[
+ {
+  "url": "?tab=tablero",
+  "pasos": [
+   [
+    "post",
+    "/hook/event",
+    {
+     "mode": "end",
+     "session_id": "demo"
+    }
+   ],
+   [
+    "post",
+    "/api/config",
+    {
+     "tablero": []
+    }
+   ],
+   [
+    "wait",
+    3000
+   ],
+   [
+    "click",
+    "#bedit"
+   ],
+   [
+    "wait",
+    600
+   ],
+   [
+    "rect",
+    "r_off",
+    "#be-off"
+   ],
+   [
+    "shot",
+    "editor.png"
+   ],
+   [
+    "click",
+    "[data-a=boarddone]"
+   ]
+  ]
+ },
+ {
+  "url": "?tab=tablero",
+  "pasos": [
+   [
+    "post",
+    "/api/config",
+    {
+     "tablero": [
+      "claude",
+      "codex",
+      "procesos",
+      "rendimiento",
+      "reloj",
+      "agenda"
+     ]
+    }
+   ],
+   [
+    "wait",
+    4500
+   ],
+   [
+    "rect",
+    "r_claude",
+    "[data-w=claude]"
+   ],
+   [
+    "rect",
+    "r_procs",
+    "[data-w=procesos]"
+   ],
+   [
+    "shot",
+    "dev.png"
+   ]
+  ]
+ },
+ {
+  "url": "?tab=tablero",
+  "pasos": [
+   [
+    "post",
+    "/api/config",
+    {
+     "tablero": [
+      "pomodoro",
+      "tareas",
+      "agenda",
+      "reloj",
+      "clima",
+      "musica",
+      "atajos"
+     ]
+    }
+   ],
+   [
+    "wait",
+    4000
+   ],
+   [
+    "click",
+    "[data-w=pomodoro] [data-v=pomo]"
+   ],
+   [
+    "wait",
+    2600
+   ],
+   [
+    "rect",
+    "r_pomo",
+    "[data-w=pomodoro]"
+   ],
+   [
+    "shot",
+    "study.png"
+   ]
+  ]
+ },
+ {
+  "url": "?tab=tablero",
+  "pasos": [
+   [
+    "post",
+    "/api/config",
+    {
+     "tablero": [
+      "gpu",
+      "red",
+      "volumen",
+      "cpu",
+      "ram",
+      "discos",
+      "apps",
+      "atajos"
+     ]
+    }
+   ],
+   [
+    "wait",
+    4500
+   ],
+   [
+    "rect",
+    "r_gpu",
+    "[data-w=gpu]"
+   ],
+   [
+    "shot",
+    "gamer.png"
+   ]
+  ]
+ }
+]

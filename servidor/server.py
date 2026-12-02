@@ -11,6 +11,7 @@ sys.coinit_flags = 0
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import extras
 import spotify as spotify_mod
+import calendario
 from codex_panel import CodexPanel
 from ctypes import wintypes
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
@@ -547,6 +548,7 @@ def stats_thread():
         'disk_act': r'\PhysicalDisk(_Total)\% Disk Time',
     })
     temp = extras.AmdTemp()
+    procs = extras.Procesos(psutil)
     psutil.cpu_percent(None)
     last = psutil.net_io_counters()
     lt = time.time()
@@ -596,6 +598,11 @@ def stats_thread():
                 push_hist(k, STATS.get(k))
         except Exception as e:
             log('stats:', repr(e))
+        if n_disks % 2 == 0:   # cada 4 segundos: recorrer todos los procesos cuesta un poco
+            try:
+                STATS['procs'] = procs.leer()
+            except Exception as e:
+                log('procesos:', repr(e))
 
 
 # ----------------------------------------------------------------- clima (open-meteo, sin clave)
@@ -1644,6 +1651,9 @@ def do_action(b):
         return dict(foreground_info(), ok=True)
     if a == 'kill':
         return kill_pid(v)
+    if a == 'killname':
+        import psutil
+        return extras.cerrar_por_nombre(psutil, v, os.getpid())
     if a == 'screenshot':
         p = screenshot()
         return {'ok': True, 'msg': 'Guardada en ' + p}
@@ -2057,6 +2067,25 @@ class H(BaseHTTPRequestHandler):
             if len(cid) != 32:
                 return {'ok': False, 'msg': 'Ese Client ID no parece valido (son 32 letras y numeros)'}
             CFG['spotify_client_id'] = cid
+        if 'calendario' in b:
+            raw = str(b.get('calendario') or '').strip()
+            if raw:
+                u = calendario.normalizar_url(raw)
+                if not u:
+                    return {'ok': False, 'msg': 'Ese enlace no parece de un calendario (tiene que empezar con https://)'}
+                CFG['calendarios'] = [u]
+            else:
+                CFG['calendarios'] = []
+            save_config(CFG)
+            AGENDA.refrescar()
+            return {'ok': True, 'msg': 'Calendario guardado' if raw else 'Calendario quitado'}
+        if 'tablero' in b:
+            t = b.get('tablero')
+            if not isinstance(t, list):
+                return {'ok': False, 'msg': 'Tablero inválido'}
+            CFG['tablero'] = [str(x)[:20] for x in t if isinstance(x, str) and re.match(r'^[a-z0-9_]+$', x)][:16]
+            save_config(CFG)
+            return {'ok': True}
         if b.get('ciudad'):
             g = geocode(b['ciudad'])
             if not g:
@@ -2107,6 +2136,8 @@ class H(BaseHTTPRequestHandler):
             'apps': [a['nombre'] for a in CFG.get('apps', [])],
             'sitios': [s['nombre'] for s in CFG.get('sitios', [])],
             'ciudad': CFG.get('ciudad', ''),
+            'agenda': AGENDA.state(),
+            'tablero': CFG.get('tablero'),
             'pc': os.environ.get('COMPUTERNAME', 'PC'),
             'ui': ui_version(),
             'gamepad': GAMEPAD.state(),
@@ -2118,6 +2149,7 @@ class H(BaseHTTPRequestHandler):
 NOTIFS = extras.Notifications(log)
 NOTES = extras.Notes(os.path.join(BASE, 'notas.json'))
 SPOTIFY = spotify_mod.Spotify(BASE, CFG, log)
+AGENDA = calendario.Agenda(CFG, log)
 CODEX = CodexPanel(BASE, CFG, log, notify_pending=notify_codex_desktop)
 
 
@@ -2153,6 +2185,7 @@ def main():
     NOTIFS.start()
     LIVE.start()
     GAMEPAD.start()
+    AGENDA.start()
     threading.Thread(target=SPOTIFY.run, args=(MEDIA,), daemon=True).start()
     for t in (media_thread, stats_thread, weather_thread, ping_thread):
         threading.Thread(target=t, daemon=True).start()

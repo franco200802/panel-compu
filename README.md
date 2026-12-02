@@ -24,13 +24,14 @@ El celu y la compu se hablan por el Wi-Fi de tu casa. Nada sale a internet, salv
 | Pestaña | Qué hace |
 |---|---|
 | **Inicio** | Reloj, clima, lo que está sonando, accesos rápidos y los últimos avisos de Windows |
+| **Tablero** | **Armalo a tu gusto con 20 widgets**: reloj, música, plan de Claude y de Codex, rendimiento, lo que más consume, agenda, clima, volumen, tareas, pomodoro, atajos y más. Tocá **Editar** para sumar, sacar y ordenar; queda guardado en la compu |
 | **Música** | Tapa del disco, **siguiente canción de la fila**, controles, volumen general, **volumen por programa** y **cambiar la salida de sonido** (auriculares, parlantes, HDMI) |
 | **IA** | **Claude Code** y **Codex**, con sesiones en vivo, pedidos escritos o dictados, modelo y esfuerzo, uso del plan, permisos, preguntas y revisión de planes. Claude también tiene `/remote-control`. |
 | **Pantalla** | Tu pantalla en vivo (hasta 25 cuadros por segundo), que **funciona como pantalla táctil**: tocar = clic, mantener = clic derecho, arrastrar = arrastrar, dos dedos = scroll. Además: escribir o dictar texto en la compu, Enter/Borrar/Esc y scroll |
 | **Compu** | Abrir programas y páginas, cerrar un programa trabado, capturas, bloquear, suspender, apagar |
 | **Atajos** | 42 atajos de teclado: copiar, pegar, Alt+Tab, pestañas, flechas, etc. |
-| **Sistema** | Procesador, memoria, placa de video (con temperatura si es AMD), internet, ping y discos, con gráficos |
-| **Notas** | Notas y tareas que se guardan en la compu, **dictado por voz** y pomodoro |
+| **Sistema** | Procesador, memoria, placa de video (con temperatura si es AMD), internet, ping y discos, con gráficos. **Lo que más consume**: los programas ordenados por procesador o memoria, y un botón para cerrarlos (lo que es de Windows no se puede cerrar) |
+| **Notas** | Notas y tareas que se guardan en la compu, **dictado por voz**, **agenda** (Google Calendar, Outlook o iCloud) y pomodoro |
 
 Además vibra cuando Claude te necesita o termina, y muestra en el celu las notificaciones de Windows (WhatsApp, Discord, etc.). También tiene un modo reloj nocturno.
 
@@ -136,6 +137,18 @@ Windows solo informa la canción actual. Para ver la que sigue en la fila, el pa
 
 El panel solo pide permiso para **leer** lo que estás escuchando. No puede cambiar nada de tu cuenta.
 
+## Agenda (opcional)
+
+El panel muestra tus próximos eventos (14 días) en la pestaña **Notas**, en el widget **Agenda** del tablero y en el reloj ("Próximo · en 15 min"). Lee el calendario con un enlace iCal, sin pedir permiso a tu cuenta:
+
+- **Google Calendar:** en la compu, Configuración → elegí tu calendario → **Dirección secreta en formato iCal**.
+- **Outlook:** Configuración → Calendario → Calendarios compartidos → **Publicar un calendario** → enlace ICS.
+- **iCloud:** compartí el calendario como **Calendario público** y copiá el enlace (`webcal://` también sirve).
+
+Pegalo en el panel, en el engranaje ⚙ → **Calendario** → Guardar. Se actualiza cada 10 minutos. Para quitarlo, guardá el campo vacío.
+
+> El enlace secreto deja ver tu calendario a quien lo tenga: queda guardado solo en `servidor/config.json`, en tu compu.
+
 ## Configuración
 
 `servidor/config.json` se crea solo la primera vez:
@@ -148,6 +161,8 @@ El panel solo pide permiso para **leer** lo que estás escuchando. No puede camb
 | `sitios` | Las 6 páginas de la pestaña Compu |
 | `claude_espera_segundos` | Cuánto espera un permiso de Claude antes de preguntar en la compu |
 | `spotify_client_id` | Ver la sección de Spotify |
+| `calendarios` | El enlace iCal de la agenda (se carga desde el panel) |
+| `tablero` | Los widgets del Tablero, en orden (se arma desde el panel con **Editar**) |
 
 La ciudad del clima se cambia desde el panel, en el engranaje ⚙.
 
@@ -177,6 +192,7 @@ cd android
   - Revisá que el firewall de Windows deje pasar a Python.
 - **No aparece la canción:** el panel lee lo que Windows muestra en los controles multimedia. Spotify, Chrome (YouTube) y la mayoría de los reproductores lo informan.
 - **No hay temperatura del procesador:** Windows no la da sin programas extra. La de la placa de video sí aparece en placas AMD.
+- **La agenda no aparece:** el enlace tiene que ser el iCal (termina en `.ics` o empieza con `webcal://`), no el de la página del calendario. Si el calendario usa una zona horaria con cambio de horario, sumá `tzdata` (`pip install -r requirements.txt` ya lo instala).
 - **Errores:** quedan anotados en `servidor/panel.log` y `servidor/crash.log`. Si el servidor se cae, se vuelve a levantar solo.
 
 ## Créditos

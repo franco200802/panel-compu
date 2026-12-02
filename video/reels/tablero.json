@@ -1,0 +1,83 @@
+{
+ "id": "reel-tablero",
+ "voz": "voz/A-tablero.mp3",
+ "transcripcion": "voz/tx-A-tablero/transcript.json",
+ "capturas": "capturas/A",
+ "frases": [
+  "¡Tu celu viejo ahora es un tablero!",
+  "Lo armás a tu gusto: hay veinte widgets.",
+  "¿La compu anda lenta? Ves qué la traba, y lo cerrás desde el celu.",
+  "Tu agenda, siempre a la vista.",
+  "Y cuánto te queda del plan de Claude Code.",
+  "Es gratis. ¡Link en la bio!"
+ ],
+ "beats": [
+  {
+   "titulo": [
+    "TU CELU VIEJO",
+    "AHORA ES UN",
+    "*TABLERO*"
+   ],
+   "pantalla": "tablero.png",
+   "cam_inicio": "r_rend",
+   "zoom": 1.8,
+   "cam": "full",
+   "cam_en": 3
+  },
+  {
+   "titulo": [
+    "ARMALO",
+    "A TU *GUSTO*"
+   ],
+   "pantalla": "tablero.png",
+   "cam": "full",
+   "toques": [
+    {
+     "en": 1,
+     "rect": "r_edit",
+     "pantalla": "editor.png",
+     "iris": true
+    },
+    {
+     "en": 7,
+     "rect": "r_listo",
+     "pantalla": "procs.png"
+    }
+   ]
+  },
+  {
+   "titulo": [
+    "¿LA COMPU",
+    "ANDA *LENTA*?"
+   ],
+   "pantalla": "procs.png",
+   "cam": "r_procs",
+   "toques": [
+    {
+     "en": 10,
+     "rect": "r_kill",
+     "pantalla": "armed.png"
+    }
+   ]
+  },
+  {
+   "titulo": [
+    "TU AGENDA,",
+    "A LA *VISTA*"
+   ],
+   "pantalla": "armed.png",
+   "cam": "r_agenda"
+  },
+  {
+   "titulo": [
+    "TU PLAN DE",
+    "*CLAUDE CODE*"
+   ],
+   "pantalla": "armed.png",
+   "cam": "r_claude"
+  }
+ ],
+ "cierre": {
+  "tag": "Tu celu viejo, panel de tu compu"
+ }
+}

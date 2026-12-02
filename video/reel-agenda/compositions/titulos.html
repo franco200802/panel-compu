@@ -1,0 +1,33 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; }
+    /* Títulos arriba del celu (zona segura: debajo de 245 px) */
+    .tt { position: absolute; left: 0; top: 245px; width: 1080px; height: 370px; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; text-align: center; font-family: "Archivo Black", sans-serif;
+      color: #f4f4f4; line-height: 1.04; letter-spacing: -0.01em; }
+    .tt .l { display: block; white-space: nowrap; }
+    .tt .w { display: inline-block; }
+    .tt .ac { color: var(--accent, #ff6b3d); }
+  </style>
+  <div id="root" data-composition-id="titulos" data-width="1080" data-height="1920">
+    <div id="t0" class="tt clip" data-start="0.000" data-duration="1.640"><div id="t0-in"><span class="l" style="font-size:76px"><span class="w">¿SE</span> <span class="w">TE</span> <span class="w">PASAN</span></span><span class="l" style="font-size:76px"><span class="w">LAS</span> <span class="w ac">REUNIONES?</span></span></div></div>
+    <div id="t1" class="tt clip" data-start="1.640" data-duration="2.320"><div id="t1-in"><span class="l" style="font-size:67px"><span class="w">PEGÁS</span> <span class="w">EL</span> <span class="w">LINK</span></span><span class="l" style="font-size:67px"><span class="w">DE</span> <span class="w">TU</span> <span class="w ac">CALENDARIO</span></span></div></div>
+    <div id="t2" class="tt clip" data-start="3.960" data-duration="2.400"><div id="t2-in"><span class="l" style="font-size:76px"><span class="w">TU</span> <span class="w">AGENDA,</span></span><span class="l" style="font-size:76px"><span class="w ac">SIEMPRE</span> <span class="w">A</span> <span class="w">MANO</span></span></div></div>
+    <div id="t3" class="tt clip" data-start="6.360" data-duration="2.240"><div id="t3-in"><span class="l" style="font-size:89px"><span class="w">TE</span> <span class="w">DICE</span></span><span class="l" style="font-size:89px"><span class="w">CUÁNTO</span> <span class="w ac">FALTA</span></span></div></div>
+    <div id="t4" class="tt clip" data-start="8.600" data-duration="2.700"><div id="t4-in"><span class="l" style="font-size:71px"><span class="w">GOOGLE,</span> <span class="w">OUTLOOK</span></span><span class="l" style="font-size:71px"><span class="w">O</span> <span class="w ac">ICLOUD</span></span></div></div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.set("#t0-in", { opacity: 1, filter: "blur(0px)" }, 0);
+    tl.fromTo("#t0-in", { opacity: 1, filter: "blur(0px)" }, { opacity: 0, filter: "blur(8px)", duration: 0.16, ease: "power2.in", immediateRender: false }, 1.460);
+    tl.fromTo("#t1 .w", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.14, stagger: 0.08, ease: "power2.out" }, 1.660);
+    tl.fromTo("#t1-in", { opacity: 1, filter: "blur(0px)" }, { opacity: 0, filter: "blur(8px)", duration: 0.16, ease: "power2.in", immediateRender: false }, 3.780);
+    tl.fromTo("#t2 .w", { opacity: 0.18 }, { opacity: 1, duration: 0.1, stagger: 0.09, ease: "none" }, 3.980);
+    tl.fromTo("#t2-in", { opacity: 1, filter: "blur(0px)" }, { opacity: 0, filter: "blur(8px)", duration: 0.16, ease: "power2.in", immediateRender: false }, 6.180);
+    tl.fromTo("#t3-in", { opacity: 0, filter: "blur(10px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.2, ease: "power2.out" }, 6.400);
+    tl.fromTo("#t3-in", { opacity: 1, filter: "blur(0px)" }, { opacity: 0, filter: "blur(8px)", duration: 0.16, ease: "power2.in", immediateRender: false }, 8.420);
+    tl.fromTo("#t4 .w", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.14, stagger: 0.08, ease: "power2.out" }, 8.620);
+    tl.fromTo("#t4-in", { opacity: 1, filter: "blur(0px)" }, { opacity: 0, filter: "blur(8px)", duration: 0.16, ease: "power2.in", immediateRender: false }, 11.120);
+    window.__timelines["titulos"] = tl;
+  </script>
+</template>

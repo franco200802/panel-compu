@@ -145,8 +145,50 @@ textarea { resize: none; }
 #p-atajos { grid-template-columns: repeat(6, 1fr); grid-template-rows: repeat(7, 1fr); }
 .k1 { border-left: 3px solid var(--ac); } .k2 { border-left: 3px solid #ffa64d; } .k3 { border-left: 3px solid #d0d0d0; } .k4 { border-left: 3px solid #8a3418; }
 
+/* TABLERO (widgets a eleccion) */
+#p-tablero { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: calc(50% - 3px); grid-auto-flow: row dense; overflow-y: auto; align-content: start; }
+#p-tablero .card.w2 { grid-column: span 2; }
+#bedit { display: none; position: absolute; right: 10px; bottom: 10px; z-index: 6; height: 34px; padding: 0 12px; gap: 6px; font-size: 13px; background: rgba(27,27,27,.88); border-color: #3a3a3a; border-radius: 17px; }
+body.on-tablero #bedit { display: flex; }
+.wclock { font-size: 56px; font-weight: 800; line-height: 1; letter-spacing: -2px; }
+.wnext { margin-top: auto; font-size: 13px; line-height: 1.35; }
+.rings { display: flex; gap: 6px; flex: 1; min-height: 0; align-items: stretch; }
+.rings > div { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; min-height: 0; }
+.ring { position: relative; flex: 1; min-height: 0; width: 100%; display: flex; align-items: center; justify-content: center; }
+.ring svg { height: 100%; width: 100%; max-height: 132px; }
+.ring .rv { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 800; font-size: 22px; line-height: 1.05; }
+.ring .rv small { font-size: 10px; color: var(--mut); font-weight: 400; margin-top: 2px; }
+.rlbl { font-size: 11px; color: var(--mut2); margin-top: 3px; max-width: 100%; }
+.wg { display: grid; gap: 6px; flex: 1; min-height: 0; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; }
+.wg .btn { font-size: 13px; }
+.proc { display: flex; align-items: center; gap: 8px; padding: 4px 0; border-bottom: 1px solid #1d1d1d; font-size: 13px; min-height: 30px; }
+.proc:last-child { border-bottom: 0; }
+.proc .pn { flex: 1; min-width: 0; }
+.proc .pv { flex: 0 0 auto; width: 54px; text-align: right; color: var(--mut2); font-variant-numeric: tabular-nums; }
+.proc .pv.ac { color: var(--ac); font-weight: 700; }
+.proc .pk { flex: 0 0 auto; width: 70px; height: 26px; font-size: 11px; border-radius: 8px; display: flex; align-items: center; justify-content: center; background: #220c08; border: 1px solid #6b2214; color: var(--ac2); }
+.proc .pk.off { background: none; border-color: #222; color: #555; }
+.proc .pk.warn { background: var(--red); border-color: var(--red); color: #000; font-weight: 700; }
+.psort { cursor: pointer; padding: 2px 6px; border: 1px solid #3a1a10; border-radius: 7px; }
+.evd { font-size: 10px; color: var(--mut); text-transform: uppercase; letter-spacing: 1px; margin: 6px 0 2px; }
+.evd:first-child { margin-top: 0; }
+.evt { display: flex; gap: 8px; align-items: baseline; padding: 3px 0; font-size: 13px; }
+.evt .et { flex: 0 0 auto; width: 44px; color: var(--ac); font-weight: 700; font-variant-numeric: tabular-nums; font-size: 12px; }
+.evt .et.all { font-size: 10px; font-weight: 400; color: var(--mut2); }
+.evt.on { background: var(--acd); border-radius: 6px; padding: 3px 4px; margin: 0 -4px; }
+#boardedit .sheet > * { flex: 0 0 auto; }
+.berow { background: #151515; border: 1px solid #262626; border-radius: 10px; padding: 4px 4px 4px 12px; }
+.berow .btn { width: 44px; height: 34px; flex: 0 0 auto; }
+.berow .btn.red { width: 76px; }
+
 /* SISTEMA */
-#p-sistema { grid-template-columns: repeat(3, 1fr); grid-template-rows: 1fr 1fr; }
+#p-sistema { grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.75fr); grid-template-rows: 1fr 1fr; }
+#s-proccard { grid-column: 4; grid-row: 1 / span 2; }
+/* en Sistema la tarjeta es angosta: columnas más compactas y sin el "×N" para que entre el nombre */
+#s-procs .proc { gap: 6px; }
+#s-procs .proc > .small { display: none; }
+#s-procs .proc .pv { width: 46px; }
+#s-procs .proc .pk { width: 60px; }
 .big { font-size: 34px; font-weight: 800; line-height: 1; }
 .spark { flex: 1; min-height: 24px; width: 100%; margin-top: 6px; }
 
@@ -195,7 +237,7 @@ body.scrfull #main { top: 0; }
 #scrctl .btn { height: 38px; flex: 0 0 auto; font-size: 13px; }
 
 /* NOTAS */
-#p-notas { grid-template-columns: 1.2fr 1fr 1fr; }
+#p-notas { grid-template-columns: 1.1fr 1fr 1fr 1fr; }
 #notetxt { flex: 1; min-height: 0; font-size: 15px; line-height: 1.4; }
 .todo { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid #1d1d1d; font-size: 14px; }
 .todo .ck { width: 24px; height: 24px; border-radius: 7px; border: 2px solid #444; flex: 0 0 auto; display: flex; align-items: center; justify-content: center; color: #000; font-weight: 900; }
@@ -255,6 +297,7 @@ body.scrfull #main { top: 0; }
 <div id="top">
   <div id="tabs" role="navigation" aria-label="Pestañas del panel">
     <button type="button" class="tab on" data-a="tab" data-v="inicio" aria-current="page">Inicio</button>
+    <button type="button" class="tab" data-a="tab" data-v="tablero">Tablero</button>
     <button type="button" class="tab" data-a="tab" data-v="musica">M&uacute;sica</button>
     <button type="button" class="tab" data-a="tab" data-v="ia">IA<span class="dot" id="cdot" aria-hidden="true"></span></button>
     <button type="button" class="tab" data-a="tab" data-v="pantalla">Pantalla</button>
@@ -314,6 +357,11 @@ body.scrfull #main { top: 0; }
     <div id="homenotifs" class="scroll small mut">Sin avisos nuevos</div>
   </div>
 </div>
+
+<!-- ================= TABLERO ================= -->
+<!-- Los widgets se arman desde el script (WIDGETS) segun la lista guardada en la compu (config "tablero"). -->
+<div class="page" id="p-tablero"></div>
+<button type="button" class="btn" id="bedit" data-a="boardedit">&#9998; <span>Editar</span></button>
 
 <!-- ================= MUSICA ================= -->
 <div class="page" id="p-musica">
@@ -502,6 +550,7 @@ body.scrfull #main { top: 0; }
 <div class="page" id="p-sistema">
   <div class="card"><div class="h">Procesador <b id="s-cpuname"></b></div><div class="big" id="s-cpu">-</div><svg class="spark" id="sp-cpu" preserveAspectRatio="none" viewBox="0 0 59 100"></svg></div>
   <div class="card"><div class="h">Memoria <b id="s-ramtxt"></b></div><div class="big" id="s-ram">-</div><svg class="spark" id="sp-ram" preserveAspectRatio="none" viewBox="0 0 59 100"></svg></div>
+  <div class="card" id="s-proccard"><div class="h">Lo que m&aacute;s consume <b class="psort" data-a="procsort" id="s-psort">por CPU</b></div><div id="s-procs" class="scroll"></div></div>
   <div class="card"><div class="h">Placa de video <b id="s-gpuname"></b></div><div class="row" style="align-items:baseline;gap:14px"><span class="big" id="s-gpu">-</span><span id="s-gputemp" style="font-size:22px;font-weight:800" class="ac"></span><span class="small mut" id="s-vram"></span></div><svg class="spark" id="sp-gpu" preserveAspectRatio="none" viewBox="0 0 59 100"></svg></div>
   <div class="card"><div class="h">Internet <b id="s-ping"></b></div><div class="row small" style="gap:14px"><span>&darr; <b id="s-down" style="font-size:20px">-</b></span><span>&uarr; <b id="s-up" style="font-size:20px">-</b></span></div><svg class="spark" id="sp-net" preserveAspectRatio="none" viewBox="0 0 59 100"></svg></div>
   <div class="card"><div class="h">Discos <b id="s-diskact"></b></div><div id="s-disks" class="scroll small"></div></div>
@@ -515,6 +564,10 @@ body.scrfull #main { top: 0; }
     <div class="h">Tareas <b data-a="cleardone" style="padding:2px 4px">Borrar hechas</b></div>
     <div class="row" style="flex:0 0 auto"><input type="text" id="todoin" maxlength="200" aria-label="Nueva tarea" placeholder="Nueva tarea"><button type="button" class="btn voice" aria-label="Dictar tarea" style="width:46px;height:38px;flex:0 0 auto;font-size:20px" data-a="voice" data-v="todo">&#127908;</button><button type="button" class="btn pri" aria-label="Agregar tarea" style="width:46px;height:38px;flex:0 0 auto;font-size:22px" data-a="todoadd">+</button></div>
     <div class="scroll" id="todos" data-notr style="margin-top:6px"></div>
+  </div>
+  <div class="card">
+    <div class="h">Agenda</div>
+    <div class="scroll" id="n-agenda"></div>
   </div>
   <div class="card" style="gap:6px">
     <div class="h">Pomodoro y temporizador <b id="pomocount"></b></div>
@@ -565,14 +618,29 @@ body.scrfull #main { top: 0; }
     <div class="row langsel" data-notr style="gap:8px;flex-wrap:wrap"><div class="btn" data-a="lang" data-v="es">Español</div><div class="btn" data-a="lang" data-v="en">English</div><div class="btn" data-a="lang" data-v="pt">Português</div></div>
     <div class="small mut">Ciudad del clima: <b class="ac" id="curcity">-</b></div>
     <div class="row"><input type="text" id="cityin" placeholder="Ej: Buenos Aires"><div class="btn pri" style="width:110px;height:38px;flex:0 0 auto" data-a="city">Guardar</div></div>
+    <div class="small mut"><span>Calendario (enlace iCal / .ics):</span> <b class="ac" id="curcal">-</b></div>
+    <div class="row"><input type="text" id="calin" placeholder="https://calendar.google.com/calendar/ical/.../basic.ics" autocomplete="off"><div class="btn pri" style="width:110px;height:38px;flex:0 0 auto" data-a="calsave">Guardar</div></div>
+    <div class="small mut">En Google Calendar: Configuración → tu calendario → «Dirección secreta en formato iCal». Sirve también Outlook o iCloud. Para quitarlo, guardá el campo vacío.</div>
     <div class="g" style="grid-template-columns:1fr 1fr;grid-auto-rows:44px">
       <div class="btn" data-a="autonight" id="bautonight">Modo reloj autom&aacute;tico</div>
       <div class="btn" data-a="night">Modo reloj ahora</div>
       <div class="btn" data-a="logout">Cambiar PIN</div>
       <div class="btn" data-a="appsetup" id="bappsetup">Cambiar direcci&oacute;n de la compu</div>
       <div class="btn" data-a="padtest">Probar el control &#127918;</div>
+      <div class="btn" data-a="boardedit">Armar el tablero</div>
     </div>
     <div class="small mut">Modo reloj autom&aacute;tico: despu&eacute;s de 5 minutos sin tocar la pantalla muestra un reloj grande y oscuro.</div>
+  </div>
+</div>
+
+<div id="boardedit" class="ovl" role="dialog" aria-label="Armar el tablero">
+  <div class="sheet" style="max-width:900px">
+    <div class="row" style="justify-content:space-between"><b style="font-size:20px">Armar el tablero</b><div class="row"><div class="btn" style="width:150px;height:38px" data-a="boardreset">Volver al original</div><div class="btn pri" style="width:90px;height:38px" data-a="boarddone">Listo</div></div></div>
+    <div class="small mut">Tocá un widget para sumarlo o sacarlo. Con las flechas cambiás el orden. Se guarda en la compu.</div>
+    <div class="small mut2">En el tablero</div>
+    <div id="be-on" class="col"></div>
+    <div class="small mut2">Para sumar</div>
+    <div id="be-off" class="g" style="grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:44px"></div>
   </div>
 </div>
 
@@ -843,11 +911,36 @@ body.scrfull #main { top: 0; }
     'Lluvia fuerte': ['Heavy rain', 'Chuva forte'], 'Lluvia helada': ['Freezing rain', 'Chuva congelante'], 'Nieve debil': ['Light snow', 'Neve fraca'],
     'Nieve': ['Snow', 'Neve'], 'Nieve fuerte': ['Heavy snow', 'Neve forte'], 'Granizo fino': ['Snow grains', 'Granizo fino'],
     'Chaparrones': ['Showers', 'Pancadas de chuva'], 'Chaparrones fuertes': ['Heavy showers', 'Pancadas fortes'], 'Nevadas': ['Snow showers', 'Nevascas'],
-    'Nevadas fuertes': ['Heavy snow showers', 'Nevascas fortes'], 'Tormenta': ['Thunderstorm', 'Tempestade'], 'Tormenta con granizo': ['Thunderstorm with hail', 'Tempestade com granizo']
+    'Nevadas fuertes': ['Heavy snow showers', 'Nevascas fortes'], 'Tormenta': ['Thunderstorm', 'Tempestade'], 'Tormenta con granizo': ['Thunderstorm with hail', 'Tempestade com granizo'],
+    // tablero de widgets, procesos y agenda
+    'Tablero': ['Board', 'Painel'], 'Editar': ['Edit', 'Editar'], 'Armar el tablero': ['Build your board', 'Montar o painel'],
+    'Volver al original': ['Reset to default', 'Voltar ao original'], 'En el tablero': ['On the board', 'No painel'], 'Para sumar': ['Add more', 'Para adicionar'],
+    'Sacar': ['Remove', 'Remover'], 'ancho': ['wide', 'largo'],
+    'Tocá un widget para sumarlo o sacarlo. Con las flechas cambiás el orden. Se guarda en la compu.': ['Tap a widget to add or remove it. Use the arrows to reorder. It is saved on the PC.', 'Toque um widget para adicionar ou remover. Use as setas para mudar a ordem. Fica salvo no PC.'],
+    'Reloj': ['Clock', 'Relógio'], 'Rendimiento': ['Performance', 'Desempenho'], 'Agenda': ['Calendar', 'Agenda'], 'Programas': ['Apps', 'Programas'],
+    'Sitios': ['Sites', 'Sites'], 'Volumen': ['Volume', 'Volume'], 'Atajos rápidos': ['Quick shortcuts', 'Atalhos rápidos'], 'Sonido': ['Sound', 'Som'],
+    'Lo que más consume': ['Top processes', 'O que mais consome'], 'por CPU': ['by CPU', 'por CPU'], 'por memoria': ['by memory', 'por memória'],
+    '¿Seguro?': ['Sure?', 'Certeza?'], 'Hoy': ['Today', 'Hoje'], 'Mañana': ['Tomorrow', 'Amanhã'], 'Todo el día': ['All day', 'Dia todo'],
+    'ahora': ['now', 'agora'], 'Próximo': ['Next', 'Próximo'], 'Sin datos': ['No data', 'Sem dados'], 'conectado': ['connected', 'conectado'],
+    'Plan de Claude': ['Claude plan', 'Plano do Claude'], 'Plan de Codex': ['Codex plan', 'Plano do Codex'],
+    'Nada en los próximos 14 días': ['Nothing in the next 14 days', 'Nada nos próximos 14 dias'],
+    'Conectá tu calendario en Ajustes (⚙) para ver tu agenda acá.': ['Connect your calendar in Settings (⚙) to see it here.', 'Conecte sua agenda em Ajustes (⚙) para vê-la aqui.'],
+    'Calendario (enlace iCal / .ics):': ['Calendar (iCal / .ics link):', 'Agenda (link iCal / .ics):'],
+    'En Google Calendar: Configuración → tu calendario → «Dirección secreta en formato iCal». Sirve también Outlook o iCloud. Para quitarlo, guardá el campo vacío.': ['In Google Calendar: Settings → your calendar → “Secret address in iCal format”. Outlook and iCloud work too. To remove it, save the field empty.', 'No Google Agenda: Configurações → sua agenda → “Endereço secreto no formato iCal”. Outlook e iCloud também servem. Para remover, salve o campo vazio.'],
+    'Calendario guardado': ['Calendar saved', 'Agenda salva'], 'Calendario quitado': ['Calendar removed', 'Agenda removida'],
+    'Ese enlace no parece de un calendario (tiene que empezar con https://)': ['That link doesn’t look like a calendar (it must start with https://)', 'Esse link não parece de uma agenda (precisa começar com https://)'],
+    'Antivirus de Windows': ['Windows antivirus', 'Antivírus do Windows'], 'Servicios de Windows': ['Windows services', 'Serviços do Windows'],
+    'Explorador': ['Explorer', 'Explorador'], 'Ventanas de Windows': ['Windows desktop manager', 'Janelas do Windows'],
+    'Búsqueda de Windows': ['Windows search', 'Pesquisa do Windows'], 'Memoria comprimida': ['Memory compression', 'Memória comprimida'],
+    'WMI de Windows': ['Windows WMI', 'WMI do Windows'], 'Sistema de Windows': ['Windows system', 'Sistema do Windows'],
+    'Seguridad de Windows': ['Windows security', 'Segurança do Windows'], 'Audio de Windows': ['Windows audio', 'Áudio do Windows']
   };
   // frases con números o nombres: [patrón, inglés, portugués] ($1, $2... se reemplazan)
   var P = [
     [/^Conectado a (.+)$/, 'Connected to $1', 'Conectado a $1'],
+    [/^en (\d+) min$/, 'in $1 min', 'em $1 min'],
+    [/^No pude leer el calendario: (.+)$/, 'Couldn’t read the calendar: $1', 'Não consegui ler a agenda: $1'],
+    [/^No encontré (.+) abierto$/, '$1 isn’t running', 'Não encontrei $1 aberto'],
     [/^Volumen (\d+)%$/, 'Volume $1%', 'Volume $1%'],
     [/^Volumen de (.+)$/, '$1 volume', 'Volume de $1'],
     [/^se renueva en (.+)$/, 'resets in $1', 'renova em $1'],
@@ -1114,7 +1207,29 @@ body.scrfull #main { top: 0; }
     appmute: function (v, b) { act('appmute', b.getAttribute('data-on') === '1' ? 0 : 1, { app: v }); },
     devlist: function () { renderDevs(); $('devs').classList.add('on'); },
     setdev: function (v) { $('devs').classList.remove('on'); act('setdev', v); },
-    closeovl: function () { $('devs').classList.remove('on'); $('settings').classList.remove('on'); },
+    closeovl: function () { $('devs').classList.remove('on'); $('settings').classList.remove('on'); $('boardedit').classList.remove('on'); },
+    killname: function (v) {
+      if (killArm && killArm.name === v && killArm.until > now()) { killArm = null; renderProcs(); act('killname', v); return; }
+      killArm = { name: v, until: now() + 4000 }; renderProcs(); setTimeout(renderProcs, 4100);
+    },
+    procsort: function () { prefs.procsort = prefs.procsort === 'mem' ? 'cpu' : 'mem'; savePrefs(); renderProcs(); },
+    calsave: function () {
+      var u = $('calin').value.trim();
+      api('POST', '/api/config', { calendario: u }, function (st, d) {
+        toast(d && d.msg ? d.msg : 'No llegué a la compu');
+        if (d && d.ok) $('calin').value = '';
+        poll(true);
+      });
+    },
+    boardedit: function () { $('settings').classList.remove('on'); boardDraft = boardList().slice(); renderEditor(); $('boardedit').classList.add('on'); },
+    boarddone: function () { $('boardedit').classList.remove('on'); showTab('tablero'); },
+    boardreset: function () { boardDraft = BOARD_DEF.slice(); saveBoard(); },
+    betoggle: function (v) { var i = boardDraft.indexOf(v); if (i >= 0) boardDraft.splice(i, 1); else boardDraft.push(v); saveBoard(); },
+    bemove: function (v) {
+      var p = v.split(':'), i = boardDraft.indexOf(p[0]), j = i + parseInt(p[1], 10);
+      if (i < 0 || j < 0 || j >= boardDraft.length) return;
+      boardDraft.splice(i, 1); boardDraft.splice(j, 0, p[0]); saveBoard();
+    },
     settings: function () { $('settings').classList.add('on'); },
     fginfo: function (v, b) {
       if (killPid) { var pid = killPid; killPid = null; clearTimeout(killT); b.innerHTML = 'Cerrar trabado'; b.classList.remove('warn'); act('kill', pid); return; }
@@ -1242,6 +1357,8 @@ body.scrfull #main { top: 0; }
     var pages = document.querySelectorAll('.page');
     for (var j = 0; j < pages.length; j++) setC(pages[j], 'on', pages[j].id === 'p-' + v);
     prefs.tab = v; savePrefs();
+    setC(document.body, 'on-tablero', v === 'tablero');
+    if (v === 'tablero') renderBoard();
     if (v === 'pantalla') { clearTimeout(scrTimer); scrTimer = setTimeout(scrStart, 50); }
     if (v === 'notas') loadNotes(true);
     if (S && v === 'ia' && prefs.assistant === 'codex') poll(true);
@@ -1263,9 +1380,9 @@ body.scrfull #main { top: 0; }
     var d = new Date(), hm = pad(d.getHours()) + ':' + pad(d.getMinutes());
     txt('clock', hm); txt('tclock', hm); txt('nclock', hm);
     var ds = LANG === 'en' ? DIAS[d.getDay()] + ', ' + MESES[d.getMonth()] + ' ' + d.getDate() : DIAS[d.getDay()] + (LANG === 'pt' ? ', ' : ' ') + d.getDate() + ' de ' + MESES[d.getMonth()];
-    txt('date', ds); txt('ndate', ds);
+    txt('date', ds); txt('ndate', ds); txt('w-clock', hm); txt('w-date', ds);
     setC($('conn'), 'off', now() - lastOk > 6000);
-    tickMedia(); tickTimer(); checkIdle(); tickPad(); if (S) { renderUsage(); renderOverlayTime(); }
+    tickMedia(); tickTimer(); checkIdle(); tickPad(); boardTick(); if (S) { renderUsage(); renderOverlayTime(); }
   }
 
   // ---------- estado
@@ -1328,7 +1445,11 @@ body.scrfull #main { top: 0; }
     renderOverlay();
     renderNotifs();
     txt('curcity', S.ciudad || 'sin configurar');
+    txt('curcal', S.agenda && S.agenda.configurado ? 'conectado' : 'sin configurar');
+    renderProcs();
+    html('n-agenda', agendaHTML(20));
     if (S.notes_rev !== lastNotes) loadNotes(false);
+    renderBoard();
     firstRender = false;
   }
 
@@ -1735,6 +1856,246 @@ body.scrfull #main { top: 0; }
     }
   }
 
+  // ---------- procesos: lo que mas consume (pestaña Sistema y widget)
+  var killArm = null;
+  function fmtMem(mb) { return mb >= 1024 ? (mb / 1024).toFixed(1) + ' GB' : mb + ' MB'; }
+  function procsHTML(max) {
+    var ps = ((S && S.stats.procs) || []).slice(), byMem = prefs.procsort === 'mem', h = '';
+    if (!ps.length) return '<div class="small mut">Cargando...</div>';
+    ps.sort(function (a, b) { return byMem ? b.mem - a.mem : (b.cpu - a.cpu) || (b.mem - a.mem); });
+    ps.slice(0, max).forEach(function (p) {
+      var armed = killArm && killArm.name === p.name && killArm.until > now();
+      h += '<div class="proc"><span class="pn ell">' + esc(p.label) + '</span>' + (p.n > 1 ? '<span class="small mut">&times;' + p.n + '</span>' : '') +
+        '<span class="pv' + (byMem ? '' : ' ac') + '">' + p.cpu.toFixed(1) + '%</span><span class="pv' + (byMem ? ' ac' : '') + '">' + fmtMem(p.mem) + '</span>' +
+        (p.sys ? '<span class="pk off">Windows</span>'
+          : '<span class="pk' + (armed ? ' warn' : '') + '" data-a="killname" data-v="' + esc(p.name) + '">' + (armed ? '¿Seguro?' : 'Cerrar') + '</span>') + '</div>';
+    });
+    return h;
+  }
+  function renderProcs() {
+    var lbl = prefs.procsort === 'mem' ? 'por memoria' : 'por CPU';
+    txt('s-psort', lbl); txt('w-psort', lbl);
+    html('s-procs', procsHTML(14)); html('w-procs', procsHTML(10));
+  }
+
+  // ---------- agenda (calendario iCal que lee la compu)
+  function dayStart(d) { return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime() / 1000; }
+  function dayName(ts) {
+    var today = dayStart(new Date()), d = new Date(ts * 1000), ds = dayStart(d);
+    if (ds <= today) return '<span>Hoy</span>';
+    if (ds - today < 86400 * 1.5) return '<span>Mañana</span>';
+    return DIAS[d.getDay()] + ' ' + d.getDate();
+  }
+  function hhmm(ts) { var d = new Date(ts * 1000); return pad(d.getHours()) + ':' + pad(d.getMinutes()); }
+  function agendaHTML(max) {
+    var a = S && S.agenda;
+    if (!a || !a.configurado) return '<div class="small mut">Conectá tu calendario en Ajustes (⚙) para ver tu agenda acá.</div>';
+    var ev = a.eventos || [], h = '', last = null, t = now() / 1000, today = dayStart(new Date());
+    if (!ev.length) return '<div class="small mut">' + esc(a.msg || (a.act ? 'Nada en los próximos 14 días' : 'Cargando...')) + '</div>';
+    ev.slice(0, max).forEach(function (e) {
+      var key = Math.max(dayStart(new Date(e.t * 1000)), today), on = !e.entero && e.t <= t && e.fin > t;
+      if (key !== last) { last = key; h += '<div class="evd">' + dayName(key) + '</div>'; }
+      h += '<div class="evt' + (on ? ' on' : '') + '"><span class="et' + (e.entero ? ' all' : '') + '">' + (e.entero ? 'Todo el día' : hhmm(e.t)) +
+        '</span><span class="ell" data-notr>' + esc(e.titulo) + '</span></div>';
+    });
+    if (a.msg) h += '<div class="small mut" style="margin-top:6px">' + esc(a.msg) + '</div>';
+    return h;
+  }
+  function nextEventHTML() {
+    var ev = (S && S.agenda && S.agenda.eventos) || [], t = now() / 1000, e = null;
+    for (var i = 0; i < ev.length; i++) if (!ev[i].entero && ev[i].fin > t) { e = ev[i]; break; }
+    if (!e) return '';
+    var when = e.t <= t ? '<span>ahora</span>' : e.t - t < 3600 ? '<span>en ' + Math.max(1, Math.round((e.t - t) / 60)) + ' min</span>' : dayName(e.t) + ' ' + hhmm(e.t);
+    return '<div class="small mut">Próximo</div><div class="ell"><b class="ac">' + when + '</b> &middot; <span data-notr>' + esc(e.titulo) + '</span></div>';
+  }
+
+  // ---------- tablero: widgets que cada uno elige y ordena
+  // n = nombre, s = lugares que ocupa (1 o 2), b = arma el widget (una vez), u = lo actualiza con cada dato nuevo.
+  var BOARD_DEF = ['reloj', 'musica', 'claude', 'rendimiento', 'procesos', 'agenda', 'volumen', 'tareas', 'atajos'];
+  var builtBoard = null, boardDraft = [], lastTodosH = '';
+  function ring(pct, val, sub) {
+    var p = Math.max(0, Math.min(100, pct || 0)), c = 2 * Math.PI * 40;
+    return '<div class="ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="none" stroke="#262626" stroke-width="9"/>' +
+      '<circle cx="50" cy="50" r="40" fill="none" stroke="' + (p >= 85 ? '#ff3b2f' : '#ff6b3d') + '" stroke-width="9" stroke-linecap="round" stroke-dasharray="' +
+      c.toFixed(1) + '" stroke-dashoffset="' + (c * (1 - p / 100)).toFixed(1) + '" transform="rotate(-90 50 50)"/></svg>' +
+      '<div class="rv">' + val + (sub ? '<small>' + sub + '</small>' : '') + '</div></div>';
+  }
+  function ringCell(pct, val, sub, lbl) { return '<div>' + ring(pct, val, sub) + '<div class="rlbl ell">' + lbl + '</div></div>'; }
+  function pctTxt(v) { return v != null ? v + '%' : 'N/D'; }
+  function shortCpu(n) { return (n || '').replace(/ with Radeon.*$/i, '').replace(/^AMD |Intel\(R\) |Core\(TM\) /g, ''); }
+  function btnGrid(items, cols) {
+    return '<div class="wg"' + (cols ? ' style="grid-template-columns:repeat(' + cols + ',1fr)"' : '') + '>' + items.map(function (x) {
+      return '<div class="btn"' + (x[3] ? ' id="' + x[3] + '"' : '') + ' data-a="' + x[0] + '"' + (x[1] != null ? ' data-v="' + esc(x[1]) + '"' : '') + '>' + x[2] + '</div>';
+    }).join('') + '</div>';
+  }
+  function useRings(list, idPrefix) {
+    var h = '';
+    for (var i = 0; i < 2; i++) { var u = list[i]; h += ringCell(u ? u.pct : 0, u ? u.pct + '%' : '–', '', u ? u.lbl : (i ? '7 d' : '5 h')); }
+    return h;
+  }
+  function launchGrid(kind, n) {
+    var items = [];
+    for (var i = 0; i < n; i++) items.push([kind, i, '-', 'w-' + kind + i]);
+    return btnGrid(items);
+  }
+  function launchFill(kind, names, n) {
+    for (var i = 0; i < n; i++) { var el = $('w-' + kind + i); if (el) { txt(el, names[i] || ''); el.style.visibility = names[i] ? 'visible' : 'hidden'; } }
+  }
+  var WIDGETS = {
+    reloj: { n: 'Reloj', s: 1,
+      b: function () { return '<div class="h">Hoy</div><div class="wclock" id="w-clock">--:--</div><div class="mut2" id="w-date" style="margin-top:6px"></div><div class="wnext" id="w-next"></div>'; },
+      u: function () { html('w-next', nextEventHTML()); } },
+    musica: { n: 'Música', s: 2,
+      b: function () {
+        return '<div class="h">Sonando <b id="w-mapp"></b></div><div class="row grow" style="align-items:center;gap:12px">' +
+          '<div class="art" id="w-art" style="width:96px;height:96px"></div><div class="col grow" style="min-width:0;justify-content:space-between">' +
+          '<div><div class="ell" style="font-size:19px;font-weight:800" id="w-mtitle" data-notr></div><div class="ell mut2" id="w-martist" data-notr></div></div>' +
+          '<div class="bar"><div id="w-mprog"></div></div>' +
+          '<div class="g" style="grid-template-columns:repeat(3,1fr);height:44px"><div class="btn" data-a="media" data-v="prev">' + svg(IC.prev, 22) +
+          '</div><div class="btn pri" data-a="media" data-v="playpause" id="w-mplay"></div><div class="btn" data-a="media" data-v="next">' + svg(IC.next, 22) + '</div></div></div></div>';
+      },
+      u: function () {
+        var m = S.media, a = $('w-art');
+        txt('w-mtitle', m.title || 'Nada sonando'); txt('w-martist', m.artist || ''); txt('w-mapp', m.app || '');
+        html('w-mplay', svg(m.playing ? IC.pause : IC.play, 24));
+        if (a && a._art !== m.art) { a._art = m.art; a.style.backgroundImage = m.art ? 'url(/api/art?k=' + PIN + '&t=' + m.art + ')' : 'none'; }
+      } },
+    claude: { n: 'Claude Code', s: 1,
+      b: function () { return '<div class="h">Plan de Claude <b id="w-clst"></b></div><div class="rings" id="w-clr"></div><div class="small mut ell" id="w-clmsg" style="margin-top:4px"></div>'; },
+      u: function () {
+        var u = S.claude.usage || {}, s = (S.claude.sessions || [])[0];
+        html('w-clr', useRings([u.five && { pct: u.five.pct, lbl: '5 h' }, u.seven && { pct: u.seven.pct, lbl: '7 d' }]));
+        txt('w-clst', s ? (s.status === 'Termino' ? 'Terminó' : s.status) : '');
+        txt('w-clmsg', s ? (s.project || 'Claude') : 'Sin sesiones activas');
+      } },
+    codex: { n: 'Codex', s: 1,
+      b: function () { return '<div class="h">Plan de Codex</div><div class="rings" id="w-cxr"></div>'; },
+      u: function () {
+        var us = (S.codex && S.codex.usage) || [];
+        html('w-cxr', useRings(us.slice(0, 2).map(function (w) {
+          var m = +w.minutes; return { pct: w.pct, lbl: m >= 1440 ? Math.round(m / 1440) + ' d' : m >= 60 ? Math.round(m / 60) + ' h' : (m || '') + ' min' };
+        })));
+      } },
+    rendimiento: { n: 'Rendimiento', s: 2,
+      b: function () { return '<div class="h">Rendimiento <b id="w-perf"></b></div><div class="rings" id="w-rings"></div>'; },
+      u: function () {
+        var st = S.stats; if (st.cpu == null) return;
+        html('w-rings', ringCell(st.cpu, st.cpu + '%', '', 'CPU') + ringCell(st.ram, st.ram + '%', (st.ram_txt || '').split(' / ')[0] + ' GB', 'RAM') +
+          ringCell(st.gpu, pctTxt(st.gpu), st.gpu_temp != null ? st.gpu_temp + '°C' : '', 'GPU'));
+        txt('w-perf', (st.ping != null ? st.ping + ' ms · ' : '') + '↓ ' + fmtB(st.down));
+      } },
+    procesos: { n: 'Lo que más consume', s: 2,
+      b: function () { return '<div class="h">Lo que más consume <b class="psort" data-a="procsort" id="w-psort">por CPU</b></div><div id="w-procs" class="scroll"></div>'; },
+      u: function () { renderProcs(); } },
+    agenda: { n: 'Agenda', s: 1,
+      b: function () { return '<div class="h">Agenda</div><div id="w-agenda" class="scroll"></div>'; },
+      u: function () { html('w-agenda', agendaHTML(12)); } },
+    clima: { n: 'Clima', s: 1,
+      b: function () { return '<div class="h">Clima <b id="w-wcity"></b></div><div id="w-wnow" class="grow col" style="justify-content:center"></div>'; },
+      u: function () {
+        var w = S.weather, d0 = w.days && w.days[0];
+        if (!w.ok) { html('w-wnow', '<div class="small mut">' + esc(w.msg) + '</div>'); return; }
+        txt('w-wcity', (w.city || '').split(',')[0]);
+        html('w-wnow', '<div class="row" style="gap:10px">' + wIcon(w.kind, 54) + '<div><div class="wt">' + w.temp + '&deg;</div><div class="small mut2">' + esc(w.txt) + '</div></div></div>' +
+          (d0 ? '<div class="small mut" style="margin-top:8px">&uarr; ' + d0.max + '&deg; &nbsp;&darr; ' + d0.min + '&deg;' + (d0.rain ? ' &nbsp;<span class="ac">' + d0.rain + '%</span>' : '') + '</div>' : ''));
+      } },
+    volumen: { n: 'Volumen', s: 1,
+      b: function () {
+        return '<div class="h">Volumen <b id="w-dev" data-notr></b></div><div class="slider" data-slider="master" id="w-vol" style="height:46px"><div class="f"></div><div class="t"><span>-</span></div></div>' +
+          '<div style="height:6px"></div>' + btnGrid([['mute', null, 'Silenciar', 'w-mute'], ['mic', null, 'Micrófono', 'w-mic'], ['vol', '-0.05', 'Vol -'], ['vol', '0.05', 'Vol +']]);
+      },
+      u: function () {
+        var a = S.audio, cur = '';
+        if (a.vol != null && !isBusy($('w-vol'))) sliderShow($('w-vol'), a.vol, a.muted ? 'Silenciado' : 'Volumen ' + a.vol + '%');
+        setC($('w-mute'), 'on', a.muted); txt('w-mute', a.muted ? 'Sin sonido' : 'Silenciar');
+        if (a.mic_muted == null) txt('w-mic', 'Sin micrófono'); else { setC($('w-mic'), 'on', a.mic_muted); txt('w-mic', a.mic_muted ? 'Mic apagado' : 'Micrófono'); }
+        (a.devices || []).forEach(function (d) { if (d.id === a.device) cur = d.name; });
+        txt('w-dev', cur);
+      } },
+    cpu: { n: 'Procesador', s: 1,
+      b: function () { return '<div class="h">Procesador</div><div class="rings" id="w-cpu"></div>'; },
+      u: function () { var st = S.stats; if (st.cpu != null) html('w-cpu', ringCell(st.cpu, st.cpu + '%', '', esc(shortCpu(st.cpu_name)))); } },
+    ram: { n: 'Memoria', s: 1,
+      b: function () { return '<div class="h">Memoria</div><div class="rings" id="w-ram"></div>'; },
+      u: function () { var st = S.stats; if (st.ram != null) html('w-ram', ringCell(st.ram, st.ram + '%', '', esc(st.ram_txt))); } },
+    gpu: { n: 'Placa de video', s: 1,
+      b: function () { return '<div class="h">Placa de video</div><div class="rings" id="w-gpu"></div>'; },
+      u: function () { var st = S.stats; html('w-gpu', ringCell(st.gpu, pctTxt(st.gpu), st.gpu_temp != null ? st.gpu_temp + '°C' : '', esc((st.gpu_name || '').replace(/ Series$/, '')))); } },
+    red: { n: 'Internet', s: 1,
+      b: function () {
+        return '<div class="h">Internet <b id="w-ping"></b></div><div class="row small" style="gap:12px"><span>&darr; <b id="w-down" style="font-size:18px">-</b></span>' +
+          '<span>&uarr; <b id="w-up" style="font-size:18px">-</b></span></div><svg class="spark" id="w-spnet" preserveAspectRatio="none" viewBox="0 0 59 100"></svg>';
+      },
+      u: function () {
+        var st = S.stats; txt('w-down', fmtB(st.down)); txt('w-up', fmtB(st.up)); txt('w-ping', st.ping != null ? st.ping + ' ms' : '');
+        spark('w-spnet', (st.hist || {}).down);
+      } },
+    discos: { n: 'Discos', s: 1,
+      b: function () { return '<div class="h">Discos</div><div id="w-disks" class="scroll small"></div>'; },
+      u: function () { html('w-disks', $('s-disks') ? $('s-disks')._h || '' : ''); } },
+    avisos: { n: 'Avisos de la compu', s: 1,
+      b: function () { return '<div class="h">Avisos de la compu</div><div id="w-notifs" class="scroll small mut"></div>'; },
+      u: function () { html('w-notifs', $('homenotifs')._h || 'Sin avisos nuevos'); } },
+    tareas: { n: 'Tareas', s: 1,
+      b: function () { return '<div class="h">Tareas</div><div id="w-todos" class="scroll" data-notr></div>'; },
+      u: function () { html('w-todos', lastTodosH); } },
+    pomodoro: { n: 'Pomodoro', s: 1,
+      b: function () {
+        return '<div class="h">Pomodoro <b id="w-pomon"></b></div><div id="w-tmode" class="small ac" style="text-align:center;min-height:15px"></div>' +
+          '<div id="w-timer" style="font-size:40px;font-weight:800;text-align:center;line-height:1.1;margin-bottom:6px">00:00</div>' +
+          btnGrid([['timer', 'pomo', 'Pomodoro'], ['timer', 'pause', 'Pausa'], ['timer', 'reset', 'Reiniciar']], 3);
+      } },
+    apps: { n: 'Programas', s: 1,
+      b: function () { return '<div class="h">Programas</div>' + launchGrid('app', 6); },
+      u: function () { launchFill('app', S.apps || [], 6); } },
+    sitios: { n: 'Sitios', s: 1,
+      b: function () { return '<div class="h">Sitios</div>' + launchGrid('site', 6); },
+      u: function () { launchFill('site', S.sitios || [], 6); } },
+    atajos: { n: 'Atajos rápidos', s: 1,
+      b: function () {
+        return '<div class="h">Atajos rápidos</div>' + btnGrid([['key', 'copiar', 'Copiar'], ['key', 'pegar', 'Pegar'], ['key', 'alttab', 'Alt+Tab'],
+          ['key', 'escritorio', 'Escritorio'], ['act', 'screenshot', 'Captura'], ['act', 'lock', 'Bloquear']]);
+      } }
+  };
+  function boardList() {
+    var t = S && S.tablero;
+    return (t && t.join ? t : BOARD_DEF).filter(function (id) { return WIDGETS.hasOwnProperty(id); });
+  }
+  function renderBoard(force) {
+    if (!S || (prefs.tab !== 'tablero' && !force)) return;
+    var list = boardList(), key = list.join(',');
+    if (key !== builtBoard) {
+      builtBoard = key;
+      $('p-tablero').innerHTML = list.map(function (id) {
+        var w = WIDGETS[id]; return '<div class="card' + (w.s === 2 ? ' w2' : '') + '" data-w="' + id + '">' + w.b() + '</div>';
+      }).join('');
+    }
+    list.forEach(function (id) { try { if (WIDGETS[id].u) WIDGETS[id].u(); } catch (e) { if (window.console) console.error(e); } });
+    boardTick();
+  }
+  function boardTick() {
+    if (prefs.tab !== 'tablero') return;
+    var pg = $('mprog'), wp = $('w-mprog'); if (pg && wp) wp.style.width = pg.style.width;
+    if ($('w-timer')) { txt('w-timer', $('timerbig').textContent); txt('w-tmode', $('tmode').textContent); txt('w-pomon', $('pomocount').textContent); }
+  }
+  function renderEditor() {
+    var on = '', off = '', last = boardDraft.length - 1;
+    boardDraft.forEach(function (id, i) {
+      var w = WIDGETS[id]; if (!w) return;
+      on += '<div class="row berow"><span class="grow ell">' + w.n + (w.s === 2 ? ' <span class="small mut">ancho</span>' : '') + '</span>' +
+        '<div class="btn" data-a="bemove" data-v="' + id + ':-1"' + (i ? '' : ' style="visibility:hidden"') + '>&uarr;</div>' +
+        '<div class="btn" data-a="bemove" data-v="' + id + ':1"' + (i < last ? '' : ' style="visibility:hidden"') + '>&darr;</div>' +
+        '<div class="btn red" data-a="betoggle" data-v="' + id + '">Sacar</div></div>';
+    });
+    for (var id in WIDGETS) if (WIDGETS.hasOwnProperty(id) && boardDraft.indexOf(id) < 0) off += '<div class="btn" data-a="betoggle" data-v="' + id + '">+&nbsp;<span>' + WIDGETS[id].n + '</span></div>';
+    html('be-on', on); html('be-off', off);
+  }
+  function saveBoard() {
+    if (S) S.tablero = boardDraft.slice();
+    renderEditor(); renderBoard(true);
+    api('POST', '/api/config', { tablero: boardDraft }, function (st, d) { if (!d || !d.ok) toast('No se guardó el cambio en la compu'); });
+  }
+
   // ---------- solicitudes de los asistentes
   function pendingList() { if (!S) return []; return S.claude.pending.concat(S.codex ? S.codex.pending : []).filter(function (p) { return !answered[p.id]; }); }
   var cur = null, overlayFocus = null;
@@ -1944,6 +2305,8 @@ body.scrfull #main { top: 0; }
       h += '<div class="todo' + (t.done ? ' done' : '') + '"><div class="ck" data-a="todotoggle" data-v="' + t.id + '">' + (t.done ? '&#10003;' : '') + '</div><div class="tx" data-a="todotoggle" data-v="' + t.id + '">' + esc(t.text) + '</div><div class="x" data-a="tododel" data-v="' + t.id + '">&times;</div></div>';
     });
     html('todos', h || '<div class="small mut">Sin tareas. Agregá una arriba.</div>');
+    lastTodosH = h || '<div class="small mut">Sin tareas. Agregá una arriba.</div>';
+    html('w-todos', lastTodosH);
   }
   function queueNoteSave(delay) { clearTimeout(noteTimer); noteTimer = setTimeout(saveNote, delay); }
   function saveNote() {

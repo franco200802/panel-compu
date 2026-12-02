@@ -1,0 +1,85 @@
+[
+ {
+  "url": "?tab=sistema",
+  "pasos": [
+   [
+    "post",
+    "/hook/event",
+    {
+     "mode": "end",
+     "session_id": "demo"
+    }
+   ],
+   [
+    "wait",
+    4500
+   ],
+   [
+    "js",
+    "document.getElementById('s-ram').closest('.card').id='cardram'"
+   ],
+   [
+    "rect",
+    "r_ram",
+    "#cardram"
+   ],
+   [
+    "rect",
+    "r_card",
+    "#s-proccard"
+   ],
+   [
+    "rect",
+    "r_sort",
+    "#s-psort"
+   ],
+   [
+    "shot",
+    "cpu.png"
+   ],
+   [
+    "click",
+    "#s-psort"
+   ],
+   [
+    "wait",
+    400
+   ],
+   [
+    "js",
+    "var k=document.querySelector('#s-procs [data-a=killname]');k.closest('.proc').id='culpable';var w=document.querySelector('#s-procs .pk.off');w.closest('.proc').id='winrow'"
+   ],
+   [
+    "rect",
+    "r_culpable",
+    "#culpable"
+   ],
+   [
+    "rect",
+    "r_kill",
+    "#culpable [data-a=killname]"
+   ],
+   [
+    "rect",
+    "r_win",
+    "#winrow"
+   ],
+   [
+    "shot",
+    "mem.png"
+   ],
+   [
+    "click",
+    "#culpable [data-a=killname]"
+   ],
+   [
+    "wait",
+    150
+   ],
+   [
+    "shot",
+    "armed.png"
+   ]
+  ]
+ }
+]

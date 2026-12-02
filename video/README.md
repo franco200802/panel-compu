@@ -4,6 +4,8 @@ Cómo se armó el reel de ReDeck y cómo hacer otro igual. Formato vertical 1080
 
 ![Cuadros del video](cuadros.png)
 
+> **Para hacer reels en serie** usá la [fábrica de reels](fabrica/README.md): estilo, lo que se puede afirmar, ideas y guiones, más una skill para que Claude Code los arme. El segundo reel, [`reel-tablero`](reel-tablero), se hizo así: capturas reales con [`scripts/capturar_panel.mjs`](scripts/capturar_panel.mjs) (sin celu ni `adb`) y HyperFrames.
+
 ## La idea en una línea
 
 Mostrar **causa y efecto**: se toca el celu y algo pasa en la compu. La app se ve **entera, en horizontal, dentro de un marco de celu**, y la cámara hace zoom a lo importante. Cuando hay un efecto en la compu (mezclador, texto, Claude Code), la compu aparece arriba.

@@ -1,0 +1,67 @@
+{
+ "id": "reel-agenda",
+ "voz": "voz/C-agenda.mp3",
+ "transcripcion": "voz/tx-C-agenda/transcript.json",
+ "capturas": "capturas/C",
+ "frases": [
+  "¿Se te pasan las reuniones?",
+  "Pegás el link de tu calendario en el panel...",
+  "y tu agenda queda al lado del teclado.",
+  "Te dice cuánto falta para lo próximo.",
+  "Anda con Google, Outlook o iCloud.",
+  "Es gratis. ¡Link en la bio!"
+ ],
+ "beats": [
+  {
+   "titulo": [
+    "¿SE TE PASAN",
+    "LAS *REUNIONES*?"
+   ],
+   "pantalla": "board.png",
+   "cam": "r_next"
+  },
+  {
+   "titulo": [
+    "PEGÁS EL LINK",
+    "DE TU *CALENDARIO*"
+   ],
+   "pantalla": "ajustes.png",
+   "cam": "r_calrow",
+   "zoom": 2.0,
+   "toques": [
+    {
+     "en": 8,
+     "rect": "r_save"
+    }
+   ]
+  },
+  {
+   "titulo": [
+    "TU AGENDA,",
+    "*SIEMPRE* A MANO"
+   ],
+   "pantalla": "board.png",
+   "cam": "r_agenda"
+  },
+  {
+   "titulo": [
+    "TE DICE",
+    "CUÁNTO *FALTA*"
+   ],
+   "pantalla": "board.png",
+   "cam": "r_next"
+  },
+  {
+   "titulo": [
+    "GOOGLE, OUTLOOK",
+    "O *ICLOUD*"
+   ],
+   "pantalla": "notas.png",
+   "cam": "r_nag",
+   "zoom": 1.8
+  }
+ ],
+ "cierre": {
+  "tag": "Tu celu viejo, panel de tu compu"
+ }
+}
